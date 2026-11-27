@@ -54,6 +54,12 @@ class SettingsActivity : BaseActivity() {
         click(R.id.button_overlay) { openOverlaySettings() }
         click(R.id.button_entities) { startActivity(SelectActivity.intent(this, Group.LIGHTS)) }
         click(R.id.button_home) { switchHome() }
+        click(R.id.button_pairing) { showPairing() }
+        findViewById<CheckBox>(R.id.check_player).setOnClickListener {
+            save()
+            // Odtwarzacz działa w usłudze razem z domofonem
+            HaService.start(this)
+        }
         click(R.id.button_update) { findUpdate(debug = false) }
         click(R.id.button_debug) { findUpdate(debug = true) }
     }
@@ -88,6 +94,9 @@ class SettingsActivity : BaseActivity() {
         findViewById<CheckBox>(R.id.check_sub_stream).isChecked = prefs.subStream
         findViewById<CheckBox>(R.id.check_voice_mic).isChecked = prefs.voiceMic
         findViewById<SeekBar>(R.id.seek_volume).progress = prefs.ringVolume
+        findViewById<CheckBox>(R.id.check_player).isChecked = prefs.playerEnabled
+        field(R.id.edit_player_name).setText(prefs.playerName)
+        field(R.id.edit_ma_address).setText(prefs.maAddress)
     }
 
     private fun save() {
@@ -103,8 +112,29 @@ class SettingsActivity : BaseActivity() {
         prefs.subStream = findViewById<CheckBox>(R.id.check_sub_stream).isChecked
         prefs.voiceMic = findViewById<CheckBox>(R.id.check_voice_mic).isChecked
         prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
+        prefs.playerEnabled = findViewById<CheckBox>(R.id.check_player).isChecked
+        prefs.playerName = value(R.id.edit_player_name)
+        prefs.maAddress = value(R.id.edit_ma_address)
         app.reconnect()
         load()
+    }
+
+    private fun showPairing() {
+        val token = app.prefs.pairingToken
+        val message = if (token.isEmpty()) {
+            "Kodu jeszcze nie ma. Włącz „Monitor jako głośnik”, naciśnij „Zapisz” i poczekaj, " +
+                "aż stan pokaże połączenie."
+        } else {
+            "1. W Music Assistant: Ustawienia → Odtwarzacze → ${app.prefs.playerName} → " +
+                "konfiguracja (parowanie).\n" +
+                "2. Wklej kod. Skopiujesz go na telefonie: „Wpisz ustawienia z telefonu lub " +
+                "komputera”, wpisz PIN i naciśnij „Zapisz”.\n\n$token"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Parowanie z Music Assistant")
+            .setMessage(message)
+            .setPositiveButton("Zamknij", null)
+            .show()
     }
 
     private fun switchHome() {
@@ -159,7 +189,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun configureFromPhone() {
         val address = ConfigServer.localAddress()
-        val config = ConfigServer { fields ->
+        val config = ConfigServer({ app.prefs.pairingToken }) { fields ->
             main.post {
                 val prefs = app.prefs
                 fields["ha_url"]?.let { prefs.haUrl = it }
@@ -167,6 +197,7 @@ class SettingsActivity : BaseActivity() {
                 fields["door_host"]?.let { prefs.doorHost = it }
                 fields["door_user"]?.let { prefs.doorUser = it }
                 fields["door_password"]?.let { prefs.doorPassword = it }
+                fields["ma_address"]?.let { prefs.maAddress = it }
                 AppLog.add("Ustawienia zapisane z przeglądarki")
                 app.reconnect()
                 load()
@@ -227,6 +258,8 @@ class SettingsActivity : BaseActivity() {
         val home = Launcher.isEnabled(this)
         findViewById<Button>(R.id.button_home).text =
             if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy"
+        findViewById<TextView>(R.id.text_player_status).text =
+            "Głośnik: ${app.localPlayer.status}"
         val crash = app.prefs.lastCrash
         findViewById<TextView>(R.id.text_diagnostics).text = buildString {
             appendLine("Wersja $version · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}")

@@ -4,7 +4,7 @@ plugins {
 }
 
 // Wersja z -P (GitHub Actions) lub domyślna (lokalnie)
-val propVersionName = (project.findProperty("versionName") as String?) ?: "0.4"
+val propVersionName = (project.findProperty("versionName") as String?) ?: "0.5"
 val propVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
 
 // Klucz podpisu: w CI ścieżka z KEYSTORE_FILE, lokalnie release.jks w katalogu projektu
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "pl.mdinstal.mdha"
-        minSdk = 26
+        minSdk = 28
         // Monitor DS-KH9510 działa na Androidzie 10
         targetSdk = 29
         versionCode = propVersionCode
@@ -29,6 +29,7 @@ android {
     packaging {
         // Biblioteki natywne skompresowane w APK: mniejszy plik do wgrania na monitor
         jniLibs { useLegacyPackaging = true }
+        resources { excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF" }
     }
 
     signingConfigs {
@@ -55,7 +56,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
 
     lint {
         // Aplikacja nie idzie do Google Play, targetSdk 29 jest celowy
@@ -63,7 +63,15 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
+
 dependencies {
+    // Głośnik Sendspin od twórców Music Assistant (Apache 2.0)
+    implementation("io.github.music-assistant:sendspin-kmp:0.2.0")
+    implementation("io.ktor:ktor-client-okhttp:3.5.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // FileProvider: przekazanie pobranego APK instalatorowi
     implementation("androidx.core:core:1.13.1")

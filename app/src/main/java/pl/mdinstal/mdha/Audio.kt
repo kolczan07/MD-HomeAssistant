@@ -167,6 +167,7 @@ class Microphone {
 
 /** Dzwonek „ding-dong” generowany w aplikacji, więc nie zależy od dźwięków systemu. */
 class Ringer(private val context: Context) {
+    private var previousVolume: Int? = null
     @Volatile
     private var generation = 0
 
@@ -204,11 +205,25 @@ class Ringer(private val context: Context) {
         generation++
     }
 
+    /** Po zakończonym dzwonku lub rozmowie wraca głośność sprzed dzwonka. */
+    fun restoreVolume() {
+        val volume = previousVolume ?: return
+        previousVolume = null
+        try {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 0)
+        } catch (error: Exception) {
+            AppLog.add("Głośność: ${error.message}")
+        }
+    }
+
     private fun raiseSystemVolume() {
         try {
             val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) < max / 2) {
+            val current = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            if (current < max / 2) {
+                previousVolume = current
                 audio.setStreamVolume(AudioManager.STREAM_MUSIC, max * 4 / 5, 0)
             }
         } catch (error: Exception) {

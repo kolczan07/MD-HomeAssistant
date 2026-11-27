@@ -1,6 +1,8 @@
 package pl.mdinstal.mdha
 
+import android.content.Context
 import android.graphics.BitmapFactory
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -20,6 +22,7 @@ import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** Sterowanie odtwarzaczami Music Assistant przez Home Assistanta. */
@@ -133,7 +136,11 @@ class MusicActivity : EntityScreen() {
         enable(R.id.button_previous, usable && features and 16 != 0)
         enable(R.id.button_next, usable && features and 32 != 0)
         enable(R.id.button_play, usable)
-        val volume = entity?.number("volume_level")?.let { (it * 100).roundToInt() }
+        val volume = if (entity != null && isThisMonitor(entity)) {
+            systemVolume()
+        } else {
+            entity?.number("volume_level")?.let { (it * 100).roundToInt() }
+        }
         for (view in intArrayOf(R.id.button_quieter, R.id.button_louder, R.id.seek_music)) {
             enable(view, usable && volume != null)
         }
@@ -149,13 +156,40 @@ class MusicActivity : EntityScreen() {
         app.entities.service("media_player", service, id, data)
     }
 
+    // Własny głośnik nie ma głośności w Music Assistant, reguluje się ją na monitorze
+    private fun isThisMonitor(entity: Entity): Boolean =
+        app.prefs.playerEnabled && entity.name.equals(app.prefs.playerName, ignoreCase = true)
+
+    private fun audio() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    private fun systemVolume(): Int {
+        val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        return (audio().getStreamVolume(AudioManager.STREAM_MUSIC) * 100.0 / max).roundToInt()
+    }
+
     private fun setVolume(percent: Int) {
+        val entity = current()?.let { app.entities[it] }
+        if (entity != null && isThisMonitor(entity)) {
+            val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val level = (percent.coerceIn(0, 100) * max / 100.0).roundToInt()
+            audio().setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+            renderPlaying()
+            return
+        }
         send("volume_set", JSONObject().put("volume_level", percent.coerceIn(0, 100) / 100.0))
     }
 
     private fun changeVolume(step: Int) {
         val bar = findViewById<SeekBar>(R.id.seek_music)
-        val next = (bar.progress + step).coerceIn(0, 100)
+        val entity = current()?.let { app.entities[it] }
+        // Głośność monitora ma niewiele stopni, więc przesuwamy o cały stopień
+        val size = if (entity != null && isThisMonitor(entity)) {
+            val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            if (step > 0) ceil(100.0 / max).toInt() else -ceil(100.0 / max).toInt()
+        } else {
+            step
+        }
+        val next = (bar.progress + size).coerceIn(0, 100)
         // Od razu przesuwamy suwak, żeby kolejne dotknięcie liczyło od nowej wartości
         bar.progress = next
         text(R.id.text_volume, "$next%")

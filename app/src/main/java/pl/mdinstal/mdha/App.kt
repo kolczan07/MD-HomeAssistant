@@ -13,6 +13,8 @@ class App : Application() {
         private set
     lateinit var entities: Entities
         private set
+    lateinit var localPlayer: LocalPlayer
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -24,11 +26,13 @@ class App : Application() {
         ha = HaClient()
         intercom = Intercom(this, ha, prefs)
         entities = Entities(ha, prefs)
+        localPlayer = LocalPlayer(this)
     }
 
     /** Łączy z HA na nowo z aktualnymi ustawieniami. */
     fun reconnect() {
         if (prefs.configured) ha.start(prefs.haUrl, prefs.token) else ha.stop()
+        localPlayer.apply()
     }
 
     // Na monitorze nie ma ADB, więc ostatnią awarię pokazujemy w ustawieniach
@@ -39,8 +43,9 @@ class App : Application() {
             val now = System.currentTimeMillis()
             val recent = prefs.crashTimes.filter { now - it < 120_000 } + now
             prefs.crashTimes = recent
-            // Trzy awarie w dwie minuty: oddajemy ekran startowy systemowi
+            // Trzy awarie w dwie minuty: wyłączamy głośnik i oddajemy ekran startowy systemowi
             if (recent.size >= 3) runCatching {
+                prefs.disablePlayerNow()
                 if (Launcher.isEnabled(this)) Launcher.setEnabled(this, false)
             }
             previous?.uncaughtException(thread, error)

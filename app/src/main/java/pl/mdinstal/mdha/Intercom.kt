@@ -91,6 +91,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
     }
 
     private fun changed() {
+        if (phase == Phase.IDLE || phase == Phase.ELSEWHERE) ringer.restoreVolume()
         listeners.forEach { it.onIntercom() }
     }
 

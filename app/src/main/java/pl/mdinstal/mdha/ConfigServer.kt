@@ -14,7 +14,10 @@ import kotlin.concurrent.thread
  * Mała strona do wpisania ustawień z telefonu lub komputera (token HA jest za długi,
  * żeby go przepisywać na monitorze). Działa tylko, gdy okno z PIN-em jest otwarte.
  */
-class ConfigServer(private val onSave: (Map<String, String>) -> Unit) {
+class ConfigServer(
+    private val pairingToken: () -> String,
+    private val onSave: (Map<String, String>) -> Unit,
+) {
     val pin: String = "%06d".format(SecureRandom().nextInt(1_000_000))
 
     @Volatile
@@ -61,6 +64,8 @@ class ConfigServer(private val onSave: (Map<String, String>) -> Unit) {
             }
         }
         var message = ""
+        // Kod parowania pokazujemy dopiero po podaniu PIN-u
+        var token = ""
         if (request.startsWith("POST")) {
             if (length !in 1..8192) return
             val body = ByteArray(length)
@@ -80,12 +85,18 @@ class ConfigServer(private val onSave: (Map<String, String>) -> Unit) {
                     "Zły PIN."
                 }
                 else -> {
-                    onSave(fields.filterValues { it.isNotBlank() })
-                    "Zapisano. Można zamknąć stronę."
+                    token = pairingToken()
+                    val filled = fields.filterValues { it.isNotBlank() }
+                    if (filled.size > 1) {
+                        onSave(filled)
+                        "Zapisano. Można zamknąć stronę."
+                    } else {
+                        "PIN poprawny."
+                    }
                 }
             }
         }
-        val page = page(message).toByteArray()
+        val page = page(message, token).toByteArray()
         val output = client.getOutputStream()
         output.write(
             ("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n" +
@@ -113,16 +124,22 @@ class ConfigServer(private val onSave: (Map<String, String>) -> Unit) {
         ""
     }
 
-    private fun page(message: String): String {
+    private fun page(message: String, token: String): String {
         fun field(name: String, label: String, type: String = "text") =
             "<label>$label<input name=\"$name\" type=\"$type\" autocomplete=\"off\" " +
                 "autocapitalize=\"off\"></label>"
+        val pairing = if (token.isEmpty()) "" else
+            "<label>Kod parowania głośnika (skopiuj do Music Assistant)" +
+                "<textarea rows=\"4\" readonly onclick=\"this.select()\" " +
+                "style=\"width:100%\">${token.filter { it.isLetterOrDigit() || it == ':' }}" +
+                "</textarea></label>"
         return """<!doctype html><html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>MD Home</title>
 <style>body{font-family:system-ui,sans-serif;max-width:30em;margin:auto;padding:1em}
 label{display:block;margin:.8em 0}input{display:block;width:100%;box-sizing:border-box;
 font-size:1em;padding:.5em}button{font-size:1.1em;padding:.6em 1.4em}</style></head><body>
 <h2>MD Home: ustawienia monitora</h2><p><b>$message</b></p>
+$pairing
 <form method="post">
 ${field("pin", "PIN z ekranu monitora")}
 <p>Puste pola zostają bez zmian.</p>
@@ -131,6 +148,7 @@ ${field("token", "Długoterminowy token HA", "password")}
 ${field("door_host", "IP stacji przy furtce")}
 ${field("door_user", "Użytkownik stacji (zwykle admin)")}
 ${field("door_password", "Hasło stacji", "password")}
+${field("ma_address", "Adres Music Assistant (gdy inny niż Home Assistant)")}
 <button>Zapisz</button></form></body></html>"""
     }
 

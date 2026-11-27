@@ -51,6 +51,7 @@ class HaService : Service() {
         app.intercom.onRingStarted = {}
         app.intercom.onRingStopped = {}
         app.ha.stop()
+        app.localPlayer.stop()
         cpuLock?.release()
         wifiLock?.release()
         screenLock?.let { if (it.isHeld) it.release() }

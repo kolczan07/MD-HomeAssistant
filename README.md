@@ -16,10 +16,24 @@ Przytrzymanie kafla światła ustawia jasność.
 
 Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio.
 
+## Monitor jako głośnik
+
+1. Ustawienia → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli
+   działa jako dodatek w Home Assistant (porty 8095 i 8927 muszą być dostępne w sieci).
+2. W Music Assistant skonfiguruj nowy odtwarzacz „Monitor” i wklej kod parowania. Kod
+   skopiujesz ze strony „Wpisz ustawienia z telefonu lub komputera” (PIN → „Zapisz”).
+3. W MD Home: Muzyka → „Wybierz” → zaznacz „Monitor”.
+
+W czasie dzwonka i rozmowy muzyka milknie. Wykorzystywana jest biblioteka
+[sendspin-kmp](https://github.com/music-assistant/mobile-app) (Apache 2.0).
+
+Budowanie lokalne wymaga zmiennych `GITHUB_ACTOR` i `GITHUB_TOKEN` (uprawnienie
+`read:packages`).
+
 ## Ekran startowy
 
 Ustawienia → „Ustaw MD Home jako ekran startowy”. Fabryczny ekran monitora i inne aplikacje
-są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wyłącza się sam.
+są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wyłącza się sam (podobnie głośnik).
 
 ## Instalacja
 

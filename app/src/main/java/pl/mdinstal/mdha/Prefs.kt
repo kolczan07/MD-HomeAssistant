@@ -51,6 +51,29 @@ class Prefs(context: Context) {
     fun setSelection(group: Group, ids: List<String>) =
         put("selection_${group.key}", ids.joinToString("\n"))
 
+    /** Monitor jako głośnik Music Assistant. */
+    var playerEnabled: Boolean
+        get() = store.getBoolean("player_enabled", false)
+        set(value) = store.edit().putBoolean("player_enabled", value).apply()
+
+    /** commit: używane tuż przed zakończeniem procesu po awarii. */
+    fun disablePlayerNow() {
+        store.edit().putBoolean("player_enabled", false).commit()
+    }
+
+    var playerName: String
+        get() = text("player_name").ifEmpty { "Monitor" }
+        set(value) = put("player_name", value.trim())
+
+    /** Pusty: ten sam adres co Home Assistant. */
+    var maAddress: String
+        get() = text("ma_address")
+        set(value) = put("ma_address", value.trim())
+
+    var pairingToken: String
+        get() = text("pairing_token")
+        set(value) = put("pairing_token", value)
+
     var currentPlayer: String
         get() = text("current_player")
         set(value) = put("current_player", value)
