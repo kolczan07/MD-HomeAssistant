@@ -147,6 +147,18 @@
                     android:id="@+id/button_overlay"
                     style="@style/SmallButton"
                     android:text="Zezwól na wyskakujący ekran" />
+                <TextView
+                    android:id="@+id/text_update"
+                    style="@style/Label"
+                    android:layout_marginTop="24dp" />
+                <Button
+                    android:id="@+id/button_update"
+                    style="@style/SmallButton"
+                    android:text="Sprawdź aktualizacje" />
+                <Button
+                    android:id="@+id/button_debug"
+                    style="@style/SmallButton"
+                    android:text="Pobierz wersję debug" />
             </LinearLayout>
         </ScrollView>
 

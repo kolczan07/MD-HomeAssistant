@@ -22,6 +22,13 @@ Dalszy etap: Music Assistant.
 4. Token: profil użytkownika w HA → Bezpieczeństwo → Długoterminowe tokeny dostępu.
 5. Użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem „Test: dzwonek za 10 s”.
 
+## Aktualizacje
+
+- **Wydanie:** utwórz tag `v0.4` (albo wydanie z takim tagiem na GitHubie). Workflow dołączy APK,
+  a aplikacja sama zaproponuje aktualizację (sprawdza najwyżej co 6 godzin).
+- **Debug:** Ustawienia → „Pobierz wersję debug” pobiera najnowszy build z `main`.
+
 ## Budowanie
 
 Każdy push do `main` buduje APK w GitHub Actions i podmienia wydanie `debug`.
+Podpis: sekrety repo `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.

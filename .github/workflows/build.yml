@@ -1,4 +1,4 @@
-name: Build APK
+name: Build debug APK
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: build
+  group: debug
   cancel-in-progress: true
 
 jobs:
@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -24,43 +26,48 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      # Ten sam klucz w kolejnych buildach, żeby aktualizacja instalowała się na starą wersję.
-      # Najpewniej: sekret DEBUG_KEYSTORE_BASE64. Bez niego klucz trzymany jest w cache.
-      - name: Cache signing key
-        uses: actions/cache@v5
-        with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
-
-      - name: Prepare signing key
+      - name: Decode keystore
         env:
-          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          mkdir -p ~/.android
-          if [ -n "$KEYSTORE" ]; then
-            echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
-          elif [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android \
-              -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
-              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          # Bez klucza APK dostałby przypadkowy podpis i nie zaktualizowałby aplikacji
+          [ -n "$KEYSTORE_B64" ] || { echo "::error::Brak sekretu KEYSTORE_B64"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
 
       - name: Test and build
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.3)
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug lintVitalRelease \
+            -PversionName="${TAG#v}-debug" \
+            -PversionCode=$(( $(date +%s) / 60 ))
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk MD-Home.apk
+      - name: Show signing certificate
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify \
+            --print-certs app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Package APK
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/debug/app-debug.apk out/MD-Home.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/MD-Home-debug.apk
+          (cd out && zip MD-Home-debug.zip MD-Home-debug.apk && rm MD-Home-debug.apk)
 
       - uses: actions/upload-artifact@v6
         with:
           name: MD-Home
-          path: MD-Home.apk
+          path: out/MD-Home.apk
 
-      - name: Publish release
+      - name: Publish debug release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete debug --yes --cleanup-tag || true
-          gh release create debug MD-Home.apk --target "$GITHUB_SHA" --prerelease \
-            --title "MD Home 0.2.$GITHUB_RUN_NUMBER" \
-            --notes "Wersja testowa dla monitora DS-KH9510-WTE1(B)."
+          gh release create debug out/MD-Home.apk out/MD-Home-debug.zip \
+            --target "$GITHUB_SHA" --prerelease --title "Debug build" \
+            --notes "Automatyczny build debug z commita ${GITHUB_SHA::7}"

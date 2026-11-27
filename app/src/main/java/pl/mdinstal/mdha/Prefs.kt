@@ -51,6 +51,10 @@ class Prefs(context: Context) {
     fun setSelection(group: Group, ids: List<String>) =
         put("selection_${group.key}", ids.joinToString("\n"))
 
+    var lastUpdateCheck: Long
+        get() = store.getLong("last_update_check", 0)
+        set(value) = store.edit().putLong("last_update_check", value).apply()
+
     var lastCrash: String
         get() = text("last_crash")
         // commit: proces zaraz się zakończy

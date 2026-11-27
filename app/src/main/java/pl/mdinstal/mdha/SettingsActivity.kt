@@ -17,6 +17,7 @@ import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.concurrent.thread
 
 class SettingsActivity : BaseActivity() {
     private val main = Handler(Looper.getMainLooper())
@@ -34,6 +35,8 @@ class SettingsActivity : BaseActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         setContentView(R.layout.activity_settings)
         load()
+        findViewById<TextView>(R.id.text_update).text =
+            "Wersja ${packageManager.getPackageInfo(packageName, 0).versionName}"
         click(R.id.button_back) { finish() }
         click(R.id.button_save) {
             save()
@@ -50,6 +53,8 @@ class SettingsActivity : BaseActivity() {
         }
         click(R.id.button_overlay) { openOverlaySettings() }
         click(R.id.button_entities) { startActivity(SelectActivity.intent(this, Group.LIGHTS)) }
+        click(R.id.button_update) { findUpdate(debug = false) }
+        click(R.id.button_debug) { findUpdate(debug = true) }
     }
 
     override fun onStart() {
@@ -99,6 +104,32 @@ class SettingsActivity : BaseActivity() {
         prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
         app.reconnect()
         load()
+    }
+
+    private fun findUpdate(debug: Boolean) {
+        val status = findViewById<TextView>(R.id.text_update)
+        status.text = if (debug) "Szukam pliku debug…" else "Sprawdzam…"
+        val local = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        thread(name = "update-check") {
+            val result = runCatching { if (debug) Updater.latestDebug() else Updater.latest() }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                val info = result.getOrNull()
+                val error = result.exceptionOrNull()
+                if (error != null) AppLog.add("Aktualizacja: ${error.message}")
+                status.text = when {
+                    error != null -> "Nie udało się sprawdzić: ${error.message ?: "brak sieci"}"
+                    info == null -> if (debug) "Nie ma wydania debug" else "Nie ma jeszcze żadnego wydania"
+                    !debug && !Updater.isNewer(info.version, local) ->
+                        "Masz najnowszą wersję ($local)"
+                    else -> "Wersja $local"
+                }
+                if (info != null && (debug || Updater.isNewer(info.version, local))) {
+                    if (debug) UpdateDialog.show(this, info, "Wersja debug")
+                    else UpdateDialog.show(this, info)
+                }
+            }
+        }
     }
 
     private fun configureFromPhone() {

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import kotlin.concurrent.thread
 
 class MainActivity : BaseActivity() {
     private val haListener = HaClient.Listener { render() }
@@ -39,6 +40,7 @@ class MainActivity : BaseActivity() {
         app.intercom.addListener(intercomListener)
         app.entities.addListener(entityListener)
         render()
+        checkForUpdate()
     }
 
     override fun onStop() {
@@ -46,6 +48,20 @@ class MainActivity : BaseActivity() {
         app.intercom.removeListener(intercomListener)
         app.entities.removeListener(entityListener)
         super.onStop()
+    }
+
+    // Automatyczne sprawdzenie wydań, najwyżej raz na 6 godzin
+    private fun checkForUpdate() {
+        val prefs = app.prefs
+        val now = System.currentTimeMillis()
+        if (now - prefs.lastUpdateCheck < 6 * 3600 * 1000L) return
+        prefs.lastUpdateCheck = now
+        thread(name = "update-check") {
+            val info = runCatching { Updater.latest() }.getOrNull() ?: return@thread
+            val local = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+            if (!Updater.isNewer(info.version, local)) return@thread
+            runOnUiThread { if (!isDestroyed && !isFinishing) UpdateDialog.show(this, info) }
+        }
     }
 
     private fun render() {
