@@ -108,8 +108,9 @@
                 android:text="Światła" />
 
             <TextView
+                android:id="@+id/text_lights"
                 style="@style/TileText"
-                android:text="Wkrótce" />
+                android:text="" />
         </LinearLayout>
     </LinearLayout>
 
@@ -142,8 +143,9 @@
                 android:text="CWU i ogrzewanie" />
 
             <TextView
+                android:id="@+id/text_heating"
                 style="@style/TileText"
-                android:text="Wkrótce" />
+                android:text="" />
         </LinearLayout>
 
         <LinearLayout

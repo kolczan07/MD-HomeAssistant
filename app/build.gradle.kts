@@ -14,7 +14,7 @@ android {
         targetSdk = 29
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = build
-        versionName = "0.1.$build"
+        versionName = "0.2.$build"
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
@@ -41,4 +41,6 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.videolan.android:libvlc-all:3.6.0")
     testImplementation("junit:junit:4.13.2")
+    // W testach na komputerze klasy org.json z Androida są puste
+    testImplementation("org.json:json:20240303")
 }

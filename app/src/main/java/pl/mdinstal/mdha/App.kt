@@ -3,13 +3,15 @@ package pl.mdinstal.mdha
 import android.app.Application
 import java.util.Locale
 
-/** Wspólne obiekty aplikacji: ustawienia, dziennik, połączenie z HA i logika domofonu. */
+/** Wspólne obiekty aplikacji: ustawienia, połączenie z HA, domofon i stany encji. */
 class App : Application() {
     lateinit var prefs: Prefs
         private set
     lateinit var ha: HaClient
         private set
     lateinit var intercom: Intercom
+        private set
+    lateinit var entities: Entities
         private set
 
     override fun onCreate() {
@@ -21,6 +23,7 @@ class App : Application() {
         AppLog.add("Start aplikacji")
         ha = HaClient()
         intercom = Intercom(this, ha, prefs)
+        entities = Entities(ha, prefs)
     }
 
     /** Łączy z HA na nowo z aktualnymi ustawieniami. */

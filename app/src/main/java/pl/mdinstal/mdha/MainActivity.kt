@@ -9,6 +9,7 @@ import android.widget.Toast
 class MainActivity : BaseActivity() {
     private val haListener = HaClient.Listener { render() }
     private val intercomListener = Intercom.Listener { render() }
+    private val entityListener = Entities.Listener { render() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,10 +20,14 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.button_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        for (id in intArrayOf(R.id.tile_lights, R.id.tile_heating, R.id.tile_music)) {
-            findViewById<View>(id).setOnClickListener {
-                Toast.makeText(this, "Dojdzie w kolejnym etapie", Toast.LENGTH_SHORT).show()
-            }
+        findViewById<View>(R.id.tile_lights).setOnClickListener {
+            startActivity(Intent(this, LightsActivity::class.java))
+        }
+        findViewById<View>(R.id.tile_heating).setOnClickListener {
+            startActivity(Intent(this, HeatingActivity::class.java))
+        }
+        findViewById<View>(R.id.tile_music).setOnClickListener {
+            Toast.makeText(this, "Dojdzie w kolejnym etapie", Toast.LENGTH_SHORT).show()
         }
         HaService.start(this)
         if (!app.prefs.configured) startActivity(Intent(this, SettingsActivity::class.java))
@@ -32,12 +37,14 @@ class MainActivity : BaseActivity() {
         super.onStart()
         app.ha.addListener(haListener)
         app.intercom.addListener(intercomListener)
+        app.entities.addListener(entityListener)
         render()
     }
 
     override fun onStop() {
         app.ha.removeListener(haListener)
         app.intercom.removeListener(intercomListener)
+        app.entities.removeListener(entityListener)
         super.onStop()
     }
 
@@ -57,5 +64,33 @@ class MainActivity : BaseActivity() {
             intercom.ready && !intercom.registered -> "Furtka nie łączy się z HA"
             else -> "Podgląd, rozmowa, furtka"
         }
+        findViewById<TextView>(R.id.text_lights).text = lightsSummary()
+        findViewById<TextView>(R.id.text_heating).text = heatingSummary()
+    }
+
+    private fun lightsSummary(): String {
+        val ids = app.prefs.selection(Group.LIGHTS) + app.prefs.selection(Group.SWITCHES)
+        if (ids.isEmpty()) return "Dotknij, aby wybrać"
+        val known = ids.distinct().mapNotNull { app.entities[it] }
+        if (known.isEmpty()) return "Brak danych"
+        val on = known.count { it.isOn }
+        return if (on == 0) "Wszystko wyłączone" else "Włączone: $on"
+    }
+
+    private fun heatingSummary(): String {
+        val water = app.prefs.selection(Group.WATER)
+        val heating = app.prefs.selection(Group.HEATING)
+        if (water.isEmpty() && heating.isEmpty()) return "Dotknij, aby wybrać"
+        // Temperatura bieżąca: z termostatu, a bez niego z czujnika
+        fun first(ids: List<String>): String? {
+            val known = ids.mapNotNull { app.entities[it] }
+            return known.filter { it.isThermostat }.firstNotNullOfOrNull { it.reading() }
+                ?: known.filter { it.text("device_class") == "temperature" }
+                    .firstNotNullOfOrNull { it.reading() }
+        }
+        return listOfNotNull(
+            first(water)?.let { "Woda $it" },
+            first(heating)?.let { "Dom $it" },
+        ).joinToString(" · ").ifEmpty { "Brak danych" }
     }
 }

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_card"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/text_column_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/muted"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/text_big"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:layout_marginTop="12dp"
+            android:maxLines="1"
+            android:textColor="@color/text"
+            android:textSize="96sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/text_source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/muted"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:id="@+id/control"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_minus"
+                style="@style/BigButton"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/bg_secondary"
+                android:contentDescription="Mniej"
+                android:text="−"
+                android:textColor="@color/text"
+                android:textSize="48sp" />
+
+            <TextView
+                android:id="@+id/text_target"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textColor="@color/text"
+                android:textSize="28sp" />
+
+            <Button
+                android:id="@+id/button_plus"
+                style="@style/BigButton"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/bg_heat"
+                android:contentDescription="Więcej"
+                android:text="+"
+                android:textColor="@color/on_orange"
+                android:textSize="48sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/button_mode"
+            style="@style/SmallButton"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/button_empty"
+            style="@style/SmallButton"
+            android:layout_marginTop="40dp"
+            android:text="Wybierz elementy" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

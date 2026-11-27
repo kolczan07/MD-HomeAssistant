@@ -49,6 +49,7 @@ class SettingsActivity : BaseActivity() {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
         }
         click(R.id.button_overlay) { openOverlaySettings() }
+        click(R.id.button_entities) { startActivity(SelectActivity.intent(this, Group.LIGHTS)) }
     }
 
     override fun onStart() {

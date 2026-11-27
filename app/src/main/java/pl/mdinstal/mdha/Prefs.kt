@@ -44,6 +44,13 @@ class Prefs(context: Context) {
         get() = store.getBoolean("voice_mic", true)
         set(value) = store.edit().putBoolean("voice_mic", value).apply()
 
+    /** Wybrane encje grupy, w kolejności zaznaczania. */
+    fun selection(group: Group): List<String> =
+        text("selection_${group.key}").split('\n').filter { it.isNotEmpty() }
+
+    fun setSelection(group: Group, ids: List<String>) =
+        put("selection_${group.key}", ids.joinToString("\n"))
+
     var lastCrash: String
         get() = text("last_crash")
         // commit: proces zaraz się zakończy

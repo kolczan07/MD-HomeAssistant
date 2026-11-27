@@ -50,6 +50,10 @@
                 android:orientation="vertical">
 
                 <Button
+                    android:id="@+id/button_entities"
+                    style="@style/SmallButton"
+                    android:text="Wybierz, co pokazywać" />
+                <Button
                     android:id="@+id/button_phone"
                     style="@style/SmallButton"
                     android:background="@drawable/bg_orange"

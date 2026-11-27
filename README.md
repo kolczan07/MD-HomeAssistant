@@ -7,7 +7,12 @@ Lekka aplikacja Home Assistant na monitor Hikvision DS-KH9510-WTE1(B) (Android 1
 Wymaga integracji [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station)
 w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie furtki.
 
-Dalsze etapy: światła i przełączniki, CWU i ogrzewanie, Music Assistant.
+## Etap 2: światła, przełączniki, CWU i ogrzewanie
+
+Elementy wybiera się w aplikacji (Ustawienia → „Wybierz, co pokazywać” albo „Wybierz” na ekranie).
+Przytrzymanie kafla światła ustawia jasność.
+
+Dalszy etap: Music Assistant.
 
 ## Instalacja
 
