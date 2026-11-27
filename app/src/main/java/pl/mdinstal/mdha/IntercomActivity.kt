@@ -1,0 +1,211 @@
+package pl.mdinstal.mdha
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+
+class IntercomActivity : BaseActivity() {
+    private lateinit var video: DoorVideo
+    private val main = Handler(Looper.getMainLooper())
+    private val intercomListener = Intercom.Listener { render() }
+    private var popup = false
+    private var hadCall = false
+    private var closing = false
+    private var answeredSince = 0L
+    private var shownSince = 0L
+
+    private val close = Runnable { finish() }
+    private val tick = object : Runnable {
+        override fun run() {
+            renderTimer()
+            main.postDelayed(this, 1000)
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
+        setContentView(R.layout.activity_intercom)
+        video = DoorVideo(
+            app,
+            findViewById(R.id.video),
+            findViewById(R.id.snapshot),
+        ) { findViewById<TextView>(R.id.text_video).text = it }
+        popup = intent.getBooleanExtra(EXTRA_POPUP, false)
+
+        val intercom = app.intercom
+        findViewById<Button>(R.id.button_answer).setOnClickListener {
+            intercom.answer()
+            // Bez zgody na mikrofon rozmowa byłaby jednostronna
+            if (!hasMicrophone()) askMicrophone()
+        }
+        findViewById<Button>(R.id.button_open).setOnClickListener { intercom.openDoor() }
+        findViewById<Button>(R.id.button_end).setOnClickListener {
+            when (intercom.phase) {
+                Intercom.Phase.RINGING -> intercom.reject()
+                Intercom.Phase.MINE -> intercom.hangUp()
+                else -> finish()
+            }
+        }
+        findViewById<Button>(R.id.button_talk).setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.isPressed = true
+                    // Kto zaczął mówić, ten korzysta z ekranu: nie zamykamy go sami
+                    popup = false
+                    main.removeCallbacks(close)
+                    if (hasMicrophone()) intercom.startTalk() else askMicrophone()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.isPressed = false
+                    intercom.stopTalk()
+                }
+            }
+            true
+        }
+        HaService.start(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_POPUP, false)) {
+            popup = true
+            hadCall = false
+            closing = false
+            main.removeCallbacks(close)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        shownSince = SystemClock.elapsedRealtime()
+        app.intercom.addListener(intercomListener)
+        video.start()
+        main.post(tick)
+        render()
+    }
+
+    override fun onStop() {
+        app.intercom.removeListener(intercomListener)
+        app.intercom.stopTalk()
+        video.stop()
+        main.removeCallbacks(tick)
+        main.removeCallbacks(close)
+        closing = false
+        super.onStop()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Wyjście przyciskiem Wstecz kończy własną rozmowę
+        if (app.intercom.phase == Intercom.Phase.MINE) app.intercom.hangUp()
+        finish()
+    }
+
+    private fun render() {
+        val intercom = app.intercom
+        val phase = intercom.phase
+        val title = findViewById<TextView>(R.id.text_title)
+        val answer = findViewById<Button>(R.id.button_answer)
+        val talk = findViewById<Button>(R.id.button_talk)
+        val end = findViewById<Button>(R.id.button_end)
+        val notice = findViewById<TextView>(R.id.text_notice)
+
+        title.text = when {
+            phase == Intercom.Phase.RINGING -> "Ktoś dzwoni"
+            phase == Intercom.Phase.MINE -> "Rozmowa"
+            phase == Intercom.Phase.ELSEWHERE -> "Odebrane na innym urządzeniu"
+            intercom.problem.isNotEmpty() -> intercom.problem
+            !intercom.ready -> "Brak połączenia z HA"
+            hadCall -> "Połączenie zakończone"
+            else -> "Podgląd furtki"
+        }
+        show(answer, phase == Intercom.Phase.RINGING)
+        val canTalk = intercom.ready && (phase == Intercom.Phase.MINE ||
+            (phase == Intercom.Phase.IDLE && intercom.hasSpeaker))
+        // Nie wyłączamy przycisku w trakcie mówienia, bo zgubiłby puszczenie palca
+        enable(talk, canTalk || intercom.talking)
+        talk.text = if (intercom.talking) "Mówisz…" else "Przytrzymaj i mów"
+        enable(findViewById(R.id.button_open), intercom.ready)
+        end.text = when (phase) {
+            Intercom.Phase.RINGING -> "Odrzuć"
+            Intercom.Phase.MINE -> "Rozłącz"
+            else -> "Zamknij"
+        }
+        notice.text = intercom.notice
+        show(notice, intercom.notice.isNotEmpty())
+
+        if (phase == Intercom.Phase.MINE) {
+            if (answeredSince == 0L) answeredSince = SystemClock.elapsedRealtime()
+        } else {
+            answeredSince = 0L
+        }
+
+        // Ekran, który sam wyskoczył, sam też znika po zakończeniu
+        if (phase == Intercom.Phase.RINGING || phase == Intercom.Phase.MINE) {
+            hadCall = true
+            closing = false
+            main.removeCallbacks(close)
+        } else if (popup && !closing) {
+            closing = true
+            main.postDelayed(close, 5000)
+        }
+        renderTimer()
+    }
+
+    private fun renderTimer() {
+        val from = if (answeredSince > 0) answeredSince else shownSince
+        val seconds = (SystemClock.elapsedRealtime() - from) / 1000
+        findViewById<TextView>(R.id.text_timer).text =
+            "%02d:%02d".format(seconds / 60, seconds % 60)
+    }
+
+    private fun show(view: View, visible: Boolean) {
+        view.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    private fun enable(view: View, enabled: Boolean) {
+        view.isEnabled = enabled
+        view.alpha = if (enabled) 1f else 0.4f
+    }
+
+    private fun hasMicrophone() =
+        checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun askMicrophone() {
+        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+    }
+
+    companion object {
+        private const val EXTRA_POPUP = "popup"
+
+        fun intent(context: Context, popup: Boolean): Intent =
+            Intent(context, IntercomActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EXTRA_POPUP, popup)
+    }
+}

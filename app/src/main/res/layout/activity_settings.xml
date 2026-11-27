@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/button_back"
+            style="@style/BigButton"
+            android:layout_width="140dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_card"
+            android:text="Wróć"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:text="Ustawienia"
+            android:textColor="@color/text"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:focusableInTouchMode="true"
+                android:orientation="vertical">
+
+                <Button
+                    android:id="@+id/button_phone"
+                    style="@style/SmallButton"
+                    android:background="@drawable/bg_orange"
+                    android:textColor="@color/on_orange"
+                    android:text="Wpisz ustawienia z telefonu lub komputera" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Adres Home Assistant" />
+                <EditText
+                    android:id="@+id/edit_url"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:hint="192.168.1.10:8123"
+                    android:inputType="textUri" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Długoterminowy token HA" />
+                <EditText
+                    android:id="@+id/edit_token"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:inputType="textPassword" />
+                <TextView
+                    style="@style/Label"
+                    android:text="IP stacji przy furtce (obraz na żywo)" />
+                <EditText
+                    android:id="@+id/edit_door_host"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:hint="puste = zdjęcia przez HA"
+                    android:inputType="textUri" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Użytkownik stacji" />
+                <EditText
+                    android:id="@+id/edit_door_user"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:inputType="textNoSuggestions" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Hasło stacji" />
+                <EditText
+                    android:id="@+id/edit_door_password"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:inputType="textPassword" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Numer zamka (furtka)" />
+                <EditText
+                    android:id="@+id/edit_door_number"
+                    style="@style/Field"
+                    android:autofillHints=""
+                    android:inputType="number" />
+                <CheckBox
+                    android:id="@+id/check_sub_stream"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Mniejszy strumień wideo (gdy obraz się zacina)"
+                    android:textSize="18sp" />
+                <CheckBox
+                    android:id="@+id/check_voice_mic"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Mikrofon w trybie rozmowy (usuwanie echa)"
+                    android:textSize="18sp" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Głośność dzwonka" />
+                <SeekBar
+                    android:id="@+id/seek_volume"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100" />
+                <Button
+                    android:id="@+id/button_save"
+                    style="@style/SmallButton"
+                    android:background="@drawable/bg_orange"
+                    android:textColor="@color/on_orange"
+                    android:text="Zapisz i połącz" />
+                <Button
+                    android:id="@+id/button_test"
+                    style="@style/SmallButton"
+                    android:text="Test: dzwonek za 10 s" />
+                <Button
+                    android:id="@+id/button_microphone"
+                    style="@style/SmallButton"
+                    android:text="Zezwól na mikrofon" />
+                <Button
+                    android:id="@+id/button_overlay"
+                    style="@style/SmallButton"
+                    android:text="Zezwól na wyskakujący ekran" />
+            </LinearLayout>
+        </ScrollView>
+
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="20dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card">
+
+            <TextView
+                android:id="@+id/text_diagnostics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp"
+                android:textColor="@color/text"
+                android:textIsSelectable="false"
+                android:textSize="15sp" />
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>

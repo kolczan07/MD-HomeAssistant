@@ -1,0 +1,22 @@
+# MD Home
+
+Lekka aplikacja Home Assistant na monitor Hikvision DS-KH9510-WTE1(B) (Android 10).
+
+## Etap 1: wideodomofon
+
+Wymaga integracji [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station)
+w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie furtki.
+
+Dalsze etapy: światła i przełączniki, CWU i ogrzewanie, Music Assistant.
+
+## Instalacja
+
+1. Pobierz `MD-Home.apk` z zakładki Releases.
+2. Zainstaluj na monitorze (karta TF albo iVMS-4200).
+3. Uruchom i w ustawieniach wybierz „Wpisz ustawienia z telefonu lub komputera”.
+4. Token: profil użytkownika w HA → Bezpieczeństwo → Długoterminowe tokeny dostępu.
+5. Użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem „Test: dzwonek za 10 s”.
+
+## Budowanie
+
+Każdy push do `main` buduje APK w GitHub Actions i podmienia wydanie `debug`.

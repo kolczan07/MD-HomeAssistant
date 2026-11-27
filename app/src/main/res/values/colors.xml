@@ -1,0 +1,16 @@
+<resources>
+    <color name="bg">#0E141B</color>
+    <color name="card">#1B2633</color>
+    <color name="secondary">#2A394A</color>
+    <color name="video">#000000</color>
+    <color name="text">#EAF0F6</color>
+    <color name="muted">#9FB0C2</color>
+    <color name="orange">#F29F05</color>
+    <color name="on_orange">#14100A</color>
+    <color name="green">#2E9E5B</color>
+    <color name="on_green">#08140C</color>
+    <color name="red">#C93C37</color>
+    <color name="yellow">#FFD166</color>
+    <color name="blue">#6EC6FF</color>
+    <color name="heat">#FF8A65</color>
+</resources>

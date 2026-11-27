@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:textColor="@color/text"
+            android:textSize="64sp" />
+
+        <TextClock
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:format12Hour="EEEE, d MMMM"
+            android:format24Hour="EEEE, d MMMM"
+            android:textColor="@color/muted"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/text_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:textColor="@color/muted"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/button_settings"
+            style="@style/BigButton"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_card"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:text="Ustawienia"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="20dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/tile_intercom"
+            style="@style/Tile"
+            android:background="@drawable/bg_orange">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_door" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                style="@style/TileTitle"
+                android:text="Wideodomofon"
+                android:textColor="@color/on_orange" />
+
+            <TextView
+                android:id="@+id/text_intercom"
+                style="@style/TileText"
+                android:text="Podgląd, rozmowa, furtka"
+                android:textColor="@color/on_orange" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tile_lights"
+            style="@style/Tile"
+            android:layout_marginStart="20dp"
+            android:background="@drawable/bg_card">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bulb" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                style="@style/TileTitle"
+                android:text="Światła" />
+
+            <TextView
+                style="@style/TileText"
+                android:text="Wkrótce" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="20dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/tile_heating"
+            style="@style/Tile"
+            android:background="@drawable/bg_card">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_thermo" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                style="@style/TileTitle"
+                android:text="CWU i ogrzewanie" />
+
+            <TextView
+                style="@style/TileText"
+                android:text="Wkrótce" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tile_music"
+            style="@style/Tile"
+            android:layout_marginStart="20dp"
+            android:background="@drawable/bg_card">
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_music" />
+
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <TextView
+                style="@style/TileTitle"
+                android:text="Muzyka" />
+
+            <TextView
+                style="@style/TileText"
+                android:text="Wkrótce" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

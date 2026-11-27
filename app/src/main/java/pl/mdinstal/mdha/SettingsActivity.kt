@@ -1,0 +1,198 @@
+package pl.mdinstal.mdha
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+
+class SettingsActivity : BaseActivity() {
+    private val main = Handler(Looper.getMainLooper())
+    private var server: ConfigServer? = null
+    private val refresh = object : Runnable {
+        override fun run() {
+            renderDiagnostics()
+            main.postDelayed(this, 2000)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Bez pełnego ekranu klawiatura nie zasłania pól
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        setContentView(R.layout.activity_settings)
+        load()
+        click(R.id.button_back) { finish() }
+        click(R.id.button_save) {
+            save()
+            toast("Zapisano, łączę z Home Assistant")
+        }
+        click(R.id.button_phone) { configureFromPhone() }
+        click(R.id.button_test) {
+            save()
+            HaService.testRing(this)
+            toast("Dzwonek za 10 s. Wróć teraz na ekran startowy monitora.")
+        }
+        click(R.id.button_microphone) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+        }
+        click(R.id.button_overlay) { openOverlaySettings() }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        main.post(refresh)
+    }
+
+    override fun onStop() {
+        main.removeCallbacks(refresh)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        server?.stop()
+        super.onDestroy()
+    }
+
+    private fun load() {
+        val prefs = app.prefs
+        field(R.id.edit_url).setText(prefs.haUrl)
+        // Zapisanych sekretów nie pokazujemy; puste pole zostawia je bez zmian
+        field(R.id.edit_token).setText("")
+        field(R.id.edit_token).hint = if (prefs.token.isEmpty()) "brak" else "zapisany"
+        field(R.id.edit_door_host).setText(prefs.doorHost)
+        field(R.id.edit_door_user).setText(prefs.doorUser)
+        field(R.id.edit_door_password).setText("")
+        field(R.id.edit_door_password).hint =
+            if (prefs.doorPassword.isEmpty()) "brak" else "zapisane"
+        field(R.id.edit_door_number).setText(prefs.doorNumber.toString())
+        findViewById<CheckBox>(R.id.check_sub_stream).isChecked = prefs.subStream
+        findViewById<CheckBox>(R.id.check_voice_mic).isChecked = prefs.voiceMic
+        findViewById<SeekBar>(R.id.seek_volume).progress = prefs.ringVolume
+    }
+
+    private fun save() {
+        val prefs = app.prefs
+        prefs.haUrl = value(R.id.edit_url)
+        if (value(R.id.edit_token).isNotBlank()) prefs.token = value(R.id.edit_token)
+        prefs.doorHost = value(R.id.edit_door_host)
+        prefs.doorUser = value(R.id.edit_door_user)
+        if (value(R.id.edit_door_password).isNotEmpty()) {
+            prefs.doorPassword = value(R.id.edit_door_password)
+        }
+        prefs.doorNumber = value(R.id.edit_door_number).toIntOrNull() ?: 1
+        prefs.subStream = findViewById<CheckBox>(R.id.check_sub_stream).isChecked
+        prefs.voiceMic = findViewById<CheckBox>(R.id.check_voice_mic).isChecked
+        prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
+        app.reconnect()
+        load()
+    }
+
+    private fun configureFromPhone() {
+        val address = ConfigServer.localAddress()
+        val config = ConfigServer { fields ->
+            main.post {
+                val prefs = app.prefs
+                fields["ha_url"]?.let { prefs.haUrl = it }
+                fields["token"]?.let { prefs.token = it }
+                fields["door_host"]?.let { prefs.doorHost = it }
+                fields["door_user"]?.let { prefs.doorUser = it }
+                fields["door_password"]?.let { prefs.doorPassword = it }
+                AppLog.add("Ustawienia zapisane z przeglądarki")
+                app.reconnect()
+                load()
+                toast("Zapisano ustawienia z przeglądarki")
+            }
+        }
+        if (address == null || !config.start()) {
+            toast("Nie można uruchomić. Sprawdź sieć monitora.")
+            return
+        }
+        server = config
+        AlertDialog.Builder(this)
+            .setTitle("Konfiguracja z telefonu lub komputera")
+            .setMessage(
+                "Będąc w tej samej sieci, otwórz w przeglądarce:\n\n$address\n\n" +
+                    "PIN: ${config.pin}\n\nPo zapisaniu zamknij to okno."
+            )
+            .setPositiveButton("Zamknij", null)
+            .setOnDismissListener {
+                config.stop()
+                server = null
+            }
+            .show()
+    }
+
+    private fun openOverlaySettings() {
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName"),
+                )
+            )
+        } catch (error: Exception) {
+            AppLog.add("Brak ekranu zgody na nakładkę: ${error.message}")
+            toast("Monitor nie ma tego ekranu w ustawieniach")
+        }
+    }
+
+    private fun renderDiagnostics() {
+        val microphone = checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        val ha = when (app.ha.status) {
+            HaClient.Status.ONLINE -> "połączono"
+            HaClient.Status.CONNECTING -> "łączenie"
+            HaClient.Status.OFFLINE -> "brak połączenia"
+            HaClient.Status.AUTH_FAILED -> "zły token"
+            HaClient.Status.OFF -> "wyłączone"
+        }
+        val intercom = app.intercom
+        val door = when {
+            intercom.problem.isNotEmpty() -> intercom.problem
+            !intercom.ready -> "oczekiwanie"
+            intercom.registered -> "furtka zarejestrowana"
+            else -> "furtka niezarejestrowana"
+        }
+        val crash = app.prefs.lastCrash
+        findViewById<TextView>(R.id.text_diagnostics).text = buildString {
+            appendLine("Wersja $version · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}")
+            appendLine("Procesor: ${Build.SUPPORTED_ABIS.joinToString()}")
+            appendLine("Home Assistant: $ha")
+            appendLine("Domofon: $door")
+            appendLine("Mikrofon: ${if (microphone) "zgoda jest" else "brak zgody"}")
+            val overlay = Settings.canDrawOverlays(this@SettingsActivity)
+            appendLine("Wyświetlanie nad innymi: ${if (overlay) "zgoda jest" else "brak zgody"}")
+            appendLine()
+            appendLine(AppLog.dump())
+            if (crash.isNotEmpty()) {
+                appendLine()
+                appendLine("Ostatnia awaria:")
+                append(crash)
+            }
+        }
+    }
+
+    private fun field(id: Int) = findViewById<EditText>(id)
+
+    private fun value(id: Int) = field(id).text.toString()
+
+    private fun click(id: Int, action: () -> Unit) {
+        findViewById<Button>(id).setOnClickListener { action() }
+    }
+
+    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+}
