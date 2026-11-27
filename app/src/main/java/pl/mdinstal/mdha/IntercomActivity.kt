@@ -71,7 +71,24 @@ class IntercomActivity : BaseActivity() {
             }
         }
         findViewById<Button>(R.id.button_talk).setOnTouchListener { view, event ->
-            when (event.actionMasked) {
+            // W rozmowie bez przycisku dotknięcie tylko wycisza i włącza mikrofon
+            val toggle = app.prefs.autoTalk && intercom.phase == Intercom.Phase.MINE
+            if (toggle) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> view.isPressed = true
+                    MotionEvent.ACTION_CANCEL -> view.isPressed = false
+                    MotionEvent.ACTION_UP -> {
+                        view.isPressed = false
+                        popup = false
+                        main.removeCallbacks(close)
+                        when {
+                            intercom.talking -> intercom.stopTalk()
+                            hasMicrophone() -> intercom.startTalk()
+                            else -> askMicrophone()
+                        }
+                    }
+                }
+            } else when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     view.isPressed = true
                     // Kto zaczął mówić, ten korzysta z ekranu: nie zamykamy go sami
@@ -106,7 +123,18 @@ class IntercomActivity : BaseActivity() {
         app.intercom.addListener(intercomListener)
         video.start()
         main.post(tick)
+        // Po powrocie na ekran rozmowa bez przycisku znów włącza mikrofon
+        app.intercom.startHandsFree()
         render()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        app.intercom.startHandsFree()
     }
 
     override fun onStop() {
@@ -149,7 +177,17 @@ class IntercomActivity : BaseActivity() {
             (phase == Intercom.Phase.IDLE && intercom.hasSpeaker))
         // Nie wyłączamy przycisku w trakcie mówienia, bo zgubiłby puszczenie palca
         enable(talk, canTalk || intercom.talking)
-        talk.text = if (intercom.talking) "Mówisz…" else "Przytrzymaj i mów"
+        talk.text = if (app.prefs.autoTalk && phase == Intercom.Phase.MINE) {
+            when {
+                !intercom.talking -> "Włącz mikrofon"
+                intercom.speaking -> "Mówisz…\nDotknij, aby wyciszyć"
+                else -> "Słuchasz\nDotknij, aby wyciszyć"
+            }
+        } else if (intercom.talking) {
+            "Mówisz…"
+        } else {
+            "Przytrzymaj i mów"
+        }
         enable(findViewById(R.id.button_open), intercom.ready)
         end.text = when (phase) {
             Intercom.Phase.RINGING -> "Odrzuć"

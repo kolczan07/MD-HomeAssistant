@@ -1,5 +1,7 @@
 package pl.mdinstal.mdha
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
@@ -47,6 +49,13 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         private set
     var talking = false
         private set
+
+    /** Rozmowa bez przycisku trwa, a [speaking] mówi, w którą stronę idzie teraz dźwięk. */
+    var handsFree = false
+        private set
+    var speaking = false
+        private set
+    private var gate: VoiceGate? = null
 
     /** Krótki komunikat dla użytkownika, np. „Furtka otwarta”. */
     var notice = ""
@@ -112,6 +121,9 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         microphone.stop()
         player.stop()
         talking = false
+        handsFree = false
+        speaking = false
+        gate = null
         ready = false
         problem = ""
         realCall = null
@@ -250,6 +262,8 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             if (!ok) {
                 endMyCall()
                 say("Nie udało się odebrać: $error")
+            } else if (myCallId == current.id) {
+                startHandsFree()
             }
         }
         changed()
@@ -324,7 +338,15 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         myCallId = null
     }
 
-    /** Naciśnięcie „Przytrzymaj i mów”. */
+    /** Włącza mikrofon sam, gdy wybrano rozmowę bez przycisku i jest na niego zgoda. */
+    fun startHandsFree() {
+        val allowed = app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        val mine = myCallId != null && myCallId != TEST_ID
+        if (prefs.autoTalk && allowed && mine && !talking) startTalk()
+    }
+
+    /** Włączenie mikrofonu: przycisk „Przytrzymaj i mów” albo rozmowa bez przycisku. */
     fun startTalk() {
         val entry = entryId
         if (talking || entry == null || !ready) return
@@ -333,17 +355,22 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             return
         }
         talking = true
+        val auto = prefs.autoTalk && phase == Phase.MINE
+        handsFree = auto
         talkSubscription = ha.subscribe(
             JSONObject().put("type", "$DOMAIN/talk").put("entry_id", entry),
             onEvent = { event ->
                 when (event.optString("type")) {
                     "started" -> {
                         val handler = event.optInt("handler_id")
-                        player.muted = true
-                        say("Mów teraz")
+                        val next = if (auto) VoiceGate(prefs.micSensitivity) else null
+                        gate = next
+                        player.muted = !auto
+                        say(if (auto) "Możesz mówić" else "Mów teraz")
                         microphone.start(
                             G711.isALaw(event.optString("codec")),
                             prefs.voiceMic,
+                            gate = next?.let { { frame: ShortArray -> switchByVoice(it, frame) } },
                             onFrame = { ha.sendBinary(handler, it) },
                             onError = { main.post { stopTalk(); say("Mikrofon nie działa") } },
                         )
@@ -365,10 +392,36 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         changed()
     }
 
+    // Działa na wątku mikrofonu
+    private fun switchByVoice(gate: VoiceGate, frame: ShortArray): ShortArray {
+        val before = gate.open
+        val samples = gate.process(frame, player.level)
+        val now = gate.open
+        if (now != before) {
+            player.gain = if (now) VoiceGate.DUCK else 1f
+            main.post {
+                if (this.gate === gate) {
+                    speaking = now
+                    changed()
+                }
+            }
+        }
+        return samples
+    }
+
     fun stopTalk() {
         if (!talking) return
         talking = false
         microphone.stop()
+        gate?.let {
+            // Do strojenia czułości na prawdziwym monitorze
+            val share = if (it.frames == 0) 0 else it.openFrames * 100 / it.frames
+            AppLog.add("Rozmowa: mikrofon otwarty $share% czasu, najgłośniej ${it.peak}")
+        }
+        gate = null
+        handsFree = false
+        speaking = false
+        player.gain = 1f
         talkSubscription?.cancel()
         talkSubscription = null
         player.muted = false

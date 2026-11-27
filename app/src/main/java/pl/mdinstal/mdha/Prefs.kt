@@ -44,6 +44,15 @@ class Prefs(context: Context) {
         get() = store.getBoolean("voice_mic", true)
         set(value) = store.edit().putBoolean("voice_mic", value).apply()
 
+    /** true: rozmowa bez przycisku, false: „przytrzymaj i mów”. */
+    var autoTalk: Boolean
+        get() = store.getBoolean("auto_talk", true)
+        set(value) = store.edit().putBoolean("auto_talk", value).apply()
+
+    var micSensitivity: Int
+        get() = store.getInt("mic_sensitivity", 50)
+        set(value) = store.edit().putInt("mic_sensitivity", value.coerceIn(0, 100)).apply()
+
     /** Wybrane encje grupy, w kolejności zaznaczania. */
     fun selection(group: Group): List<String> =
         text("selection_${group.key}").split('\n').filter { it.isNotEmpty() }

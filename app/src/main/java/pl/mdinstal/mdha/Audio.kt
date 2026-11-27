@@ -52,6 +52,15 @@ class VoicePlayer {
     @Volatile
     private var running = false
 
+    /** Poziom właśnie granej porcji, dla przełączania rozmowy głosem. */
+    @Volatile
+    var level = 0
+        private set
+
+    /** Przyciszenie, gdy po tej stronie ktoś mówi. */
+    @Volatile
+    var gain = 1f
+
     @Volatile
     private var generation = 0
     private val queue = LinkedBlockingDeque<ShortArray>()
@@ -66,9 +75,20 @@ class VoicePlayer {
             try {
                 track = outputTrack(RATE, RATE / 5 * 2)
                 track.play()
+                var applied = 1f
                 while (generation == mine) {
-                    val chunk = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
-                    if (!muted) track.write(chunk, 0, chunk.size)
+                    val chunk = queue.poll(100, TimeUnit.MILLISECONDS)
+                    if (chunk == null) {
+                        level = 0
+                        continue
+                    }
+                    if (muted) continue
+                    if (applied != gain) {
+                        applied = gain
+                        track.setVolume(applied)
+                    }
+                    level = VoiceGate.level(chunk)
+                    track.write(chunk, 0, chunk.size)
                 }
             } catch (error: Exception) {
                 AppLog.add("Głośnik: ${error.message}")
@@ -88,6 +108,8 @@ class VoicePlayer {
         running = false
         generation++
         queue.clear()
+        level = 0
+        gain = 1f
     }
 }
 
@@ -98,7 +120,13 @@ class Microphone {
     private var thread: Thread? = null
 
     @SuppressLint("MissingPermission")
-    fun start(aLaw: Boolean, voice: Boolean, onFrame: (ByteArray) -> Unit, onError: () -> Unit) {
+    fun start(
+        aLaw: Boolean,
+        voice: Boolean,
+        gate: ((ShortArray) -> ShortArray)?,
+        onFrame: (ByteArray) -> Unit,
+        onError: () -> Unit,
+    ) {
         stop()
         running = true
         thread = Thread({
@@ -113,9 +141,14 @@ class Microphone {
                 if (NoiseSuppressor.isAvailable()) {
                     NoiseSuppressor.create(session)?.also { it.setEnabled(true); effects.add(it) }
                 }
-                if (AutomaticGainControl.isAvailable()) {
+                // Samoczynne wzmocnienie podbijałoby ciszę i myliło przełączanie głosem
+                if (gate == null && AutomaticGainControl.isAvailable()) {
                     AutomaticGainControl.create(session)?.also { it.setEnabled(true); effects.add(it) }
                 }
+                AppLog.add(
+                    "Mikrofon: usuwanie echa w systemie: " +
+                        if (AcousticEchoCanceler.isAvailable()) "jest" else "brak"
+                )
                 record.startRecording()
                 val buffer = ShortArray(FRAME)
                 var filled = 0
@@ -126,7 +159,8 @@ class Microphone {
                     filled += read
                     if (filled == FRAME) {
                         for (sample in buffer) peak = maxOf(peak, abs(sample.toInt()))
-                        if (running) onFrame(G711.encode(buffer, FRAME, aLaw))
+                        val samples = gate?.invoke(buffer) ?: buffer
+                        if (running) onFrame(G711.encode(samples, FRAME, aLaw))
                         filled = 0
                     }
                 }

@@ -16,6 +16,12 @@ Przytrzymanie kafla światła ustawia jasność.
 
 Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio.
 
+## Rozmowa bez przycisku
+
+Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja przy
+furtce i tak nie przenosi dobrze obu stron naraz). Przycisk na ekranie rozmowy wycisza
+mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzymaj i mów”.
+
 ## Monitor jako głośnik
 
 1. Ustawienia → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli

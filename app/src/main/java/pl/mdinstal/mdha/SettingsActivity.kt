@@ -94,6 +94,8 @@ class SettingsActivity : BaseActivity() {
         findViewById<CheckBox>(R.id.check_sub_stream).isChecked = prefs.subStream
         findViewById<CheckBox>(R.id.check_voice_mic).isChecked = prefs.voiceMic
         findViewById<SeekBar>(R.id.seek_volume).progress = prefs.ringVolume
+        findViewById<CheckBox>(R.id.check_auto_talk).isChecked = prefs.autoTalk
+        findViewById<SeekBar>(R.id.seek_sensitivity).progress = prefs.micSensitivity
         findViewById<CheckBox>(R.id.check_player).isChecked = prefs.playerEnabled
         field(R.id.edit_player_name).setText(prefs.playerName)
         field(R.id.edit_ma_address).setText(prefs.maAddress)
@@ -112,6 +114,8 @@ class SettingsActivity : BaseActivity() {
         prefs.subStream = findViewById<CheckBox>(R.id.check_sub_stream).isChecked
         prefs.voiceMic = findViewById<CheckBox>(R.id.check_voice_mic).isChecked
         prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
+        prefs.autoTalk = findViewById<CheckBox>(R.id.check_auto_talk).isChecked
+        prefs.micSensitivity = findViewById<SeekBar>(R.id.seek_sensitivity).progress
         prefs.playerEnabled = findViewById<CheckBox>(R.id.check_player).isChecked
         prefs.playerName = value(R.id.edit_player_name)
         prefs.maAddress = value(R.id.edit_ma_address)

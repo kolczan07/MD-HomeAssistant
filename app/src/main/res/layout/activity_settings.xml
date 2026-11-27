@@ -121,6 +121,20 @@
                     android:layout_height="48dp"
                     android:text="Mikrofon w trybie rozmowy (usuwanie echa)"
                     android:textSize="18sp" />
+                <CheckBox
+                    android:id="@+id/check_auto_talk"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="Rozmowa bez przycisku (przełącza się głosem)"
+                    android:textSize="18sp" />
+                <TextView
+                    style="@style/Label"
+                    android:text="Czułość mikrofonu (bez przycisku)" />
+                <SeekBar
+                    android:id="@+id/seek_sensitivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:max="100" />
                 <TextView
                     style="@style/Label"
                     android:text="Głośność dzwonka" />
