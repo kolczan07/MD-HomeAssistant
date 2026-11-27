@@ -16,6 +16,13 @@ Przytrzymanie kafla światła ustawia jasność.
 
 Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio.
 
+## Przełączanie kamer w domofonie
+
+Ustawienia → „Wybierz, co pokazywać” → „Kamery” i zaznacz kamery z Home Assistant. Na ekranie
+domofonu pod obrazem pojawią się przyciski: „Furtka” i wybrane kamery. Przełączanie zmienia tylko
+obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje furtkę. Obraz z dodatkowych kamer to
+szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż z furtki.
+
 ## Rozmowa bez przycisku
 
 Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja przy

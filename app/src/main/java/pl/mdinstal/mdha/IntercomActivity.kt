@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 
 class IntercomActivity : BaseActivity() {
@@ -25,6 +26,9 @@ class IntercomActivity : BaseActivity() {
     private var closing = false
     private var answeredSince = 0L
     private var shownSince = 0L
+    private var ringing = false
+    private val cameraListener = Entities.Listener { renderCameras() }
+    private val cameraButtons = LinkedHashMap<String?, Button>()
 
     private val close = Runnable { finish() }
     private val tick = object : Runnable {
@@ -121,6 +125,7 @@ class IntercomActivity : BaseActivity() {
         super.onStart()
         shownSince = SystemClock.elapsedRealtime()
         app.intercom.addListener(intercomListener)
+        app.entities.addListener(cameraListener)
         video.start()
         main.post(tick)
         // Po powrocie na ekran rozmowa bez przycisku znów włącza mikrofon
@@ -139,11 +144,13 @@ class IntercomActivity : BaseActivity() {
 
     override fun onStop() {
         app.intercom.removeListener(intercomListener)
+        app.entities.removeListener(cameraListener)
         app.intercom.stopTalk()
         video.stop()
         main.removeCallbacks(tick)
         main.removeCallbacks(close)
         closing = false
+        ringing = false
         super.onStop()
     }
 
@@ -163,6 +170,12 @@ class IntercomActivity : BaseActivity() {
         val end = findViewById<Button>(R.id.button_end)
         val notice = findViewById<TextView>(R.id.text_notice)
 
+        // Nowy dzwonek zawsze pokazuje furtkę, nawet gdy oglądano inną kamerę
+        val nowRinging = phase == Intercom.Phase.RINGING
+        if (nowRinging && !ringing) video.show(null)
+        ringing = nowRinging
+        renderCameras()
+
         title.text = when {
             phase == Intercom.Phase.RINGING -> "Ktoś dzwoni"
             phase == Intercom.Phase.MINE -> "Rozmowa"
@@ -170,6 +183,7 @@ class IntercomActivity : BaseActivity() {
             intercom.problem.isNotEmpty() -> intercom.problem
             !intercom.ready -> "Brak połączenia z HA"
             hadCall -> "Połączenie zakończone"
+            video.camera != null -> "Podgląd kamery"
             else -> "Podgląd furtki"
         }
         show(answer, phase == Intercom.Phase.RINGING)
@@ -213,6 +227,40 @@ class IntercomActivity : BaseActivity() {
             main.postDelayed(close, 5000)
         }
         renderTimer()
+    }
+
+    /** Przyciski kamer pod obrazem; widoczne, gdy w ustawieniach zaznaczono jakieś kamery. */
+    private fun renderCameras() {
+        val selected = app.prefs.selection(Group.CAMERAS)
+        if (video.camera != null && video.camera !in selected) video.show(null)
+        show(findViewById(R.id.camera_scroll), selected.isNotEmpty())
+        val row = findViewById<LinearLayout>(R.id.cameras)
+        val ids: List<String?> = if (selected.isEmpty()) emptyList() else listOf<String?>(null) + selected
+        // Przyciski tworzymy tylko po zmianie listy, żeby dotknięcie nie ginęło
+        if (cameraButtons.keys.toList() != ids) {
+            row.removeAllViews()
+            cameraButtons.clear()
+            for (id in ids) {
+                val button = layoutInflater.inflate(R.layout.item_camera, row, false) as Button
+                button.setOnClickListener { chooseCamera(id) }
+                row.addView(button)
+                cameraButtons[id] = button
+            }
+        }
+        for ((id, button) in cameraButtons) {
+            button.text = if (id == null) "Furtka" else app.entities[id]?.name ?: id
+            val active = id == video.camera
+            button.setBackgroundResource(if (active) R.drawable.bg_blue else R.drawable.bg_card)
+            button.setTextColor(getColor(if (active) R.color.on_blue else R.color.text))
+        }
+    }
+
+    private fun chooseCamera(id: String?) {
+        // Kto przełącza kamery, ten korzysta z ekranu: nie zamykamy go sami
+        popup = false
+        main.removeCallbacks(close)
+        video.show(id)
+        render()
     }
 
     private fun renderTimer() {

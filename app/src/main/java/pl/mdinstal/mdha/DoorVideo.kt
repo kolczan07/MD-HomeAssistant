@@ -1,5 +1,6 @@
 package pl.mdinstal.mdha
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Handler
@@ -19,8 +20,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Obraz z furtki: RTSP prosto ze stacji (LibVLC), a gdy nie jest ustawiony albo nie działa,
- * odświeżane zdjęcia z kamery przez Home Assistant.
+ * Obraz na ekranie domofonu. Furtka: RTSP prosto ze stacji (LibVLC), a gdy nie jest ustawiony
+ * albo nie działa, odświeżane zdjęcia przez Home Assistant. Inne kamery: zdjęcia przez HA.
  */
 class DoorVideo(
     private val app: App,
@@ -35,17 +36,35 @@ class DoorVideo(
     private var session = 0
     private var active = false
 
+    /** Encja kamery wybrana zamiast furtki; null to kamera przy furtce. */
+    var camera: String? = null
+        private set
+
     fun start() {
         if (active) return
         active = true
         session++
-        if (app.prefs.doorHost.isEmpty()) startSnapshots(session) else startStream(session)
+        if (camera != null || app.prefs.doorHost.isEmpty()) {
+            startSnapshots(session)
+        } else {
+            startStream(session)
+        }
     }
 
     fun stop() {
         active = false
         session++
+        http.dispatcher.cancelAll()
         releasePlayer()
+    }
+
+    /** Zmienia tylko obraz; rozmowa i dźwięk idą niezależnie. */
+    fun show(entity: String?) {
+        if (entity == camera) return
+        val running = active
+        if (running) stop()
+        camera = entity
+        if (running) start()
     }
 
     private fun startStream(mine: Int) {
@@ -127,15 +146,16 @@ class DoorVideo(
 
     private fun nextSnapshot(mine: Int) {
         if (mine != session) return
-        val camera = app.intercom.cameraEntity
-        if (camera == null || !app.prefs.configured) {
+        val entity = camera ?: app.intercom.cameraEntity
+        if (entity == null || !app.prefs.configured) {
             onMessage("Brak kamery")
             main.postDelayed({ nextSnapshot(mine) }, 2000)
             return
         }
         val request = try {
             Request.Builder()
-                .url("${app.prefs.haUrl}/api/camera_proxy/$camera")
+                // HA, jeśli potrafi, zmniejsza zdjęcie przed wysłaniem
+                .url("${app.prefs.haUrl}/api/camera_proxy/$entity?width=$WIDTH&height=$HEIGHT")
                 .header("Authorization", "Bearer ${app.prefs.token}")
                 .build()
         } catch (error: IllegalArgumentException) {
@@ -149,9 +169,7 @@ class DoorVideo(
                 val bitmap = try {
                     response.use {
                         if (!it.isSuccessful) null
-                        else it.body?.bytes()?.let { bytes ->
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        }
+                        else it.body?.bytes()?.let { bytes -> decode(bytes) }
                     }
                 } catch (error: IOException) {
                     null
@@ -163,7 +181,8 @@ class DoorVideo(
                         if (mine != session) return@post
                         snapshotView.setImageBitmap(bitmap)
                         onMessage("")
-                        main.postDelayed({ nextSnapshot(mine) }, 500)
+                        // Wybrana kamera: następne zdjęcie prawie od razu, żeby obraz był płynniejszy
+                        main.postDelayed({ nextSnapshot(mine) }, if (camera == null) 500L else 100L)
                     }
                 }
             }
@@ -176,5 +195,21 @@ class DoorVideo(
                 }
             }
         })
+    }
+
+    // Zdjęcia z kamer bywają wielomegapikselowe, a monitor ma mało pamięci
+    private fun decode(bytes: ByteArray): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        var sample = 1
+        while (options.outWidth / (sample * 2) >= WIDTH) sample *= 2
+        return BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample },
+        )
+    }
+
+    private companion object {
+        const val WIDTH = 800
+        const val HEIGHT = 450
     }
 }

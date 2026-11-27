@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/BigButton"
+    android:layout_width="wrap_content"
+    android:layout_height="64dp"
+    android:layout_marginEnd="12dp"
+    android:ellipsize="end"
+    android:maxWidth="260dp"
+    android:maxLines="1"
+    android:minWidth="130dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:textSize="21sp" />
