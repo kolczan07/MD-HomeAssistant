@@ -35,7 +35,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon testReleaseUnitTest assembleRelease \
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease \
             -PversionName="${GITHUB_REF_NAME#v}" \
             -PversionCode=$(( $(date +%s) / 60 ))
           cp app/build/outputs/apk/release/app-release.apk "MD-Home-${GITHUB_REF_NAME}.apk"

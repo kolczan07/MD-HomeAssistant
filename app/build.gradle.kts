@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 // Wersja z -P (GitHub Actions) lub domyślna (lokalnie)
@@ -12,7 +11,7 @@ val ksFile = file(System.getenv("KEYSTORE_FILE") ?: "$rootDir/release.jks")
 
 android {
     namespace = "pl.mdinstal.mdha"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "pl.mdinstal.mdha"
