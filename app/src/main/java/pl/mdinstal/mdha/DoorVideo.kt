@@ -71,26 +71,38 @@ class DoorVideo(
             media.setHWDecoderEnabled(true, false)
             mediaPlayer.media = media
             media.release()
+            var pictureSeen = false
+            // Zły adres potrafi nie zgłosić błędu, więc po 12 s przełączamy się sami
+            main.postDelayed({
+                if (mine == session && player === mediaPlayer && !pictureSeen) fallBack(mine)
+            }, 12_000)
             mediaPlayer.setEventListener(MediaPlayer.EventListener { event ->
                 main.post {
                     if (mine != session) return@post
                     when (event.type) {
-                        MediaPlayer.Event.Vout -> if (event.voutCount > 0) onMessage("")
-                        MediaPlayer.Event.EncounteredError, MediaPlayer.Event.EndReached -> {
-                            AppLog.add("Kamera: strumień RTSP nie działa, przełączam na zdjęcia")
-                            releasePlayer()
-                            startSnapshots(mine)
+                        MediaPlayer.Event.Vout -> if (event.voutCount > 0) {
+                            pictureSeen = true
+                            onMessage("")
                         }
+                        MediaPlayer.Event.EncounteredError, MediaPlayer.Event.EndReached ->
+                            if (player === mediaPlayer) fallBack(mine)
                     }
                 }
             })
             mediaPlayer.play()
+            AppLog.add("Kamera: RTSP, kanał $channel")
         } catch (error: Throwable) {
             // Throwable: także brak biblioteki natywnej dla procesora monitora
             AppLog.add("Kamera: ${error.message}")
             releasePlayer()
             startSnapshots(mine)
         }
+    }
+
+    private fun fallBack(mine: Int) {
+        AppLog.add("Kamera: strumień RTSP nie działa, przełączam na zdjęcia")
+        releasePlayer()
+        startSnapshots(mine)
     }
 
     private fun releasePlayer() {
@@ -134,11 +146,15 @@ class DoorVideo(
             override fun onFailure(call: Call, e: IOException) = later("Brak obrazu", 2000)
 
             override fun onResponse(call: Call, response: Response) {
-                val bitmap = response.use {
-                    if (!it.isSuccessful) null
-                    else it.body?.bytes()?.let { bytes ->
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bitmap = try {
+                    response.use {
+                        if (!it.isSuccessful) null
+                        else it.body?.bytes()?.let { bytes ->
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        }
                     }
+                } catch (error: IOException) {
+                    null
                 }
                 if (bitmap == null) {
                     later("Brak obrazu (${response.code})", 2000)
