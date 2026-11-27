@@ -30,11 +30,12 @@ mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzy
    skopiujesz ze strony „Wpisz ustawienia z telefonu lub komputera” (PIN → „Zapisz”).
 3. W MD Home: Muzyka → „Wybierz” → zaznacz „Monitor”.
 
-W czasie dzwonka i rozmowy muzyka milknie. Wykorzystywana jest biblioteka
-[sendspin-kmp](https://github.com/music-assistant/mobile-app) (Apache 2.0).
+Głośność i wyciszenie odtwarzacza „Monitor” działają w Music Assistant i Home Assistant jak
+przy innych głośnikach. Suwak ustawia głośność multimediów monitora (ma ona kilkanaście stopni);
+wyciszenie ucisza tylko muzykę, dzwonek zostaje. W czasie dzwonka i rozmowy muzyka milknie.
 
-Budowanie lokalne wymaga zmiennych `GITHUB_ACTOR` i `GITHUB_TOKEN` (uprawnienie
-`read:packages`).
+Wykorzystywana jest biblioteka sendspin-kmp od twórców Music Assistant (Apache 2.0), z dodaną
+obsługą głośności: katalog [sendspin](sendspin/README.md).
 
 ## Ekran startowy
 

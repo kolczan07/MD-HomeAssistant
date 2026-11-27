@@ -136,11 +136,7 @@ class MusicActivity : EntityScreen() {
         enable(R.id.button_previous, usable && features and 16 != 0)
         enable(R.id.button_next, usable && features and 32 != 0)
         enable(R.id.button_play, usable)
-        val volume = if (entity != null && isThisMonitor(entity)) {
-            systemVolume()
-        } else {
-            entity?.number("volume_level")?.let { (it * 100).roundToInt() }
-        }
+        val volume = entity?.number("volume_level")?.let { (it * 100).roundToInt() }
         for (view in intArrayOf(R.id.button_quieter, R.id.button_louder, R.id.seek_music)) {
             enable(view, usable && volume != null)
         }
@@ -156,26 +152,10 @@ class MusicActivity : EntityScreen() {
         app.entities.service("media_player", service, id, data)
     }
 
-    // Własny głośnik nie ma głośności w Music Assistant, reguluje się ją na monitorze
     private fun isThisMonitor(entity: Entity): Boolean =
         app.prefs.playerEnabled && entity.name.equals(app.prefs.playerName, ignoreCase = true)
 
-    private fun audio() = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-
-    private fun systemVolume(): Int {
-        val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        return (audio().getStreamVolume(AudioManager.STREAM_MUSIC) * 100.0 / max).roundToInt()
-    }
-
     private fun setVolume(percent: Int) {
-        val entity = current()?.let { app.entities[it] }
-        if (entity != null && isThisMonitor(entity)) {
-            val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            val level = (percent.coerceIn(0, 100) * max / 100.0).roundToInt()
-            audio().setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
-            renderPlaying()
-            return
-        }
         send("volume_set", JSONObject().put("volume_level", percent.coerceIn(0, 100) / 100.0))
     }
 
@@ -184,8 +164,9 @@ class MusicActivity : EntityScreen() {
         val entity = current()?.let { app.entities[it] }
         // Głośność monitora ma niewiele stopni, więc przesuwamy o cały stopień
         val size = if (entity != null && isThisMonitor(entity)) {
-            val max = audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            if (step > 0) ceil(100.0 / max).toInt() else -ceil(100.0 / max).toInt()
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val whole = ceil(100.0 / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)).toInt()
+            if (step > 0) whole else -whole
         } else {
             step
         }

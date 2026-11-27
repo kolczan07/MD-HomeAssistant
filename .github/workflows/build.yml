@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  packages: read
 
 concurrency:
   group: debug
@@ -37,14 +36,13 @@ jobs:
 
       - name: Test and build
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.6)
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug lintVitalRelease \
+          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.7)
+          ./gradlew --no-daemon testDebugUnitTest :sendspin:testAndroidHostTest assembleDebug lintVitalRelease \
             -PversionName="${TAG#v}-debug" \
             -PversionCode=$(( $(date +%s) / 60 ))
 

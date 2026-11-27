@@ -41,6 +41,7 @@ class LocalPlayer(private val app: App) {
     private var player: Player? = null
     private var watcher: Job? = null
     private var held = false
+    private val volume by lazy { MonitorVolume(AndroidVolume(app)) }
     private val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
 
     /** Opis stanu do pokazania w ustawieniach. */
@@ -52,6 +53,7 @@ class LocalPlayer(private val app: App) {
             val phase = app.intercom.phase
             held = phase == Intercom.Phase.RINGING || phase == Intercom.Phase.MINE
             player?.hold(held)
+            if (player != null) volume.held = held
         }
     }
 
@@ -68,6 +70,13 @@ class LocalPlayer(private val app: App) {
         watcher = scope.launch {
             try {
                 create()
+                // Głośność zmienioną na monitorze zgłaszamy do Music Assistant
+                launch {
+                    while (true) {
+                        volume.refresh()
+                        delay(1_000)
+                    }
+                }
                 watch(server)
             } catch (error: CancellationException) {
                 throw error
@@ -89,8 +98,9 @@ class LocalPlayer(private val app: App) {
     private fun create() {
         if (player != null) return
         val version = app.packageManager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
+        volume.held = held
         val deps = SendspinDeps(
-            sink = AudioTrackSink(app, ElapsedRealtimeClock),
+            sink = MutableSink(AudioTrackSink(app, ElapsedRealtimeClock)) { volume.level.value.muted },
             decoders = AndroidDecoderFactory(),
             keyStore = SharedPreferencesSendspinKeyStore(app),
             httpClient = HttpClient(OkHttp),
@@ -100,6 +110,7 @@ class LocalPlayer(private val app: App) {
             audioDispatcher = sendspinAudioDispatcher(),
             deviceInfo = DeviceInfo("MD Home", "MD-INSTAL", version),
             clock = ElapsedRealtimeClock,
+            volume = volume,
         )
         player = SendspinPlayer(config, deps, scope).also { it.hold(held) }
     }

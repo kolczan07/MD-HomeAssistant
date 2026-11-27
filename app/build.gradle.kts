@@ -3,7 +3,7 @@ plugins {
 }
 
 // Wersja z -P (GitHub Actions) lub domyślna (lokalnie)
-val propVersionName = (project.findProperty("versionName") as String?) ?: "0.6"
+val propVersionName = (project.findProperty("versionName") as String?) ?: "0.7"
 val propVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
 
 // Klucz podpisu: w CI ścieżka z KEYSTORE_FILE, lokalnie release.jks w katalogu projektu
@@ -67,8 +67,8 @@ kotlin {
 }
 
 dependencies {
-    // Głośnik Sendspin od twórców Music Assistant (Apache 2.0)
-    implementation("io.github.music-assistant:sendspin-kmp:0.2.0")
+    // Głośnik Sendspin od twórców Music Assistant (Apache 2.0), z dodaną regulacją głośności
+    implementation(project(":sendspin"))
     implementation("io.ktor:ktor-client-okhttp:3.5.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

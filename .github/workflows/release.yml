@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  packages: read
 
 jobs:
   release:
@@ -29,13 +28,12 @@ jobs:
 
       - name: Test and build signed APK
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           KEYSTORE_FILE: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease \
+          ./gradlew --no-daemon testDebugUnitTest :sendspin:testAndroidHostTest assembleRelease \
             -PversionName="${GITHUB_REF_NAME#v}" \
             -PversionCode=$(( $(date +%s) / 60 ))
           cp app/build/outputs/apk/release/app-release.apk "MD-Home-${GITHUB_REF_NAME}.apk"
