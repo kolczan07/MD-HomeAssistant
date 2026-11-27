@@ -36,6 +36,13 @@ class App : Application() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             prefs.lastCrash = error.stackTraceToString().take(4000)
+            val now = System.currentTimeMillis()
+            val recent = prefs.crashTimes.filter { now - it < 120_000 } + now
+            prefs.crashTimes = recent
+            // Trzy awarie w dwie minuty: oddajemy ekran startowy systemowi
+            if (recent.size >= 3) runCatching {
+                if (Launcher.isEnabled(this)) Launcher.setEnabled(this, false)
+            }
             previous?.uncaughtException(thread, error)
         }
     }

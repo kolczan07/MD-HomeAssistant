@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <include layout="@layout/header" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="20dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="280dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/players"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+                <Button
+                    android:id="@+id/button_playlists"
+                    style="@style/BigButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_card"
+                    android:text="Playlisty"
+                    android:textColor="@color/text"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/button_radio"
+                    style="@style/BigButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card"
+                    android:text="Radio"
+                    android:textColor="@color/text"
+                    android:textSize="24sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="20dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card">
+
+            <LinearLayout
+                android:id="@+id/panel_playing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/image_cover"
+                        android:layout_width="180dp"
+                        android:layout_height="180dp"
+                        android:background="@color/secondary"
+                        android:contentDescription="Okładka"
+                        android:scaleType="centerCrop" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="24dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/text_track"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="3"
+                            android:textColor="@color/text"
+                            android:textSize="32sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/text_artist"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="@color/muted"
+                            android:textSize="24sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/button_previous"
+                    style="@style/BigButton"
+                    android:layout_width="160dp"
+                    android:layout_height="96dp"
+                    android:background="@drawable/bg_secondary"
+                    android:text="Poprzedni"
+                    android:textColor="@color/text"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/button_play"
+                    style="@style/BigButton"
+                    android:layout_width="190dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="20dp"
+                    android:background="@drawable/bg_blue"
+                    android:text="Graj"
+                    android:textColor="@color/on_blue"
+                    android:textSize="30sp" />
+
+                <Button
+                    android:id="@+id/button_next"
+                    style="@style/BigButton"
+                    android:layout_width="160dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="20dp"
+                    android:background="@drawable/bg_secondary"
+                    android:text="Następny"
+                    android:textColor="@color/text"
+                    android:textSize="24sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/button_quieter"
+                    style="@style/BigButton"
+                    android:layout_width="72dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_secondary"
+                    android:text="−"
+                    android:textColor="@color/text"
+                    android:textSize="32sp" />
+
+                    <SeekBar
+                        android:id="@+id/seek_music"
+                        android:layout_width="0dp"
+                        android:layout_height="64dp"
+                        android:layout_weight="1"
+                        android:max="100" />
+
+                    <TextView
+                        android:id="@+id/text_volume"
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textColor="@color/text"
+                        android:textSize="20sp" />
+
+                <Button
+                    android:id="@+id/button_louder"
+                    style="@style/BigButton"
+                    android:layout_width="72dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_secondary"
+                    android:text="+"
+                    android:textColor="@color/text"
+                    android:textSize="32sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/panel_library"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <ListView
+                    android:id="@+id/list_library"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/text_library"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textColor="@color/muted"
+                    android:textSize="22sp" />
+            </FrameLayout>
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

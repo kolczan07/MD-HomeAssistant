@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import kotlin.concurrent.thread
 
 class MainActivity : BaseActivity() {
@@ -28,7 +27,10 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, HeatingActivity::class.java))
         }
         findViewById<View>(R.id.tile_music).setOnClickListener {
-            Toast.makeText(this, "Dojdzie w kolejnym etapie", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, MusicActivity::class.java))
+        }
+        findViewById<View>(R.id.button_apps).setOnClickListener {
+            startActivity(Intent(this, AppsActivity::class.java))
         }
         HaService.start(this)
         if (!app.prefs.configured) startActivity(Intent(this, SettingsActivity::class.java))
@@ -48,6 +50,15 @@ class MainActivity : BaseActivity() {
         app.intercom.removeListener(intercomListener)
         app.entities.removeListener(entityListener)
         super.onStop()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Z ekranu startowego nie ma dokąd wracać
+        if (!Launcher.isEnabled(this)) {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
     }
 
     // Automatyczne sprawdzenie wydań, najwyżej raz na 6 godzin
@@ -72,7 +83,7 @@ class MainActivity : BaseActivity() {
             HaClient.Status.AUTH_FAILED -> "zły token"
             HaClient.Status.OFF -> "nieskonfigurowany"
         }
-        findViewById<TextView>(R.id.text_status).text = "Home Assistant: $status"
+        findViewById<TextView>(R.id.text_status).text = "HA: $status"
         val intercom = app.intercom
         findViewById<TextView>(R.id.text_intercom).text = when {
             app.ha.status != HaClient.Status.ONLINE -> "Podgląd, rozmowa, furtka"
@@ -82,6 +93,7 @@ class MainActivity : BaseActivity() {
         }
         findViewById<TextView>(R.id.text_lights).text = lightsSummary()
         findViewById<TextView>(R.id.text_heating).text = heatingSummary()
+        findViewById<TextView>(R.id.text_music).text = musicSummary()
     }
 
     private fun lightsSummary(): String {
@@ -91,6 +103,14 @@ class MainActivity : BaseActivity() {
         if (known.isEmpty()) return "Brak danych"
         val on = known.count { it.isOn }
         return if (on == 0) "Wszystko wyłączone" else "Włączone: $on"
+    }
+
+    private fun musicSummary(): String {
+        val ids = app.prefs.selection(Group.MUSIC)
+        if (ids.isEmpty()) return "Dotknij, aby wybrać odtwarzacz"
+        val playing = ids.mapNotNull { app.entities[it] }.firstOrNull { it.state == "playing" }
+            ?: return "Nic nie gra"
+        return listOfNotNull(playing.name, playing.text("media_title")).joinToString(" · ")
     }
 
     private fun heatingSummary(): String {

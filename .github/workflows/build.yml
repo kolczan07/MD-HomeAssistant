@@ -41,7 +41,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.3)
+          TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.4)
           ./gradlew --no-daemon testDebugUnitTest assembleDebug lintVitalRelease \
             -PversionName="${TAG#v}-debug" \
             -PversionCode=$(( $(date +%s) / 60 ))

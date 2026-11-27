@@ -53,6 +53,7 @@ class SettingsActivity : BaseActivity() {
         }
         click(R.id.button_overlay) { openOverlaySettings() }
         click(R.id.button_entities) { startActivity(SelectActivity.intent(this, Group.LIGHTS)) }
+        click(R.id.button_home) { switchHome() }
         click(R.id.button_update) { findUpdate(debug = false) }
         click(R.id.button_debug) { findUpdate(debug = true) }
     }
@@ -104,6 +105,30 @@ class SettingsActivity : BaseActivity() {
         prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
         app.reconnect()
         load()
+    }
+
+    private fun switchHome() {
+        if (Launcher.isEnabled(this)) {
+            Launcher.setEnabled(this, false)
+            toast("Przywrócono ekran startowy monitora")
+            renderDiagnostics()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("MD Home jako ekran startowy")
+            .setMessage(
+                "Monitor będzie startował od razu w MD Home. Fabryczny ekran i inne aplikacje " +
+                    "otworzysz przyciskiem „Aplikacje”. Wyłączysz to tutaj; po serii awarii " +
+                    "wyłączy się samo."
+            )
+            .setPositiveButton("Włącz") { _, _ ->
+                app.prefs.crashTimes = emptyList()
+                Launcher.setEnabled(this, true)
+                // System potrzebuje chwili, aby zauważyć nowy ekran startowy
+                main.postDelayed({ if (!isDestroyed) Launcher.askToBeDefault(this) }, 500)
+            }
+            .setNegativeButton("Anuluj", null)
+            .show()
     }
 
     private fun findUpdate(debug: Boolean) {
@@ -199,6 +224,9 @@ class SettingsActivity : BaseActivity() {
             intercom.registered -> "furtka zarejestrowana"
             else -> "furtka niezarejestrowana"
         }
+        val home = Launcher.isEnabled(this)
+        findViewById<Button>(R.id.button_home).text =
+            if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy"
         val crash = app.prefs.lastCrash
         findViewById<TextView>(R.id.text_diagnostics).text = buildString {
             appendLine("Wersja $version · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}")
@@ -208,6 +236,7 @@ class SettingsActivity : BaseActivity() {
             appendLine("Mikrofon: ${if (microphone) "zgoda jest" else "brak zgody"}")
             val overlay = Settings.canDrawOverlays(this@SettingsActivity)
             appendLine("Wyświetlanie nad innymi: ${if (overlay) "zgoda jest" else "brak zgody"}")
+            appendLine("Ekran startowy systemu: ${Launcher.currentHome(this@SettingsActivity)}")
             appendLine()
             appendLine(AppLog.dump())
             if (crash.isNotEmpty()) {

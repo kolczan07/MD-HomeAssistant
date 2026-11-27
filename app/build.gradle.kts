@@ -4,7 +4,7 @@ plugins {
 }
 
 // Wersja z -P (GitHub Actions) lub domyślna (lokalnie)
-val propVersionName = (project.findProperty("versionName") as String?) ?: "0.3"
+val propVersionName = (project.findProperty("versionName") as String?) ?: "0.4"
 val propVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
 
 // Klucz podpisu: w CI ścieżka z KEYSTORE_FILE, lokalnie release.jks w katalogu projektu

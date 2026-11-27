@@ -12,7 +12,14 @@ w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie 
 Elementy wybiera się w aplikacji (Ustawienia → „Wybierz, co pokazywać” albo „Wybierz” na ekranie).
 Przytrzymanie kafla światła ustawia jasność.
 
-Dalszy etap: Music Assistant.
+## Etap 3: muzyka
+
+Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio.
+
+## Ekran startowy
+
+Ustawienia → „Ustaw MD Home jako ekran startowy”. Fabryczny ekran monitora i inne aplikacje
+są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wyłącza się sam.
 
 ## Instalacja
 

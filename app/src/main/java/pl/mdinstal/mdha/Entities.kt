@@ -168,6 +168,10 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         }
     }
 
+    /** Dowolna usługa HA dla encji, np. sterowanie odtwarzaczem. */
+    fun service(domain: String, service: String, id: String, data: JSONObject = JSONObject()) =
+        call(domain, service, id, data)
+
     private fun call(
         domain: String,
         service: String,

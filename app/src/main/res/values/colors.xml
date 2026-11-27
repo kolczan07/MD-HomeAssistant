@@ -12,6 +12,7 @@
     <color name="red">#C93C37</color>
     <color name="yellow">#FFD166</color>
     <color name="on_yellow">#17120A</color>
+    <color name="on_blue">#07131C</color>
     <color name="selected">#7BE0A0</color>
     <color name="blue">#6EC6FF</color>
     <color name="heat">#FF8A65</color>

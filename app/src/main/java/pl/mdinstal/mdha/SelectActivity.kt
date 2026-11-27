@@ -22,6 +22,7 @@ class SelectActivity : BaseActivity() {
     private var group = Group.LIGHTS
     private var all: List<Entity> = emptyList()
     private var hidden: Set<String> = emptySet()
+    private var assistant: Set<String> = emptySet()
     private var shown: List<Entity> = emptyList()
     private val tabs = HashMap<Group, Button>()
     private val haListener = HaClient.Listener { status ->
@@ -98,6 +99,11 @@ class SelectActivity : BaseActivity() {
                 .filter { !it.isNull("hidden_by") || it.optString("entity_category") == "diagnostic" }
                 .map { it.optString("entity_id") }
                 .toSet()
+            assistant = if (entries == null) emptySet() else (0 until entries.length())
+                .map { entries.getJSONObject(it) }
+                .filter { it.optString("platform") == "music_assistant" }
+                .map { it.optString("entity_id") }
+                .toSet()
             app.ha.command(JSONObject().put("type", "get_states")) { reply ->
                 val states = reply.result as? JSONArray
                 if (!reply.ok || states == null) {
@@ -149,6 +155,7 @@ class SelectActivity : BaseActivity() {
     }
 
     private fun rank(entity: Entity): Int {
+        if (group == Group.MUSIC) return if (entity.id in assistant) 0 else 1
         val index = group.domains.indexOf(entity.domain) * 2
         return if (entity.domain == "sensor" && entity.text("device_class") != "temperature") {
             group.domains.size * 2

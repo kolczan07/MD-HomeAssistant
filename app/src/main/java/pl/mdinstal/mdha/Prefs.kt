@@ -51,6 +51,17 @@ class Prefs(context: Context) {
     fun setSelection(group: Group, ids: List<String>) =
         put("selection_${group.key}", ids.joinToString("\n"))
 
+    var currentPlayer: String
+        get() = text("current_player")
+        set(value) = put("current_player", value)
+
+    /** Czasy ostatnich awarii, do samoczynnego wyłączenia trybu ekranu startowego. */
+    var crashTimes: List<Long>
+        get() = text("crash_times").split(',').mapNotNull { it.toLongOrNull() }
+        set(value) {
+            store.edit().putString("crash_times", value.joinToString(",")).commit()
+        }
+
     var lastUpdateCheck: Long
         get() = store.getLong("last_update_check", 0)
         set(value) = store.edit().putLong("last_update_check", value).apply()
