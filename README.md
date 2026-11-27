@@ -9,7 +9,7 @@ w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie 
 
 ## Etap 2: światła, przełączniki, CWU i ogrzewanie
 
-Elementy wybiera się w aplikacji (Ustawienia → „Wybierz, co pokazywać” albo „Wybierz” na ekranie).
+Elementy wybiera się w Ustawieniach → „Wybierz, co pokazywać”.
 Przytrzymanie kafla światła ustawia jasność.
 
 ## Etap 3: muzyka
@@ -35,7 +35,7 @@ mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzy
    działa jako dodatek w Home Assistant (porty 8095 i 8927 muszą być dostępne w sieci).
 2. W Music Assistant skonfiguruj nowy odtwarzacz „Monitor” i wklej kod parowania. Kod
    skopiujesz ze strony „Wpisz ustawienia z telefonu lub komputera” (PIN → „Zapisz”).
-3. W MD Home: Muzyka → „Wybierz” → zaznacz „Monitor”.
+3. W MD Home: Ustawienia → „Wybierz, co pokazywać” → „Odtwarzacze” → zaznacz „Monitor”.
 
 Głośność i wyciszenie odtwarzacza „Monitor” działają w Music Assistant i Home Assistant jak
 przy innych głośnikach. Suwak ustawia głośność multimediów monitora (ma ona kilkanaście stopni);

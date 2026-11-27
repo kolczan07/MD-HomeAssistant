@@ -30,7 +30,7 @@ class LightsActivity : EntityScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lights)
-        setUpHeader("Światła i przełączniki", Group.LIGHTS)
+        setUpHeader("Światła i przełączniki")
         val grid = findViewById<GridView>(R.id.grid)
         grid.adapter = adapter
         grid.emptyView = findViewById(R.id.text_empty)

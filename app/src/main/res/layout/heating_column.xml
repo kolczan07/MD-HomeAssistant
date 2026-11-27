@@ -83,11 +83,15 @@
             style="@style/SmallButton"
             android:layout_marginTop="16dp" />
 
-        <Button
-            android:id="@+id/button_empty"
-            style="@style/SmallButton"
+        <TextView
+            android:id="@+id/text_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
-            android:text="Wybierz elementy" />
+            android:gravity="center"
+            android:text="Zaznacz elementy w ustawieniach."
+            android:textColor="@color/muted"
+            android:textSize="20sp" />
 
         <LinearLayout
             android:id="@+id/rows"

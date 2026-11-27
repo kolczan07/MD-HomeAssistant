@@ -41,7 +41,7 @@ class MusicActivity : EntityScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_music)
-        setUpHeader("Muzyka", Group.MUSIC)
+        setUpHeader("Muzyka")
         click(R.id.button_previous) { send("media_previous_track") }
         click(R.id.button_play) { send("media_play_pause") }
         click(R.id.button_next) { send("media_next_track") }
@@ -124,7 +124,7 @@ class MusicActivity : EntityScreen() {
         text(
             R.id.text_track,
             when {
-                id == null -> "Dotknij „Wybierz” i zaznacz odtwarzacz"
+                id == null -> "Zaznacz odtwarzacz w ustawieniach"
                 !usable -> "Odtwarzacz niedostępny"
                 title != null -> title
                 else -> "Nic nie gra"

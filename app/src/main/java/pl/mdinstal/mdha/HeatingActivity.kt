@@ -15,7 +15,7 @@ class HeatingActivity : EntityScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_heating)
-        setUpHeader("CWU i ogrzewanie", Group.WATER)
+        setUpHeader("CWU i ogrzewanie")
         water = Column(findViewById(R.id.column_water), Group.WATER, "Ciepła woda (CWU)")
         heating = Column(findViewById(R.id.column_heating), Group.HEATING, "Ogrzewanie domu")
     }
@@ -40,7 +40,7 @@ class HeatingActivity : EntityScreen() {
         private val control = root.findViewById<View>(R.id.control)
         private val target = root.findViewById<TextView>(R.id.text_target)
         private val mode = root.findViewById<Button>(R.id.button_mode)
-        private val empty = root.findViewById<Button>(R.id.button_empty)
+        private val empty = root.findViewById<View>(R.id.text_empty)
 
         init {
             root.findViewById<View>(R.id.button_minus).setOnClickListener {
@@ -48,9 +48,6 @@ class HeatingActivity : EntityScreen() {
             }
             root.findViewById<View>(R.id.button_plus).setOnClickListener {
                 primaryId?.let { app.entities.adjust(it, 1) }
-            }
-            empty.setOnClickListener {
-                startActivity(SelectActivity.intent(this@HeatingActivity, group))
             }
             mode.setOnClickListener {
                 primaryId?.let { app.entities[it] }?.let { askMode(it) }

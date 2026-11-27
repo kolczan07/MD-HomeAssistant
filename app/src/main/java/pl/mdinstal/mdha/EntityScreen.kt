@@ -11,12 +11,9 @@ abstract class EntityScreen : BaseActivity() {
 
     protected abstract fun render()
 
-    protected fun setUpHeader(title: String, group: Group) {
+    protected fun setUpHeader(title: String) {
         findViewById<TextView>(R.id.text_screen_title).text = title
         findViewById<android.view.View>(R.id.button_back).setOnClickListener { finish() }
-        findViewById<android.view.View>(R.id.button_choose).setOnClickListener {
-            startActivity(SelectActivity.intent(this, group))
-        }
     }
 
     protected fun renderConnection() {
