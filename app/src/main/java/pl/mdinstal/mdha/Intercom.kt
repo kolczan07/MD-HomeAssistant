@@ -355,7 +355,8 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             return
         }
         talking = true
-        val auto = prefs.autoTalk && phase == Phase.MINE
+        // Po własnym identyfikatorze: stan „odebrane” może dojść z HA chwilę później
+        val auto = prefs.autoTalk && myCallId != null
         handsFree = auto
         talkSubscription = ha.subscribe(
             JSONObject().put("type", "$DOMAIN/talk").put("entry_id", entry),
