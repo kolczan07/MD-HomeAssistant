@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.InputType
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
@@ -17,11 +18,12 @@ import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import pl.mdinstal.mdha.web.WebAuth
 import kotlin.concurrent.thread
 
 class SettingsActivity : BaseActivity() {
     private val main = Handler(Looper.getMainLooper())
-    private var server: ConfigServer? = null
+    private var loaded = -1
     private val refresh = object : Runnable {
         override fun run() {
             renderDiagnostics()
@@ -42,7 +44,7 @@ class SettingsActivity : BaseActivity() {
             save()
             toast("Zapisano, łączę z Home Assistant")
         }
-        click(R.id.button_phone) { configureFromPhone() }
+        click(R.id.button_phone) { showWebPanel() }
         click(R.id.button_test) {
             save()
             HaService.testRing(this)
@@ -66,20 +68,20 @@ class SettingsActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
+        app.onSettingsChanged = { load() }
+        // Bez zmian z zewnątrz nie ruszamy pól, żeby nie zgubić niezapisanego tekstu
+        if (loaded != app.settingsVersion) load()
         main.post(refresh)
     }
 
     override fun onStop() {
         main.removeCallbacks(refresh)
+        app.onSettingsChanged = null
         super.onStop()
     }
 
-    override fun onDestroy() {
-        server?.stop()
-        super.onDestroy()
-    }
-
     private fun load() {
+        loaded = app.settingsVersion
         val prefs = app.prefs
         field(R.id.edit_url).setText(prefs.haUrl)
         // Zapisanych sekretów nie pokazujemy; puste pole zostawia je bez zmian
@@ -131,8 +133,7 @@ class SettingsActivity : BaseActivity() {
         } else {
             "1. W Music Assistant: Ustawienia → Odtwarzacze → ${app.prefs.playerName} → " +
                 "konfiguracja (parowanie).\n" +
-                "2. Wklej kod. Skopiujesz go na telefonie: „Wpisz ustawienia z telefonu lub " +
-                "komputera”, wpisz PIN i naciśnij „Zapisz”.\n\n$token"
+                "2. Wklej kod. Skopiujesz go w panelu WWW, w zakładce „Muzyka”.\n\n$token"
         }
         AlertDialog.Builder(this)
             .setTitle("Parowanie z Music Assistant")
@@ -191,40 +192,57 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    private fun configureFromPhone() {
-        val address = ConfigServer.localAddress()
-        val config = ConfigServer({ app.prefs.pairingToken }) { fields ->
-            main.post {
-                val prefs = app.prefs
-                fields["ha_url"]?.let { prefs.haUrl = it }
-                fields["token"]?.let { prefs.token = it }
-                fields["door_host"]?.let { prefs.doorHost = it }
-                fields["door_user"]?.let { prefs.doorUser = it }
-                fields["door_password"]?.let { prefs.doorPassword = it }
-                fields["ma_address"]?.let { prefs.maAddress = it }
-                AppLog.add("Ustawienia zapisane z przeglądarki")
-                app.reconnect()
-                load()
-                toast("Zapisano ustawienia z przeglądarki")
-            }
-        }
-        if (address == null || !config.start()) {
-            toast("Nie można uruchomić. Sprawdź sieć monitora.")
+    private fun showWebPanel() {
+        val address = WebPanel.addresses()
+        if (!app.web.start() || address == null) {
+            toast("Nie można uruchomić panelu. Sprawdź sieć monitora.")
             return
         }
-        server = config
-        AlertDialog.Builder(this)
-            .setTitle("Konfiguracja z telefonu lub komputera")
-            .setMessage(
-                "Będąc w tej samej sieci, otwórz w przeglądarce:\n\n$address\n\n" +
-                    "PIN: ${config.pin}\n\nPo zapisaniu zamknij to okno."
-            )
-            .setPositiveButton("Zamknij", null)
-            .setOnDismissListener {
-                config.stop()
-                server = null
+        val auth = app.web.auth
+        val access = when {
+            auth.open -> "Panel działa bez hasła."
+            auth.configured -> "Zaloguj się swoim hasłem."
+            else -> "Ustaw hasło albo wybierz pracę bez hasła, tutaj lub w przeglądarce."
+        }
+        val hasPassword = auth.configured && !auth.open
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Panel WWW")
+            .setMessage("Będąc w tej samej sieci, otwórz w przeglądarce:\n\n$address\n\n$access")
+            .setPositiveButton(if (hasPassword) "Zmień hasło" else "Ustaw hasło") { _, _ ->
+                askPassword()
             }
+            .setNegativeButton("Zamknij", null)
+        if (!auth.open) {
+            dialog.setNeutralButton("Bez hasła") { _, _ -> setPassword("") }
+        }
+        dialog.show()
+    }
+
+    private fun askPassword() {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            hint = "co najmniej ${WebAuth.MIN_PASSWORD} znaków"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Hasło panelu WWW")
+            .setView(input)
+            .setPositiveButton("Zapisz") { _, _ ->
+                val password = input.text.toString()
+                // Puste pole nie może po cichu wyłączyć hasła
+                if (password.isEmpty()) toast("Nie wpisano hasła, nic nie zmieniono")
+                else setPassword(password)
+            }
+            .setNegativeButton("Anuluj", null)
             .show()
+    }
+
+    private fun setPassword(password: String) {
+        // Liczenie skrótu trwa chwilę
+        thread(name = "web-password") {
+            val error = app.web.auth.setFromMonitor(password)
+            val done = if (password.isEmpty()) "Panel działa bez hasła" else "Hasło zapisane"
+            runOnUiThread { toast(error ?: done) }
+        }
     }
 
     private fun openOverlaySettings() {

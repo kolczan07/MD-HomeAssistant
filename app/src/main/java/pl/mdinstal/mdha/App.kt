@@ -3,6 +3,7 @@ package pl.mdinstal.mdha
 import android.app.Application
 import android.content.ComponentCallbacks2
 import java.util.Locale
+import kotlin.concurrent.thread
 
 /** Wspólne obiekty aplikacji: ustawienia, połączenie z HA, domofon i stany encji. */
 class App : Application() {
@@ -18,6 +19,20 @@ class App : Application() {
         private set
     lateinit var memory: MemoryMonitor
         private set
+    lateinit var web: WebPanel
+        private set
+
+    /** Otwarty ekran ustawień odświeża pola po zmianie z przeglądarki. */
+    var onSettingsChanged: (() -> Unit)? = null
+
+    /** Rośnie po każdej zmianie ustawień spoza ekranu ustawień. */
+    var settingsVersion = 0
+        private set
+
+    fun settingsChanged() {
+        settingsVersion++
+        onSettingsChanged?.invoke()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -31,6 +46,9 @@ class App : Application() {
         intercom = Intercom(this, ha, prefs)
         entities = Entities(ha, prefs)
         localPlayer = LocalPlayer(this)
+        web = WebPanel(this)
+        // Pobrany APK po instalacji tylko zajmuje miejsce, a monitor limituje pamięć aplikacji
+        thread(name = "cleanup") { Updater.cleanUp(this) }
     }
 
     override fun onTrimMemory(level: Int) {

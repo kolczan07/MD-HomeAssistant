@@ -1,0 +1,128 @@
+package pl.mdinstal.mdha.web
+
+import org.json.JSONException
+import org.json.JSONObject
+
+/** To, co panel potrafi odczytać i zmienić w aplikacji. Wywoływane z wątków serwera. */
+interface PanelBackend {
+    fun config(): JSONObject
+
+    /** Zapisuje podane pola. Zwraca opis błędu albo null. */
+    fun save(changes: JSONObject): String?
+
+    /** Lista encji z Home Assistant: `{"entities": [...]}` albo `{"error": "..."}`. */
+    fun entities(): JSONObject
+
+    fun diagnostics(): JSONObject
+
+    fun logs(): String
+
+    /** Wykonuje czynność i zwraca komunikat dla użytkownika; null: nie ma takiej. */
+    fun action(name: String): String?
+}
+
+/** Adresy panelu WWW, logowanie i zabezpieczenia przed obcymi stronami. */
+class PanelRouter(
+    private val auth: WebAuth,
+    private val backend: PanelBackend,
+    /** Plik strony z zasobów aplikacji. */
+    private val asset: (String) -> ByteArray,
+) {
+    fun handle(request: Request): Response {
+        // Obca domena wskazująca na adres monitora (DNS rebinding) nie przejdzie
+        if (!allowedHost(request.headers["host"])) {
+            return text(403, "Otwórz panel po adresie IP monitora.")
+        }
+        if (request.method == "GET") {
+            FILES[request.path]?.let { (name, type) -> return Response(200, type, asset(name)) }
+        }
+        if (!request.path.startsWith("/api/")) return text(404, "Nie ma takiej strony")
+        val session = request.cookie(COOKIE)
+        val route = "${request.method} ${request.path.removePrefix("/api/")}"
+        var body = JSONObject()
+        if (request.method == "POST") {
+            // Nagłówek, którego obca strona nie wyśle bez zgody (CORS)
+            if (request.headers[CSRF_HEADER] != "1") return error(403, "Odrzucone żądanie")
+            if (request.body.isNotBlank()) {
+                body = try {
+                    JSONObject(request.body)
+                } catch (error: JSONException) {
+                    return error(400, "Niepoprawne dane")
+                }
+            }
+        }
+        when (route) {
+            "GET state" -> return json(
+                JSONObject().put("configured", auth.configured).put("open", auth.open)
+                    .put("logged", auth.valid(session))
+            )
+            "POST setup" -> return signIn(auth.setup(body.optString("password")))
+            "POST login" -> return signIn(auth.login(body.optString("password")))
+        }
+        if (!auth.valid(session)) return error(401, "Zaloguj się")
+        return when (route) {
+            "POST logout" -> {
+                auth.logout(session)
+                json(JSONObject(), cookie("", 0))
+            }
+            "POST password" -> signIn(auth.change(body.optString("old"), body.optString("password")))
+            "GET config" -> json(backend.config())
+            "POST config" -> backend.save(body)?.let { error(400, it) }
+                ?: json(JSONObject().put("message", "Zapisano"))
+            "GET entities" -> json(backend.entities())
+            "GET diagnostics" -> json(backend.diagnostics())
+            "GET logs" -> Response(
+                200, "text/plain; charset=utf-8", backend.logs().toByteArray(),
+                mapOf("Content-Disposition" to "attachment; filename=\"md-home-dziennik.txt\""),
+            )
+            "POST action" -> backend.action(body.optString("name"))
+                ?.let { json(JSONObject().put("message", it)) }
+                ?: error(400, "Nieznana czynność")
+            else -> error(404, "Nie ma takiego adresu")
+        }
+    }
+
+    private fun signIn(result: WebAuth.Result): Response = when (result) {
+        is WebAuth.Result.Ok -> json(JSONObject(), cookie(result.session, 12 * 3600))
+        // 400, a nie 401: strona pokazuje komunikat zamiast wracać do logowania
+        is WebAuth.Result.Error -> error(400, result.message)
+    }
+
+    private fun cookie(value: String, seconds: Int) = mapOf(
+        "Set-Cookie" to "$COOKIE=$value; Path=/; Max-Age=$seconds; HttpOnly; SameSite=Strict"
+    )
+
+    private fun json(data: JSONObject, headers: Map<String, String> = emptyMap()) = Response(
+        200, "application/json; charset=utf-8", data.toString().toByteArray(), headers
+    )
+
+    private fun error(status: Int, message: String) = Response(
+        status, "application/json; charset=utf-8",
+        JSONObject().put("error", message).toString().toByteArray(),
+    )
+
+    private fun text(status: Int, message: String) =
+        Response(status, "text/plain; charset=utf-8", message.toByteArray())
+
+    companion object {
+        const val COOKIE = "mdh_session"
+        const val CSRF_HEADER = "x-md-home"
+
+        private val FILES = mapOf(
+            "/" to ("index.html" to "text/html; charset=utf-8"),
+            "/panel.css" to ("panel.css" to "text/css; charset=utf-8"),
+            "/panel.js" to ("panel.js" to "text/javascript; charset=utf-8"),
+        )
+
+        /** Tylko adres IP albo localhost, z portem lub bez. */
+        fun allowedHost(host: String?): Boolean {
+            if (host.isNullOrEmpty()) return false
+            val name = if (host.startsWith("[")) {
+                return host.substringAfter(']').matches(Regex("(:\\d{1,5})?"))
+            } else {
+                host.substringBefore(':')
+            }
+            return name == "localhost" || name.matches(Regex("(\\d{1,3}\\.){3}\\d{1,3}"))
+        }
+    }
+}

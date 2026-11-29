@@ -1,0 +1,28 @@
+:root { color-scheme: light dark; --accent: #e8730c; --card: rgba(127,127,127,.12); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: system-ui, sans-serif; max-width: 46em; margin: 0 auto; padding: 0 1em 3em; }
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.4em; } h2 { font-size: 1.15em; margin-top: 1.4em; } h3 { font-size: 1em; }
+label { display: block; margin: .8em 0; }
+input:not([type=checkbox]), select, textarea { display: block; width: 100%; font: inherit; padding: .55em; margin-top: .25em; }
+input[type=range] { padding: 0; accent-color: var(--accent); }
+.check { display: flex; gap: .6em; align-items: center; }
+.check input { width: 1.3em; height: 1.3em; accent-color: var(--accent); }
+button, .button { font: inherit; padding: .6em 1.1em; border: 0; border-radius: .5em; background: var(--accent);
+  color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+button.plain, nav button, li button { background: var(--card); color: inherit; }
+button:disabled { opacity: .45; }
+nav { display: flex; flex-wrap: wrap; gap: .4em; }
+nav button.active { background: var(--accent); color: #fff; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5em; margin: .5em 0; }
+.tab { display: none; } .tab.active { display: block; }
+#message { position: sticky; top: 0; padding: .8em; border-radius: .5em; background: #2f6f4e; color: #fff; z-index: 1; }
+#message.error { background: #a33; }
+ul { list-style: none; padding: 0; }
+li { display: flex; gap: .5em; align-items: center; padding: .45em .6em; border-radius: .4em; background: var(--card); margin: .3em 0; }
+li span { flex: 1; min-width: 0; overflow-wrap: anywhere; } li small { display: block; opacity: .65; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: .3em .4em; border-bottom: 1px solid var(--card); vertical-align: top; overflow-wrap: anywhere; }
+td:first-child { width: 45%; opacity: .75; }
+pre { background: var(--card); padding: .7em; border-radius: .5em; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24em; overflow: auto; font-size: .85em; }

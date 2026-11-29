@@ -1,0 +1,82 @@
+package pl.mdinstal.mdha.web
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Sprawdzanie danych z przeglądarki, zanim cokolwiek zostanie zapisane. */
+object ConfigJson {
+    val TEXTS = listOf("ha_url", "door_host", "door_user", "player_name", "ma_address")
+
+    /** Puste pole zostawia zapisany sekret bez zmian. */
+    val SECRETS = listOf("token", "door_password")
+    val SWITCHES = listOf("sub_stream", "voice_mic", "auto_talk", "player_enabled")
+    val NUMBERS = mapOf(
+        "door_number" to 1..99,
+        "ring_volume" to 0..100,
+        "mic_sensitivity" to 0..100,
+    )
+
+    private val ENTITY = Regex("[a-z0-9_]+\\.[a-z0-9_]+")
+
+    /**
+     * Zwraca opis pierwszego błędu albo null. [groups]: klucz grupy → dozwolone rodzaje encji.
+     * Nieznane pola są pomijane przy zapisie.
+     */
+    fun check(changes: JSONObject, groups: Map<String, List<String>>): String? {
+        for (key in TEXTS + SECRETS) {
+            if (!changes.has(key)) continue
+            val value = changes.get(key)
+            if (value !is String || value.length > 1024 || value.any { it == '\n' || it == '\r' }) {
+                return "Niepoprawne pole: $key"
+            }
+        }
+        for (key in SWITCHES) {
+            if (changes.has(key) && changes.get(key) !is Boolean) return "Niepoprawne pole: $key"
+        }
+        for ((key, range) in NUMBERS) {
+            if (!changes.has(key)) continue
+            val value = changes.get(key)
+            if (value !is Int || value !in range) {
+                return "Pole $key musi być liczbą od ${range.first} do ${range.last}"
+            }
+        }
+        if (!changes.has("selection")) return null
+        val selection = changes.opt("selection") as? JSONObject ?: return "Niepoprawny wybór encji"
+        for (group in selection.keys()) {
+            val domains = groups[group] ?: return "Nieznana grupa: $group"
+            val ids = selection.opt(group) as? JSONArray ?: return "Niepoprawny wybór: $group"
+            if (ids.length() > 200) return "Za dużo elementów w grupie $group"
+            for (i in 0 until ids.length()) {
+                val id = ids.opt(i) as? String
+                if (id == null || !id.matches(ENTITY) || id.substringBefore('.') !in domains) {
+                    return "Niedozwolona encja w grupie $group"
+                }
+            }
+        }
+        return null
+    }
+
+    /** Adres → sekret, który aplikacja na ten adres wysyła. */
+    private val SENT_TO = mapOf("ha_url" to "token", "door_host" to "door_password")
+
+    /**
+     * Bez hasła do panelu zmiana adresu wymaga ponownego wpisania sekretu. Inaczej każdy w sieci
+     * mógłby przekierować monitor na swój serwer i przechwycić token albo hasło stacji.
+     * [current]: zapisane adresy i sekrety.
+     */
+    fun redirects(changes: JSONObject, current: Map<String, String>): String? {
+        for ((address, secret) in SENT_TO) {
+            if (!changes.has(address) || current[secret].isNullOrEmpty()) continue
+            val value = changes.getString(address)
+            if (value.isBlank() || value.trim() == current[address].orEmpty().trim()) continue
+            if (changes.optString(secret).isBlank()) {
+                val name = if (secret == "token") "token" else "hasło stacji"
+                return "Panel działa bez hasła, więc przy zmianie adresu wpisz też ponownie: $name"
+            }
+        }
+        return null
+    }
+
+    fun ids(array: JSONArray): List<String> =
+        (0 until array.length()).map { array.getString(it) }.distinct()
+}

@@ -110,6 +110,11 @@ object Updater {
 
     private fun folder(context: Context) = File(context.cacheDir, "updates")
 
+    /** Usuwa pobrane wcześniej pliki aktualizacji. */
+    fun cleanUp(context: Context) {
+        folder(context).deleteRecursively()
+    }
+
     /** Pobiera plik wydania i zwraca gotowy APK (ZIP rozpakowuje). Blokujące. */
     fun download(context: Context, info: UpdateInfo, onProgress: (Int) -> Unit): File {
         val folder = folder(context).apply {

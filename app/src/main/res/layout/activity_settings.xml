@@ -58,7 +58,7 @@
                     style="@style/SmallButton"
                     android:background="@drawable/bg_orange"
                     android:textColor="@color/on_orange"
-                    android:text="Wpisz ustawienia z telefonu lub komputera" />
+                    android:text="Panel WWW (telefon lub komputer)" />
                 <TextView
                     style="@style/Label"
                     android:text="Adres Home Assistant" />

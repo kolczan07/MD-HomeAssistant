@@ -45,7 +45,7 @@ mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzy
 1. Ustawienia → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli
    działa jako dodatek w Home Assistant (porty 8095 i 8927 muszą być dostępne w sieci).
 2. W Music Assistant skonfiguruj nowy odtwarzacz „Monitor” i wklej kod parowania. Kod
-   skopiujesz ze strony „Wpisz ustawienia z telefonu lub komputera” (PIN → „Zapisz”).
+   skopiujesz w panelu WWW, w zakładce „Muzyka”.
 3. W MD Home: Ustawienia → „Wybierz, co pokazywać” → „Odtwarzacze” → zaznacz „Monitor”.
 
 Głośność i wyciszenie odtwarzacza „Monitor” działają w Music Assistant i Home Assistant jak
@@ -64,9 +64,19 @@ są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wył�
 
 1. Pobierz `MD-Home.apk` z zakładki Releases.
 2. Zainstaluj na monitorze (karta TF albo iVMS-4200).
-3. Uruchom i w ustawieniach wybierz „Wpisz ustawienia z telefonu lub komputera”.
+3. Uruchom, w ustawieniach wybierz „Panel WWW” i otwórz pokazany adres w przeglądarce.
 4. Token: profil użytkownika w HA → Bezpieczeństwo → Długoterminowe tokeny dostępu.
 5. Użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem „Test: dzwonek za 10 s”.
+
+## Panel WWW
+
+`http://IP_MONITORA:8765` w sieci lokalnej: wszystkie ustawienia, wybór i kolejność encji,
+diagnostyka (pamięć, dziennik, awarie, parametry ekranu), kopia ustawień, aktualizacje
+i przełączanie ekranów monitora. Na monitorze albo przy pierwszym wejściu wybiera się raz:
+jedno hasło lub panel bez hasła; wybór można później zmienić. Bez hasła każdy w sieci domowej
+może zmieniać ustawienia, a zmiana adresu HA lub stacji wymaga ponownego wpisania tokenu lub
+hasła stacji. Kopia ustawień nie zawiera tokenu ani haseł. Połączenie jest zwykłym HTTP
+(bez szyfrowania): nie wystawiaj portu poza sieć domową.
 
 ## Aktualizacje
 

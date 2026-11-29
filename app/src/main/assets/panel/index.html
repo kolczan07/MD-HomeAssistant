@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MD Home – panel</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header><h1>MD Home</h1><button id="logout" class="plain" hidden>Wyloguj</button></header>
+<p id="message" role="status" hidden></p>
+
+<section id="auth" hidden>
+  <form id="auth-form">
+    <h2 id="auth-title"></h2>
+    <label>Hasło <input id="auth-password" type="password" autocomplete="current-password" required></label>
+    <label id="auth-repeat-row">Powtórz hasło <input id="auth-repeat" type="password" autocomplete="new-password"></label>
+    <button id="auth-send"></button>
+    <button id="auth-open" type="button" class="plain">Bez hasła</button>
+  </form>
+</section>
+
+<main id="panel" hidden>
+  <nav id="tabs">
+    <button data-tab="connection">Połączenie</button>
+    <button data-tab="door">Domofon</button>
+    <button data-tab="entities">Elementy</button>
+    <button data-tab="music">Muzyka</button>
+    <button data-tab="monitor">Monitor</button>
+    <button data-tab="diagnostics">Diagnostyka</button>
+    <button data-tab="backup">Kopia i hasło</button>
+  </nav>
+
+  <form class="tab config" id="tab-connection">
+    <h2>Home Assistant</h2>
+    <label>Adres <input name="ha_url" placeholder="192.168.1.10:8123" autocapitalize="off"></label>
+    <label>Długoterminowy token <input name="token" type="password" autocomplete="off"></label>
+    <button>Zapisz</button>
+  </form>
+
+  <form class="tab config" id="tab-door">
+    <h2>Domofon</h2>
+    <label>IP stacji przy furtce (puste: zdjęcia przez HA) <input name="door_host" autocapitalize="off"></label>
+    <label>Użytkownik stacji <input name="door_user" autocapitalize="off"></label>
+    <label>Hasło stacji <input name="door_password" type="password" autocomplete="off"></label>
+    <label>Numer zamka (furtka) <input name="door_number" type="number" min="1" max="99" required></label>
+    <label class="check"><input name="sub_stream" type="checkbox"> Mniejszy strumień wideo</label>
+    <label class="check"><input name="voice_mic" type="checkbox"> Mikrofon w trybie rozmowy (usuwanie echa)</label>
+    <label class="check"><input name="auto_talk" type="checkbox"> Rozmowa bez przycisku</label>
+    <label>Czułość mikrofonu <output></output><input name="mic_sensitivity" type="range" min="0" max="100"></label>
+    <label>Głośność dzwonka <output></output><input name="ring_volume" type="range" min="0" max="100"></label>
+    <button>Zapisz</button>
+    <button type="button" data-action="test_ring" class="plain">Test: dzwonek za 10 s</button>
+  </form>
+
+  <div class="tab" id="tab-entities">
+    <h2>Co pokazywać na monitorze</h2>
+    <label>Grupa <select id="group"></select></label>
+    <h3>Pokazywane (w tej kolejności)</h3>
+    <ul id="chosen"></ul>
+    <h3>Dostępne</h3>
+    <input id="search" type="search" placeholder="Szukaj po nazwie lub identyfikatorze">
+    <ul id="available"></ul>
+    <button id="save-entities" type="button">Zapisz wybór</button>
+  </div>
+
+  <form class="tab config" id="tab-music">
+    <h2>Monitor jako głośnik</h2>
+    <label class="check"><input name="player_enabled" type="checkbox"> Włącz głośnik Music Assistant</label>
+    <label>Nazwa głośnika <input name="player_name"></label>
+    <label>Adres Music Assistant (puste: adres Home Assistant) <input name="ma_address" autocapitalize="off"></label>
+    <button>Zapisz</button>
+    <label>Kod parowania (wklej w Music Assistant) <textarea id="pairing" rows="4" readonly></textarea></label>
+  </form>
+
+  <div class="tab" id="tab-monitor">
+    <h2>Ekran monitora</h2>
+    <p>Przydatne, gdy na monitorze brakuje przycisków nawigacji.</p>
+    <div class="buttons">
+      <button data-action="show_app">Pokaż MD Home</button>
+      <button data-action="show_factory">Pokaż ekran fabryczny</button>
+      <button data-action="show_android_settings">Otwórz ustawienia Androida</button>
+    </div>
+    <h2>Ekran startowy</h2>
+    <p id="launcher"></p>
+    <div class="buttons">
+      <button data-action="launcher_on" data-confirm="Ustawić MD Home jako ekran startowy?">Włącz MD Home</button>
+      <button data-action="launcher_off">Przywróć fabryczny</button>
+    </div>
+    <h2>Aplikacja</h2>
+    <div class="buttons">
+      <button data-action="reconnect">Połącz ponownie</button>
+      <button data-action="clear_cache">Wyczyść cache</button>
+      <button data-action="restart" data-confirm="Zrestartować aplikację?">Restart aplikacji</button>
+    </div>
+    <h2>Aktualizacje</h2>
+    <p>Instalację trzeba potwierdzić na monitorze. Postęp widać w diagnostyce.</p>
+    <div class="buttons">
+      <button data-action="check_update">Sprawdź</button>
+      <button data-action="install_update" data-confirm="Pobrać i zainstalować nowe wydanie?">Zainstaluj wydanie</button>
+      <button data-action="install_debug" data-confirm="Pobrać i zainstalować wersję debug?">Zainstaluj debug</button>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-diagnostics">
+    <div class="buttons">
+      <button id="refresh">Odśwież</button>
+      <a class="button" href="/api/logs" download>Pobierz raport</a>
+      <button data-action="clear_crash" class="plain">Usuń zapis awarii</button>
+    </div>
+    <div id="report"></div>
+  </div>
+
+  <div class="tab" id="tab-backup">
+    <h2>Kopia ustawień</h2>
+    <p>Plik nie zawiera tokenu ani haseł. Przy wczytaniu zapisane na monitorze zostają bez zmian.</p>
+    <div class="buttons"><button id="export">Pobierz kopię</button></div>
+    <label>Wczytaj kopię <input id="import" type="file" accept=".json,application/json"></label>
+    <form id="password-form">
+      <h2>Hasło panelu</h2>
+      <label id="old-row">Obecne hasło <input name="old" type="password" autocomplete="current-password"></label>
+      <label>Nowe hasło <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Powtórz nowe <input name="repeat" type="password" autocomplete="new-password" required></label>
+      <button id="password-send"></button>
+      <button id="password-remove" type="button" class="plain">Usuń hasło</button>
+    </form>
+  </div>
+</main>
+<script src="/panel.js"></script>
+</body>
+</html>

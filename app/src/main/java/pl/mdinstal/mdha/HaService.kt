@@ -38,9 +38,12 @@ class HaService : Service() {
         app.intercom.onRingStarted = { showCall() }
         app.intercom.onRingStopped = { hideCall() }
         app.reconnect()
+        app.web.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Ponowna próba, gdyby port był wcześniej zajęty
+        app.web.start()
         if (intent?.action == ACTION_TEST_RING) {
             main.postDelayed({ app.intercom.simulateRing() }, 10_000)
         }
@@ -50,6 +53,7 @@ class HaService : Service() {
     override fun onDestroy() {
         app.intercom.onRingStarted = {}
         app.intercom.onRingStopped = {}
+        app.web.stop()
         app.ha.stop()
         app.localPlayer.stop()
         cpuLock?.release()

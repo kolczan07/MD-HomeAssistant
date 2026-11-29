@@ -79,6 +79,11 @@ class Prefs(context: Context) {
         get() = text("ma_address")
         set(value) = put("ma_address", value.trim())
 
+    /** Skrót hasła panelu WWW; pusty: jeszcze nie ustawione. */
+    var webPassword: String
+        get() = text("web_password")
+        set(value) = put("web_password", value)
+
     var pairingToken: String
         get() = text("pairing_token")
         set(value) = put("pairing_token", value)
