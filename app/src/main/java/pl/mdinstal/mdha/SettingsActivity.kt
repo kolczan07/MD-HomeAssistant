@@ -275,6 +275,10 @@ class SettingsActivity : BaseActivity() {
             appendLine("Wyświetlanie nad innymi: ${if (overlay) "zgoda jest" else "brak zgody"}")
             appendLine("Ekran startowy systemu: ${Launcher.currentHome(this@SettingsActivity)}")
             appendLine()
+            appendLine("Pamięć (najnowsze na górze, najwięcej od startu: ${app.memory.highest} MB):")
+            app.memory.lines.asReversed().take(25).forEach { appendLine(it) }
+            appendLine()
+            appendLine("Dziennik:")
             appendLine(AppLog.dump())
             if (crash.isNotEmpty()) {
                 appendLine()

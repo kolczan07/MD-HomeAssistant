@@ -23,6 +23,17 @@ domofonu pod obrazem pojawią się przyciski: „Furtka” i wybrane kamery. Prz
 obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje furtkę. Obraz z dodatkowych kamer to
 szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż z furtki.
 
+## Pamięć monitora
+
+Firmware Hikvision ogranicza obce aplikacje (noty wydania: 500 MB RAM i 30% procesora), a po
+przekroczeniu limitu system może je zamykać. Dlatego:
+
+- ekran domofonu bez trwającego połączenia zamyka się po 2 minutach bez dotknięcia,
+- nie zostawiaj w tle innych ciężkich aplikacji (np. aplikacji Home Assistant),
+- w Ustawieniach, w sekcji „Pamięć”, widać zużycie z ostatnich godzin, także sprzed zamknięcia
+  aplikacji. Zdjęcie tej listy wystarczy, żeby znaleźć przyczynę,
+- gdyby obraz z furtki zużywał za dużo, zaznacz w ustawieniach „Mniejszy strumień wideo”.
+
 ## Rozmowa bez przycisku
 
 Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja przy

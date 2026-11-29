@@ -1,6 +1,7 @@
 package pl.mdinstal.mdha
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import java.util.Locale
 
 /** Wspólne obiekty aplikacji: ustawienia, połączenie z HA, domofon i stany encji. */
@@ -15,6 +16,8 @@ class App : Application() {
         private set
     lateinit var localPlayer: LocalPlayer
         private set
+    lateinit var memory: MemoryMonitor
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -23,10 +26,17 @@ class App : Application() {
         prefs = Prefs(this)
         installCrashLogger()
         AppLog.add("Start aplikacji")
+        memory = MemoryMonitor(this, prefs).also { it.start() }
         ha = HaClient()
         intercom = Intercom(this, ha, prefs)
         entities = Entities(ha, prefs)
         localPlayer = LocalPlayer(this)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // Samo schowanie ekranu nie oznacza braku pamięci
+        if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) memory.systemWarning(level)
     }
 
     /** Łączy z HA na nowo z aktualnymi ustawieniami. */

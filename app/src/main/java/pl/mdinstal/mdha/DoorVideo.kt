@@ -56,6 +56,7 @@ class DoorVideo(
         session++
         http.dispatcher.cancelAll()
         releasePlayer()
+        app.memory.video = ""
     }
 
     /** Zmienia tylko obraz; rozmowa i dźwięk idą niezależnie. */
@@ -109,6 +110,7 @@ class DoorVideo(
                 }
             })
             mediaPlayer.play()
+            app.memory.video = "obraz RTSP"
             AppLog.add("Kamera: RTSP, kanał $channel")
         } catch (error: Throwable) {
             // Throwable: także brak biblioteki natywnej dla procesora monitora
@@ -137,6 +139,7 @@ class DoorVideo(
     }
 
     private fun startSnapshots(mine: Int) {
+        app.memory.video = "obraz ze zdjęć"
         videoLayout.visibility = View.GONE
         snapshotView.visibility = View.VISIBLE
         snapshotView.setImageDrawable(null)
@@ -204,7 +207,12 @@ class DoorVideo(
         var sample = 1
         while (options.outWidth / (sample * 2) >= WIDTH) sample *= 2
         return BitmapFactory.decodeByteArray(
-            bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample },
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply {
+                inSampleSize = sample
+                // Połowa pamięci na piksel, a na zdjęciu z kamery różnicy prawie nie widać
+                inPreferredConfig = Bitmap.Config.RGB_565
+            },
         )
     }
 

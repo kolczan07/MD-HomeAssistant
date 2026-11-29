@@ -31,6 +31,17 @@ class IntercomActivity : BaseActivity() {
     private val cameraButtons = LinkedHashMap<String?, Button>()
 
     private val close = Runnable { finish() }
+    private var idleWaiting = false
+
+    // Zapomniany podgląd grałby bez końca i zużywał pamięć oraz procesor monitora
+    private val idle = Runnable {
+        idleWaiting = false
+        if (!busy()) {
+            AppLog.add("Podgląd zamknięty po bezczynności")
+            finish()
+        }
+    }
+
     private val tick = object : Runnable {
         override fun run() {
             renderTimer()
@@ -149,9 +160,37 @@ class IntercomActivity : BaseActivity() {
         video.stop()
         main.removeCallbacks(tick)
         main.removeCallbacks(close)
+        stopIdle()
         closing = false
         ringing = false
         super.onStop()
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        // Dotknięcie liczy czas bezczynności od nowa
+        stopIdle()
+        watchIdle()
+    }
+
+    private fun busy(): Boolean {
+        val phase = app.intercom.phase
+        return phase == Intercom.Phase.RINGING || phase == Intercom.Phase.MINE ||
+            app.intercom.talking
+    }
+
+    private fun watchIdle() {
+        if (busy()) {
+            stopIdle()
+        } else if (!idleWaiting) {
+            idleWaiting = true
+            main.postDelayed(idle, IDLE_CLOSE_MS)
+        }
+    }
+
+    private fun stopIdle() {
+        main.removeCallbacks(idle)
+        idleWaiting = false
     }
 
     @Deprecated("Deprecated in Java")
@@ -226,6 +265,7 @@ class IntercomActivity : BaseActivity() {
             closing = true
             main.postDelayed(close, 5000)
         }
+        watchIdle()
         renderTimer()
     }
 
@@ -288,6 +328,7 @@ class IntercomActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_POPUP = "popup"
+        private const val IDLE_CLOSE_MS = 2 * 60 * 1000L
 
         fun intent(context: Context, popup: Boolean): Intent =
             Intent(context, IntercomActivity::class.java)
