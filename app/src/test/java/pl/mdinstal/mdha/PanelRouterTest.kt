@@ -129,6 +129,8 @@ class PanelRouterTest {
         assertNull(check("""{"ha_url":"a","door_number":2,"selection":{"lights":["light.salon"]}}"""))
         assertNotNull(check("""{"door_number":"2"}"""))
         assertNotNull(check("""{"ring_volume":101}"""))
+        assertNull(check("""{"ring_sound":"gong"}"""))
+        assertNotNull(check("""{"ring_sound":"syrena"}"""))
         assertNotNull(check("""{"sub_stream":1}"""))
         assertNotNull(check("""{"ha_url":"a\nb"}"""))
         assertNotNull(check("""{"selection":{"lights":["switch.pompa"]}}"""))

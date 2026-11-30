@@ -39,6 +39,11 @@ class Prefs(context: Context) {
         get() = store.getInt("ring_volume", 90)
         set(value) = store.edit().putInt("ring_volume", value.coerceIn(0, 100)).apply()
 
+    /** Klucz wybranego dzwonka, patrz [Chime]. */
+    var ringSound: String
+        get() = text("ring_sound").ifEmpty { Chime.DING_DONG.key }
+        set(value) = put("ring_sound", value)
+
     /** true: źródło „rozmowa” (z usuwaniem echa), false: zwykły mikrofon. */
     var voiceMic: Boolean
         get() = store.getBoolean("voice_mic", true)

@@ -14,4 +14,5 @@ enum class Group(val key: String, val title: String, val domains: List<String>) 
     ),
     MUSIC("music", "Odtwarzacze", listOf("media_player")),
     CAMERAS("cameras", "Kamery", listOf("camera")),
+    OUTSIDE("outside", "Na dworze", listOf("weather", "sensor")),
 }

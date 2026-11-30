@@ -75,6 +75,11 @@ class WebPanel(private val app: App) : PanelBackend {
             .put("ma_address", prefs.maAddress)
             .put("door_number", prefs.doorNumber)
             .put("ring_volume", prefs.ringVolume)
+            .put("ring_sound", Chime.of(prefs.ringSound).key)
+            .put(
+                "ring_sounds",
+                JSONArray(Chime.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
+            )
             .put("mic_sensitivity", prefs.micSensitivity)
             .put("sub_stream", prefs.subStream)
             .put("voice_mic", prefs.voiceMic)
@@ -120,6 +125,7 @@ class WebPanel(private val app: App) : PanelBackend {
             text("door_password") { if (it.isNotEmpty()) prefs.doorPassword = it }
             text("player_name") { prefs.playerName = it }
             text("ma_address") { prefs.maAddress = it }
+            text("ring_sound") { prefs.ringSound = it }
             flag("sub_stream") { prefs.subStream = it }
             flag("voice_mic") { prefs.voiceMic = it }
             flag("auto_talk") { prefs.autoTalk = it }
@@ -289,7 +295,12 @@ class WebPanel(private val app: App) : PanelBackend {
             main.postDelayed({ exitProcess(0) }, 1_000)
             "Restartuję aplikację. Odśwież stronę za chwilę."
         }
-        else -> null
+        else -> Chime.entries.firstOrNull { name == "preview_ring_${it.key}" }?.let { chime ->
+            onMain {
+                if (app.intercom.previewRing(chime)) "Gram na monitorze: ${chime.title}"
+                else "Trwa dzwonek lub rozmowa"
+            }
+        }
     }
 
     private fun open(intent: Intent): String = attempt {

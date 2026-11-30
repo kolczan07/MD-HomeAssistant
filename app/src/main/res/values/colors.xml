@@ -16,4 +16,9 @@
     <color name="selected">#7BE0A0</color>
     <color name="blue">#6EC6FF</color>
     <color name="heat">#FF8A65</color>
+    <color name="online">#5FD08A</color>
+    <color name="dock">#FFFFFF</color>
+    <color name="on_dock">#14233C</color>
+    <color name="on_scene">#FFFFFF</color>
+    <color name="on_scene_muted">#E3ECFA</color>
 </resources>

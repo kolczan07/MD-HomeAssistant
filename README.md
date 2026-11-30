@@ -2,6 +2,19 @@
 
 Lekka aplikacja Home Assistant na monitor Hikvision DS-KH9510-WTE1(B) (Android 10).
 
+## Ekran główny
+
+Duży zegar na tle krajobrazu: w dzień ze słońcem, w nocy z księżycem (według encji `sun.sun` z HA,
+a bez niej według zegara: noc od 20 do 6). Pod zegarem odczyty „Na dworze”, „W domu” i „Woda”.
+Biorą się z encji wybranych w grupach „Na dworze” (czujnik temperatury, a bez niego pogoda),
+„Ogrzewanie” i „CWU”.
+Na dole pasek: Domofon, Światła, Ogrzewanie, Muzyka, Aplikacje, Ustawienia.
+
+## Dzwonki
+
+Ustawienia → „Dzwonek”: Ding-dong, Westminster, Trzy tony, Gong, Mechaniczny, Telefon. Dźwięki
+generuje aplikacja. Dotknięcie wybiera i odtwarza dzwonek; to samo działa w panelu WWW.
+
 ## Etap 1: wideodomofon
 
 Wymaga integracji [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station)
@@ -9,7 +22,7 @@ w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie 
 
 ## Etap 2: światła, przełączniki, CWU i ogrzewanie
 
-Elementy wybiera się w Ustawieniach → „Wybierz, co pokazywać”.
+Elementy wybiera się w Ustawieniach → „Elementy” → „Wybierz, co pokazywać”.
 Przytrzymanie kafla światła ustawia jasność.
 
 ## Etap 3: muzyka
@@ -18,7 +31,7 @@ Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i
 
 ## Przełączanie kamer w domofonie
 
-Ustawienia → „Wybierz, co pokazywać” → „Kamery” i zaznacz kamery z Home Assistant. Na ekranie
+Ustawienia → „Elementy” → „Wybierz, co pokazywać” → „Kamery” i zaznacz kamery z Home Assistant. Na ekranie
 domofonu pod obrazem pojawią się przyciski: „Furtka” i wybrane kamery. Przełączanie zmienia tylko
 obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje furtkę. Obraz z dodatkowych kamer to
 szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż z furtki.
@@ -30,7 +43,7 @@ przekroczeniu limitu system może je zamykać. Dlatego:
 
 - ekran domofonu bez trwającego połączenia zamyka się po 2 minutach bez dotknięcia,
 - nie zostawiaj w tle innych ciężkich aplikacji (np. aplikacji Home Assistant),
-- w Ustawieniach, w sekcji „Pamięć”, widać zużycie z ostatnich godzin, także sprzed zamknięcia
+- w Ustawieniach, w sekcji „Diagnostyka”, widać zużycie z ostatnich godzin, także sprzed zamknięcia
   aplikacji. Zdjęcie tej listy wystarczy, żeby znaleźć przyczynę,
 - gdyby obraz z furtki zużywał za dużo, zaznacz w ustawieniach „Mniejszy strumień wideo”.
 
@@ -42,11 +55,11 @@ mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzy
 
 ## Monitor jako głośnik
 
-1. Ustawienia → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli
+1. Ustawienia → „Muzyka” → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli
    działa jako dodatek w Home Assistant (porty 8095 i 8927 muszą być dostępne w sieci).
 2. W Music Assistant skonfiguruj nowy odtwarzacz „Monitor” i wklej kod parowania. Kod
    skopiujesz w panelu WWW, w zakładce „Muzyka”.
-3. W MD Home: Ustawienia → „Wybierz, co pokazywać” → „Odtwarzacze” → zaznacz „Monitor”.
+3. W MD Home: Ustawienia → „Elementy” → „Wybierz, co pokazywać” → „Odtwarzacze” → zaznacz „Monitor”.
 
 Głośność i wyciszenie odtwarzacza „Monitor” działają w Music Assistant i Home Assistant jak
 przy innych głośnikach. Suwak ustawia głośność multimediów monitora (ma ona kilkanaście stopni);
@@ -57,16 +70,17 @@ obsługą głośności: katalog [sendspin](sendspin/README.md).
 
 ## Ekran startowy
 
-Ustawienia → „Ustaw MD Home jako ekran startowy”. Fabryczny ekran monitora i inne aplikacje
+Ustawienia → „System” → „Ustaw MD Home jako ekran startowy”. Fabryczny ekran monitora i inne aplikacje
 są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wyłącza się sam (podobnie głośnik).
 
 ## Instalacja
 
 1. Pobierz `MD-Home.apk` z zakładki Releases.
 2. Zainstaluj na monitorze (karta TF albo iVMS-4200).
-3. Uruchom, w ustawieniach wybierz „Panel WWW” i otwórz pokazany adres w przeglądarce.
+3. Uruchom, w ustawieniach („Połączenie”) wybierz „Panel WWW” i otwórz pokazany adres w przeglądarce.
 4. Token: profil użytkownika w HA → Bezpieczeństwo → Długoterminowe tokeny dostępu.
-5. Użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem „Test: dzwonek za 10 s”.
+5. W „System” użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem
+   w „Dzwonek” wybierz „Test: dzwonek za 10 s”.
 
 ## Panel WWW
 
@@ -82,7 +96,7 @@ hasła stacji. Kopia ustawień nie zawiera tokenu ani haseł. Połączenie jest 
 
 - **Wydanie:** utwórz tag `v0.4` (albo wydanie z takim tagiem na GitHubie). Workflow dołączy APK,
   a aplikacja sama zaproponuje aktualizację (sprawdza najwyżej co 6 godzin).
-- **Debug:** Ustawienia → „Pobierz wersję debug” pobiera najnowszy build z `main`.
+- **Debug:** Ustawienia → „System” → „Pobierz wersję debug” pobiera najnowszy build z `main`.
 
 ## Budowanie
 

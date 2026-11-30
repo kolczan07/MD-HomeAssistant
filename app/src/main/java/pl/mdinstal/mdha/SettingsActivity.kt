@@ -11,10 +11,12 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.InputType
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -24,6 +26,8 @@ import kotlin.concurrent.thread
 class SettingsActivity : BaseActivity() {
     private val main = Handler(Looper.getMainLooper())
     private var loaded = -1
+    private var tab = R.id.tab_connection
+    private val chimes = HashMap<Chime, Button>()
     private val refresh = object : Runnable {
         override fun run() {
             renderDiagnostics()
@@ -36,6 +40,8 @@ class SettingsActivity : BaseActivity() {
         // Bez pełnego ekranu klawiatura nie zasłania pól
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         setContentView(R.layout.activity_settings)
+        setUpTabs(savedInstanceState?.getInt(STATE_TAB) ?: R.id.tab_connection)
+        setUpChimes()
         load()
         findViewById<TextView>(R.id.text_update).text =
             "Wersja ${packageManager.getPackageInfo(packageName, 0).versionName}"
@@ -64,6 +70,73 @@ class SettingsActivity : BaseActivity() {
         }
         click(R.id.button_update) { findUpdate(debug = false) }
         click(R.id.button_debug) { findUpdate(debug = true) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, tab)
+    }
+
+    /** Kategoria po lewej → strona po prawej i to, czy ma pola do zapisania. */
+    private val pages = listOf(
+        Triple(R.id.tab_connection, R.id.page_connection, true),
+        Triple(R.id.tab_door, R.id.page_door, true),
+        Triple(R.id.tab_ring, R.id.page_ring, true),
+        Triple(R.id.tab_items, R.id.page_items, false),
+        Triple(R.id.tab_music, R.id.page_music, true),
+        Triple(R.id.tab_system, R.id.page_system, false),
+        Triple(R.id.tab_diagnostics, R.id.page_diagnostics, false),
+    )
+
+    private fun setUpTabs(first: Int) {
+        for ((button, _, _) in pages) click(button) { select(button) }
+        select(first)
+    }
+
+    private fun select(next: Int) {
+        tab = next
+        for ((button, page, savable) in pages) {
+            val active = button == next
+            mark(findViewById(button), active)
+            findViewById<View>(page).visibility = if (active) View.VISIBLE else View.GONE
+            if (active) {
+                findViewById<View>(R.id.button_save).visibility =
+                    if (savable) View.VISIBLE else View.GONE
+            }
+        }
+    }
+
+    private fun mark(button: Button, active: Boolean) {
+        button.setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_secondary)
+        button.setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
+    }
+
+    private fun setUpChimes() {
+        val list = findViewById<LinearLayout>(R.id.ring_sounds)
+        for (items in Chime.entries.chunked(3)) {
+            val row = LinearLayout(this)
+            for (chime in items) {
+                val button = layoutInflater.inflate(R.layout.item_chime, row, false) as Button
+                button.text = chime.title
+                button.setOnClickListener { chooseChime(chime) }
+                row.addView(button)
+                chimes[chime] = button
+            }
+            list.addView(row)
+        }
+    }
+
+    // Wybór zapisuje się od razu i od razu go słychać
+    private fun chooseChime(chime: Chime) {
+        app.prefs.ringSound = chime.key
+        markChimes()
+        val volume = findViewById<SeekBar>(R.id.seek_volume).progress
+        if (!app.intercom.previewRing(chime, volume)) toast("Odsłuch po zakończeniu rozmowy")
+    }
+
+    private fun markChimes() {
+        val current = Chime.of(app.prefs.ringSound)
+        for ((chime, button) in chimes) mark(button, chime == current)
     }
 
     override fun onStart() {
@@ -101,6 +174,7 @@ class SettingsActivity : BaseActivity() {
         findViewById<CheckBox>(R.id.check_player).isChecked = prefs.playerEnabled
         field(R.id.edit_player_name).setText(prefs.playerName)
         field(R.id.edit_ma_address).setText(prefs.maAddress)
+        markChimes()
     }
 
     private fun save() {
@@ -280,6 +354,10 @@ class SettingsActivity : BaseActivity() {
         val home = Launcher.isEnabled(this)
         findViewById<Button>(R.id.button_home).text =
             if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy"
+        findViewById<TextView>(R.id.text_connection_status).text = "Stan połączenia: $ha"
+        findViewById<TextView>(R.id.text_door_status).text = "Domofon: $door"
+        findViewById<TextView>(R.id.text_web_address).text =
+            WebPanel.addresses()?.let { "Więcej opcji w przeglądarce: $it" } ?: "Brak sieci"
         findViewById<TextView>(R.id.text_player_status).text =
             "Głośnik: ${app.localPlayer.status}"
         val crash = app.prefs.lastCrash
@@ -315,4 +393,8 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+
+    private companion object {
+        const val STATE_TAB = "tab"
+    }
 }

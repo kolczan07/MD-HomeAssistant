@@ -65,6 +65,9 @@ data class Entity(val id: String, val state: String, val attributes: JSONObject)
             domain == "sensor" || isNumber ->
                 state.toDoubleOrNull()?.let { Format.value(it, unit) }
                     ?: Format.value(state, unit)
+            domain == "weather" -> number("temperature")?.let {
+                Format.value(it, text("temperature_unit") ?: "°C")
+            }
             else -> null
         }
     }

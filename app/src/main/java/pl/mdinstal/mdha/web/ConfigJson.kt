@@ -2,6 +2,7 @@ package pl.mdinstal.mdha.web
 
 import org.json.JSONArray
 import org.json.JSONObject
+import pl.mdinstal.mdha.Chime
 
 /** Sprawdzanie danych z przeglądarki, zanim cokolwiek zostanie zapisane. */
 object ConfigJson {
@@ -15,6 +16,9 @@ object ConfigJson {
         "ring_volume" to 0..100,
         "mic_sensitivity" to 0..100,
     )
+
+    /** Pola z listą dozwolonych wartości. */
+    val CHOICES = mapOf("ring_sound" to Chime.entries.map { it.key })
 
     private val ENTITY = Regex("[a-z0-9_]+\\.[a-z0-9_]+")
 
@@ -39,6 +43,9 @@ object ConfigJson {
             if (value !is Int || value !in range) {
                 return "Pole $key musi być liczbą od ${range.first} do ${range.last}"
             }
+        }
+        for ((key, allowed) in CHOICES) {
+            if (changes.has(key) && changes.get(key) !in allowed) return "Niepoprawne pole: $key"
         }
         if (!changes.has("selection")) return null
         val selection = changes.opt("selection") as? JSONObject ?: return "Niepoprawny wybór encji"

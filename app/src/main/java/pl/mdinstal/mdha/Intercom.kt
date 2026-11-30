@@ -236,13 +236,20 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             ringing = true
             notice = ""
             stopTalk()
-            ringer.start(prefs.ringVolume)
+            ringer.start(prefs.ringVolume, Chime.of(prefs.ringSound))
             onRingStarted()
         } else if (!now && ringing) {
             ringing = false
             ringer.stop()
             onRingStopped()
         }
+    }
+
+    /** Odsłuch dzwonka; podczas dzwonienia i rozmowy nic nie gra. */
+    fun previewRing(chime: Chime, volume: Int = prefs.ringVolume): Boolean {
+        if (phase != Phase.IDLE) return false
+        ringer.preview(volume, chime)
+        return true
     }
 
     fun answer() {

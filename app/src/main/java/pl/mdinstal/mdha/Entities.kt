@@ -12,6 +12,10 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         fun onEntities()
     }
 
+    companion object {
+        const val SUN = "sun.sun"
+    }
+
     private class Pending(var value: Double) {
         var send: Runnable? = null
         var expire: Runnable? = null
@@ -58,32 +62,31 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         }
     }
 
-    private fun selected(): Set<String> = Group.entries.flatMap { prefs.selection(it) }.toSet()
+    /** Wybrane w ustawieniach oraz słońce, od którego zależy tło ekranu głównego. */
+    private fun selected(): Set<String> =
+        Group.entries.flatMap { prefs.selection(it) }.toSet() + SUN
 
     private fun subscribe() {
         subscription?.cancel()
         subscription = null
         states.clear()
         subscribed = selected()
-        // Pusta lista oznaczałaby w HA „wszystkie encje”
-        if (subscribed.isNotEmpty()) {
-            subscription = ha.subscribe(
-                JSONObject()
-                    .put("type", "subscribe_entities")
-                    .put("entity_ids", org.json.JSONArray(subscribed.toList())),
-                onEvent = { event ->
-                    Entity.apply(states, event)
-                    settle()
-                    changed()
-                },
-                onReply = {
-                    if (!it.ok) {
-                        AppLog.add("Encje: ${it.error}")
-                        onError?.invoke("Nie można odczytać stanów: ${it.error}")
-                    }
-                },
-            )
-        }
+        subscription = ha.subscribe(
+            JSONObject()
+                .put("type", "subscribe_entities")
+                .put("entity_ids", org.json.JSONArray(subscribed.toList())),
+            onEvent = { event ->
+                Entity.apply(states, event)
+                settle()
+                changed()
+            },
+            onReply = {
+                if (!it.ok) {
+                    AppLog.add("Encje: ${it.error}")
+                    onError?.invoke("Nie można odczytać stanów: ${it.error}")
+                }
+            },
+        )
         changed()
     }
 

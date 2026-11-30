@@ -1,15 +1,28 @@
 package pl.mdinstal.mdha
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.TextView
+import java.util.Calendar
 import kotlin.concurrent.thread
 
 class MainActivity : BaseActivity() {
     private val haListener = HaClient.Listener { render() }
     private val intercomListener = Intercom.Listener { render() }
     private val entityListener = Entities.Listener { render() }
+    private val main = Handler(Looper.getMainLooper())
+
+    // Bez słońca z HA tło dzień/noc zmienia się według zegara
+    private val tick = object : Runnable {
+        override fun run() {
+            render()
+            main.postDelayed(this, 60_000)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +54,12 @@ class MainActivity : BaseActivity() {
         app.ha.addListener(haListener)
         app.intercom.addListener(intercomListener)
         app.entities.addListener(entityListener)
-        render()
+        main.post(tick)
         checkForUpdate()
     }
 
     override fun onStop() {
+        main.removeCallbacks(tick)
         app.ha.removeListener(haListener)
         app.intercom.removeListener(intercomListener)
         app.entities.removeListener(entityListener)
@@ -76,57 +90,56 @@ class MainActivity : BaseActivity() {
     }
 
     private fun render() {
-        val status = when (app.ha.status) {
-            HaClient.Status.ONLINE -> "połączono"
-            HaClient.Status.CONNECTING -> "łączenie…"
-            HaClient.Status.OFFLINE -> "brak połączenia"
-            HaClient.Status.AUTH_FAILED -> "zły token"
-            HaClient.Status.OFF -> "nieskonfigurowany"
+        val (status, dot) = when (app.ha.status) {
+            HaClient.Status.ONLINE -> "Połączono" to R.color.online
+            HaClient.Status.CONNECTING -> "Łączenie…" to R.color.yellow
+            HaClient.Status.OFFLINE -> "Brak połączenia" to R.color.red
+            HaClient.Status.AUTH_FAILED -> "Zły token" to R.color.red
+            HaClient.Status.OFF -> "Nieskonfigurowany" to R.color.red
         }
-        findViewById<TextView>(R.id.text_status).text = "HA: $status"
+        text(R.id.text_status, status)
+        findViewById<View>(R.id.dot_status).backgroundTintList =
+            ColorStateList.valueOf(getColor(dot))
         val intercom = app.intercom
-        findViewById<TextView>(R.id.text_intercom).text = when {
-            app.ha.status != HaClient.Status.ONLINE -> "Podgląd, rozmowa, furtka"
-            intercom.problem.isNotEmpty() -> intercom.problem
-            intercom.ready && !intercom.registered -> "Furtka nie łączy się z HA"
-            else -> "Podgląd, rozmowa, furtka"
-        }
-        findViewById<TextView>(R.id.text_lights).text = lightsSummary()
-        findViewById<TextView>(R.id.text_heating).text = heatingSummary()
-        findViewById<TextView>(R.id.text_music).text = musicSummary()
+        text(
+            R.id.text_problem,
+            when {
+                app.ha.status != HaClient.Status.ONLINE -> null
+                intercom.problem.isNotEmpty() -> intercom.problem
+                intercom.ready && !intercom.registered -> "Furtka nie łączy się z HA"
+                else -> null
+            },
+        )
+        findViewById<SceneView>(R.id.scene).night = HomeInfo.isNight(
+            app.entities[Entities.SUN]?.state,
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+        )
+        val outside = HomeInfo.outside(known(Group.OUTSIDE))
+        val inside = HomeInfo.temperature(known(Group.HEATING))
+        val water = HomeInfo.temperature(known(Group.WATER))
+        text(R.id.text_outside, outside?.let { "Na dworze ${HomeInfo.short(it)}" })
+        text(R.id.text_inside, inside?.let { "W domu ${HomeInfo.short(it)}" })
+        text(R.id.text_water, water?.let { "Woda ${HomeInfo.short(it)}" })
+        val chosen = listOf(Group.OUTSIDE, Group.HEATING, Group.WATER)
+            .any { app.prefs.selection(it).isNotEmpty() }
+        text(R.id.text_hint, if (chosen) null else "Wybierz odczyty: Ustawienia → Elementy")
+        text(R.id.text_now, nowPlaying())
+        val on = (known(Group.LIGHTS) + known(Group.SWITCHES)).distinctBy { it.id }.count { it.isOn }
+        text(R.id.text_lights, if (on == 0) "Światła" else "Światła ($on)")
     }
 
-    private fun lightsSummary(): String {
-        val ids = app.prefs.selection(Group.LIGHTS) + app.prefs.selection(Group.SWITCHES)
-        if (ids.isEmpty()) return "Dotknij, aby wybrać"
-        val known = ids.distinct().mapNotNull { app.entities[it] }
-        if (known.isEmpty()) return "Brak danych"
-        val on = known.count { it.isOn }
-        return if (on == 0) "Wszystko wyłączone" else "Włączone: $on"
+    private fun known(group: Group): List<Entity> =
+        app.prefs.selection(group).mapNotNull { app.entities[it] }
+
+    private fun nowPlaying(): String? {
+        val playing = known(Group.MUSIC).firstOrNull { it.state == "playing" } ?: return null
+        return "♪ " + listOfNotNull(playing.name, playing.text("media_title")).joinToString(" · ")
     }
 
-    private fun musicSummary(): String {
-        val ids = app.prefs.selection(Group.MUSIC)
-        if (ids.isEmpty()) return "Dotknij, aby wybrać odtwarzacz"
-        val playing = ids.mapNotNull { app.entities[it] }.firstOrNull { it.state == "playing" }
-            ?: return "Nic nie gra"
-        return listOfNotNull(playing.name, playing.text("media_title")).joinToString(" · ")
-    }
-
-    private fun heatingSummary(): String {
-        val water = app.prefs.selection(Group.WATER)
-        val heating = app.prefs.selection(Group.HEATING)
-        if (water.isEmpty() && heating.isEmpty()) return "Dotknij, aby wybrać"
-        // Temperatura bieżąca: z termostatu, a bez niego z czujnika
-        fun first(ids: List<String>): String? {
-            val known = ids.mapNotNull { app.entities[it] }
-            return known.filter { it.isThermostat }.firstNotNullOfOrNull { it.reading() }
-                ?: known.filter { it.text("device_class") == "temperature" }
-                    .firstNotNullOfOrNull { it.reading() }
-        }
-        return listOfNotNull(
-            first(water)?.let { "Woda $it" },
-            first(heating)?.let { "Dom $it" },
-        ).joinToString(" · ").ifEmpty { "Brak danych" }
+    /** null: pole znika. */
+    private fun text(id: Int, value: String?) {
+        val view = findViewById<TextView>(id)
+        view.text = value.orEmpty()
+        view.visibility = if (value == null) View.GONE else View.VISIBLE
     }
 }

@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -14,20 +15,28 @@
         <Button
             android:id="@+id/button_back"
             style="@style/BigButton"
-            android:layout_width="140dp"
-            android:layout_height="56dp"
+            android:layout_width="120dp"
+            android:layout_height="52dp"
             android:background="@drawable/bg_card"
             android:text="Wróć"
             android:textSize="20sp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
             android:text="Ustawienia"
             android:textColor="@color/text"
-            android:textSize="28sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/text_web_address"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/muted"
+            android:textSize="15sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -39,207 +48,339 @@
         android:orientation="horizontal">
 
         <ScrollView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+            android:layout_width="200dp"
+            android:layout_height="match_parent">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:focusableInTouchMode="true"
-                android:orientation="vertical">
+            <LinearLayout style="@style/PageColumn">
 
                 <Button
-                    android:id="@+id/button_entities"
-                    style="@style/SmallButton"
-                    android:text="Wybierz, co pokazywać" />
-                <Button
-                    android:id="@+id/button_phone"
-                    style="@style/SmallButton"
-                    android:background="@drawable/bg_orange"
-                    android:textColor="@color/on_orange"
-                    android:text="Panel WWW (telefon lub komputer)" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Adres Home Assistant" />
-                <EditText
-                    android:id="@+id/edit_url"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:hint="192.168.1.10:8123"
-                    android:inputType="textUri" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Długoterminowy token HA" />
-                <EditText
-                    android:id="@+id/edit_token"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="textPassword" />
-                <TextView
-                    style="@style/Label"
-                    android:text="IP stacji przy furtce (obraz na żywo)" />
-                <EditText
-                    android:id="@+id/edit_door_host"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:hint="puste = zdjęcia przez HA"
-                    android:inputType="textUri" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Użytkownik stacji" />
-                <EditText
-                    android:id="@+id/edit_door_user"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="textNoSuggestions" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Hasło stacji" />
-                <EditText
-                    android:id="@+id/edit_door_password"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="textPassword" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Numer zamka (furtka)" />
-                <EditText
-                    android:id="@+id/edit_door_number"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="number" />
-                <CheckBox
-                    android:id="@+id/check_sub_stream"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Mniejszy strumień wideo (gdy obraz się zacina)"
-                    android:textSize="18sp" />
-                <CheckBox
-                    android:id="@+id/check_voice_mic"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Mikrofon w trybie rozmowy (usuwanie echa)"
-                    android:textSize="18sp" />
-                <CheckBox
-                    android:id="@+id/check_auto_talk"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:text="Rozmowa bez przycisku (przełącza się głosem)"
-                    android:textSize="18sp" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Czułość mikrofonu (bez przycisku)" />
-                <SeekBar
-                    android:id="@+id/seek_sensitivity"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:max="100" />
-                <TextView
-                    style="@style/Label"
-                    android:text="Głośność dzwonka" />
-                <SeekBar
-                    android:id="@+id/seek_volume"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:max="100" />
-                <Button
-                    android:id="@+id/button_save"
-                    style="@style/SmallButton"
-                    android:background="@drawable/bg_orange"
-                    android:textColor="@color/on_orange"
-                    android:text="Zapisz i połącz" />
-                <Button
-                    android:id="@+id/button_test"
-                    style="@style/SmallButton"
-                    android:text="Test: dzwonek za 10 s" />
-                <Button
-                    android:id="@+id/button_microphone"
-                    style="@style/SmallButton"
-                    android:text="Zezwól na mikrofon" />
-                <Button
-                    android:id="@+id/button_overlay"
-                    style="@style/SmallButton"
-                    android:text="Zezwól na wyskakujący ekran" />
-                <CheckBox
-                    android:id="@+id/check_player"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="24dp"
-                    android:text="Monitor jako głośnik Music Assistant"
-                    android:textColor="@color/text"
-                    android:textSize="20sp" />
-
-                <TextView
-                    style="@style/Label"
-                    android:text="Nazwa głośnika" />
-
-                <EditText
-                    android:id="@+id/edit_player_name"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:inputType="textNoSuggestions" />
-
-                <TextView
-                    style="@style/Label"
-                    android:text="Adres Music Assistant" />
-
-                <EditText
-                    android:id="@+id/edit_ma_address"
-                    style="@style/Field"
-                    android:autofillHints=""
-                    android:hint="puste = adres Home Assistant"
-                    android:inputType="textUri" />
-
-                <TextView
-                    android:id="@+id/text_player_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textColor="@color/muted"
-                    android:textSize="18sp" />
+                    android:id="@+id/tab_connection"
+                    style="@style/Tab"
+                    android:text="Połączenie" />
 
                 <Button
-                    android:id="@+id/button_pairing"
-                    style="@style/SmallButton"
-                    android:layout_marginTop="12dp"
-                    android:text="Kod parowania" />
+                    android:id="@+id/tab_door"
+                    style="@style/Tab"
+                    android:text="Domofon" />
 
                 <Button
-                    android:id="@+id/button_home"
-                    style="@style/SmallButton"
-                    android:layout_marginTop="24dp" />
+                    android:id="@+id/tab_ring"
+                    style="@style/Tab"
+                    android:text="Dzwonek" />
 
-                <TextView
-                    android:id="@+id/text_update"
-                    style="@style/Label"
-                    android:layout_marginTop="24dp" />
                 <Button
-                    android:id="@+id/button_update"
-                    style="@style/SmallButton"
-                    android:text="Sprawdź aktualizacje" />
+                    android:id="@+id/tab_items"
+                    style="@style/Tab"
+                    android:text="Elementy" />
+
                 <Button
-                    android:id="@+id/button_debug"
-                    style="@style/SmallButton"
-                    android:text="Pobierz wersję debug" />
+                    android:id="@+id/tab_music"
+                    style="@style/Tab"
+                    android:text="Muzyka" />
+
+                <Button
+                    android:id="@+id/tab_system"
+                    style="@style/Tab"
+                    android:text="System" />
+
+                <Button
+                    android:id="@+id/tab_diagnostics"
+                    style="@style/Tab"
+                    android:text="Diagnostyka" />
             </LinearLayout>
         </ScrollView>
 
-        <ScrollView
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="20dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_card">
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="12dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <ScrollView
+                    android:id="@+id/page_connection"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+            <TextView style="@style/Label" android:text="Adres Home Assistant" />
+            <EditText
+                        android:id="@+id/edit_url"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:hint="192.168.1.10:8123"
+                        android:inputType="textUri" />
+            <TextView style="@style/Label" android:text="Długoterminowy token HA" />
+            <EditText
+                        android:id="@+id/edit_token"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textPassword" />
+
+            <TextView
+                android:id="@+id/text_connection_status"
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:textSize="17sp" />
+
+            <Button
+                android:id="@+id/button_phone"
+                style="@style/SmallButton"
+                android:text="Panel WWW (telefon lub komputer)" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_door"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <LinearLayout style="@style/Row">
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="IP stacji przy furtce" />
+                    <EditText
+                        android:id="@+id/edit_door_host"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:hint="puste = zdjęcia przez HA"
+                        android:inputType="textUri" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Numer zamka (furtka)" />
+                    <EditText
+                        android:id="@+id/edit_door_number"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="number" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Użytkownik stacji" />
+                    <EditText
+                        android:id="@+id/edit_door_user"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textNoSuggestions" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Hasło stacji" />
+                    <EditText
+                        android:id="@+id/edit_door_password"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textPassword" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row" android:layout_marginTop="8dp">
+                <CheckBox
+                    android:id="@+id/check_sub_stream"
+                    style="@style/Check"
+                    android:text="Mniejszy strumień wideo" />
+
+                <CheckBox
+                    android:id="@+id/check_voice_mic"
+                    style="@style/Check"
+                    android:text="Usuwanie echa" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <CheckBox
+                    android:id="@+id/check_auto_talk"
+                    style="@style/Check"
+                    android:text="Rozmowa bez przycisku" />
+            </LinearLayout>
+            <TextView style="@style/Label" android:text="Czułość mikrofonu (bez przycisku)" />
+
+            <SeekBar
+                android:id="@+id/seek_sensitivity"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:max="100" />
+
+            <TextView
+                android:id="@+id/text_door_status"
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:textSize="17sp" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_ring"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:text="Dotknij, aby wybrać i usłyszeć. Wybór zapisuje się od razu." />
+
+            <LinearLayout
+                android:id="@+id/ring_sounds"
+                style="@style/PageColumn"
+                android:layout_marginTop="10dp" />
+            <TextView style="@style/Label" android:text="Głośność dzwonka" />
+
+            <SeekBar
+                android:id="@+id/seek_volume"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:max="100" />
+
+            <Button
+                android:id="@+id/button_test"
+                style="@style/SmallButton"
+                android:text="Test: dzwonek za 10 s" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_items"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:text="Światła, przełączniki, ogrzewanie, ciepła woda, odtwarzacze i kamery. Odczyty na ekranie głównym biorą się z grup „Na dworze”, „Ogrzewanie” i „CWU”." />
+
+            <Button
+                android:id="@+id/button_entities"
+                style="@style/SmallButton"
+                android:background="@drawable/bg_orange"
+                android:textColor="@color/on_orange"
+                android:text="Wybierz, co pokazywać" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_music"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <CheckBox
+                android:id="@+id/check_player"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Monitor jako głośnik Music Assistant"
+                android:textColor="@color/text"
+                android:textSize="18sp" />
+
+            <LinearLayout style="@style/Row">
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Nazwa głośnika" />
+                    <EditText
+                        android:id="@+id/edit_player_name"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textNoSuggestions" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Adres Music Assistant" />
+                    <EditText
+                        android:id="@+id/edit_ma_address"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:hint="puste = adres Home Assistant"
+                        android:inputType="textUri" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/text_player_status"
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:textSize="17sp" />
+
+            <Button
+                android:id="@+id/button_pairing"
+                style="@style/SmallButton"
+                android:text="Kod parowania" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_system"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <Button
+                android:id="@+id/button_microphone"
+                style="@style/SmallButton"
+                android:text="Zezwól na mikrofon"
+                android:layout_marginTop="0dp" />
+
+            <Button
+                android:id="@+id/button_overlay"
+                style="@style/SmallButton"
+                android:text="Zezwól na wyskakujący ekran" />
+
+            <Button
+                android:id="@+id/button_home"
+                style="@style/SmallButton" />
+
+            <TextView
+                android:id="@+id/text_update"
+                style="@style/Label" />
+
+            <Button
+                android:id="@+id/button_update"
+                style="@style/SmallButton"
+                android:text="Sprawdź aktualizacje" />
+
+            <Button
+                android:id="@+id/button_debug"
+                style="@style/SmallButton"
+                android:text="Pobierz wersję debug" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_diagnostics"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
 
             <TextView
                 android:id="@+id/text_diagnostics"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:textColor="@color/text"
-                android:textIsSelectable="false"
                 android:textSize="15sp" />
-        </ScrollView>
+                    </LinearLayout>
+                </ScrollView>
+            </FrameLayout>
+
+            <Button
+                android:id="@+id/button_save"
+                style="@style/SmallButton"
+                android:layout_width="220dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_orange"
+                android:text="Zapisz i połącz"
+                android:textColor="@color/on_orange" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

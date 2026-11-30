@@ -13,10 +13,7 @@ import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.TimeUnit
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.exp
-import kotlin.math.sin
 
 private const val RATE = 8000
 private const val FRAME = 160 // 20 ms
@@ -199,21 +196,31 @@ class Microphone {
     }
 }
 
-/** Dzwonek „ding-dong” generowany w aplikacji, więc nie zależy od dźwięków systemu. */
+/** Odtwarza wybrany dzwonek: w pętli przy dzwonieniu albo raz do odsłuchu. */
 class Ringer(private val context: Context) {
+    @Volatile
     private var previousVolume: Int? = null
     @Volatile
     private var generation = 0
+    @Volatile
+    private var previewing = false
 
-    fun start(volume: Int) {
+    fun start(volume: Int, chime: Chime) = play(volume, chime, loop = true)
+
+    /** Jeden przebieg w ustawieniach; prawdziwy dzwonek od razu go przerywa. */
+    fun preview(volume: Int, chime: Chime) = play(volume, chime, loop = false)
+
+    private fun play(volume: Int, chime: Chime, loop: Boolean) {
         val mine = ++generation
+        previewing = false
         if (volume <= 0) return
         raiseSystemVolume()
+        previewing = !loop
         Thread({
             var track: AudioTrack? = null
             try {
                 val rate = 16000
-                val chime = chime(rate)
+                val sound = chime.samples(rate)
                 track = outputTrack(rate, rate / 5 * 2)
                 track.setVolume(volume / 100f)
                 track.play()
@@ -221,26 +228,39 @@ class Ringer(private val context: Context) {
                 var position = 0
                 val started = System.currentTimeMillis()
                 while (generation == mine && System.currentTimeMillis() - started < 90_000) {
-                    val count = minOf(800, chime.size - position)
-                    track.write(chime, position, count)
-                    position = (position + count) % chime.size
+                    val count = minOf(800, sound.size - position)
+                    track.write(sound, position, count)
+                    position = (position + count) % sound.size
+                    if (!loop && position == 0) break
                 }
-                track.pause()
-                track.flush()
+                if (!loop && generation == mine) {
+                    track.stop()
+                    Thread.sleep(300)
+                } else {
+                    track.pause()
+                    track.flush()
+                }
             } catch (error: Exception) {
                 AppLog.add("Dzwonek: ${error.message}")
             } finally {
                 track?.release()
+                if (!loop && generation == mine) {
+                    previewing = false
+                    restoreVolume()
+                }
             }
         }, "ringer").start()
     }
 
     fun stop() {
+        previewing = false
         generation++
     }
 
     /** Po zakończonym dzwonku lub rozmowie wraca głośność sprzed dzwonka. */
     fun restoreVolume() {
+        // Odsłuch sam przywróci głośność, gdy skończy grać
+        if (previewing) return
         val volume = previousVolume ?: return
         previousVolume = null
         try {
@@ -263,25 +283,5 @@ class Ringer(private val context: Context) {
         } catch (error: Exception) {
             AppLog.add("Głośność: ${error.message}")
         }
-    }
-
-    private fun chime(rate: Int): ShortArray {
-        val samples = ShortArray(rate * 22 / 10)
-        fun tone(frequency: Double, from: Double, length: Double) {
-            val first = (from * rate).toInt()
-            for (i in 0 until (length * rate).toInt()) {
-                val t = i.toDouble() / rate
-                val envelope = minOf(1.0, t * 200) * exp(-3.5 * t)
-                val wave = sin(2 * PI * frequency * t) + 0.3 * sin(4 * PI * frequency * t)
-                val index = first + i
-                if (index < samples.size) {
-                    val value = samples[index] + (wave * envelope * 18000).toInt()
-                    samples[index] = value.coerceIn(-32768, 32767).toShort()
-                }
-            }
-        }
-        tone(784.0, 0.0, 0.8)
-        tone(622.0, 0.5, 1.1)
-        return samples
     }
 }
