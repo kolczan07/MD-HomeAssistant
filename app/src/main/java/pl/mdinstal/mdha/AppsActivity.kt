@@ -35,6 +35,7 @@ class AppsActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_apps)
+        findViewById<TextView>(R.id.text_screen_title).text = "Aplikacje"
         findViewById<View>(R.id.button_back).setOnClickListener { finish() }
         val grid = findViewById<GridView>(R.id.grid_apps)
         grid.adapter = adapter

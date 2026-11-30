@@ -82,7 +82,7 @@ class HeatingActivity : EntityScreen() {
             show(control, value != null)
             if (primary != null && value != null) {
                 val formatted = Format.value(value, primary.setpoint()?.unit ?: "")
-                target.text = "Zadana $formatted"
+                target.text = "Zadana\n$formatted"
             }
             val modes = primary?.let { modesOf(it) }.orEmpty()
             show(mode, modes.isNotEmpty())

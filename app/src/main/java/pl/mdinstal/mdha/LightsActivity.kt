@@ -1,16 +1,18 @@
 package pl.mdinstal.mdha
 
 import android.app.AlertDialog
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.GridView
+import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.TextView
 import kotlin.math.roundToInt
 
-/** Kafle świateł i przełączników. Przytrzymanie światła ustawia jasność. */
+/** Lista świateł i przełączników. Przytrzymanie światła ustawia jasność. */
 class LightsActivity : EntityScreen() {
     private var ids: List<String> = emptyList()
 
@@ -59,10 +61,16 @@ class LightsActivity : EntityScreen() {
         val state = view.findViewById<TextView>(R.id.text_tile_state)
         val name = view.findViewById<TextView>(R.id.text_tile_name)
         val on = entity?.isOn == true
-        view.setBackgroundResource(if (on) R.drawable.bg_yellow else R.drawable.bg_card)
-        val color = getColor(if (on) R.color.on_yellow else R.color.text)
-        state.setTextColor(color)
-        name.setTextColor(color)
+        view.setBackgroundResource(if (on) R.drawable.bg_tile_on else R.drawable.bg_card)
+        view.findViewById<ImageView>(R.id.image_tile).apply {
+            setImageResource(if (id.startsWith("light.")) R.drawable.ic_bulb else R.drawable.ic_power)
+            backgroundTintList = ColorStateList.valueOf(
+                getColor(if (on) R.color.yellow else R.color.secondary)
+            )
+            imageTintList = ColorStateList.valueOf(
+                getColor(if (on) R.color.on_yellow else R.color.muted)
+            )
+        }
         name.text = entity?.name ?: id
         state.text = when {
             entity == null || !entity.available -> "Niedostępne"

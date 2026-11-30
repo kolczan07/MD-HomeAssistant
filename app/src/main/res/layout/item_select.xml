@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="68dp"
+    android:minHeight="54dp"
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingEnd="12dp">
@@ -21,8 +21,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/text"
-            android:textSize="21sp"
-            android:textStyle="bold" />
+            android:textSize="17sp" />
 
         <TextView
             android:id="@+id/text_select_id"
@@ -31,7 +30,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/muted"
-            android:textSize="14sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -39,6 +38,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:textSize="19sp"
-        android:textStyle="bold" />
+        android:textSize="15sp" />
 </LinearLayout>

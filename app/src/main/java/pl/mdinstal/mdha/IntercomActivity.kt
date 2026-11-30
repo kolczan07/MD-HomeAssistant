@@ -72,20 +72,20 @@ class IntercomActivity : BaseActivity() {
         popup = intent.getBooleanExtra(EXTRA_POPUP, false)
 
         val intercom = app.intercom
-        findViewById<Button>(R.id.button_answer).setOnClickListener {
+        findViewById<View>(R.id.button_answer).setOnClickListener {
             intercom.answer()
             // Bez zgody na mikrofon rozmowa byłaby jednostronna
             if (!hasMicrophone()) askMicrophone()
         }
-        findViewById<Button>(R.id.button_open).setOnClickListener { intercom.openDoor() }
-        findViewById<Button>(R.id.button_end).setOnClickListener {
+        findViewById<View>(R.id.button_open).setOnClickListener { intercom.openDoor() }
+        findViewById<View>(R.id.button_end).setOnClickListener {
             when (intercom.phase) {
                 Intercom.Phase.RINGING -> intercom.reject()
                 Intercom.Phase.MINE -> intercom.hangUp()
                 else -> finish()
             }
         }
-        findViewById<Button>(R.id.button_talk).setOnTouchListener { view, event ->
+        findViewById<View>(R.id.button_talk).setOnTouchListener { view, event ->
             // W rozmowie bez przycisku dotknięcie tylko wycisza i włącza mikrofon
             val toggle = app.prefs.autoTalk && intercom.phase == Intercom.Phase.MINE
             if (toggle) {
@@ -204,9 +204,9 @@ class IntercomActivity : BaseActivity() {
         val intercom = app.intercom
         val phase = intercom.phase
         val title = findViewById<TextView>(R.id.text_title)
-        val answer = findViewById<Button>(R.id.button_answer)
-        val talk = findViewById<Button>(R.id.button_talk)
-        val end = findViewById<Button>(R.id.button_end)
+        val answer = findViewById<View>(R.id.button_answer)
+        val talk = findViewById<View>(R.id.button_talk)
+        val end = findViewById<View>(R.id.button_end)
         val notice = findViewById<TextView>(R.id.text_notice)
 
         // Nowy dzwonek zawsze pokazuje furtkę, nawet gdy oglądano inną kamerę
@@ -230,23 +230,24 @@ class IntercomActivity : BaseActivity() {
             (phase == Intercom.Phase.IDLE && intercom.hasSpeaker))
         // Nie wyłączamy przycisku w trakcie mówienia, bo zgubiłby puszczenie palca
         enable(talk, canTalk || intercom.talking)
-        talk.text = if (app.prefs.autoTalk && phase == Intercom.Phase.MINE) {
-            when {
+        findViewById<TextView>(R.id.text_talk).text = when {
+            app.prefs.autoTalk && phase == Intercom.Phase.MINE -> when {
                 !intercom.talking -> "Włącz mikrofon"
-                intercom.speaking -> "Mówisz…\nDotknij, aby wyciszyć"
-                else -> "Słuchasz\nDotknij, aby wyciszyć"
+                intercom.speaking -> "Mówisz… (wycisz)"
+                else -> "Słuchasz (wycisz)"
             }
-        } else if (intercom.talking) {
-            "Mówisz…"
-        } else {
-            "Przytrzymaj i mów"
+            intercom.talking -> "Mówisz…"
+            else -> "Przytrzymaj i mów"
         }
         enable(findViewById(R.id.button_open), intercom.ready)
-        end.text = when (phase) {
+        findViewById<TextView>(R.id.text_end).text = when (phase) {
             Intercom.Phase.RINGING -> "Odrzuć"
             Intercom.Phase.MINE -> "Rozłącz"
             else -> "Zamknij"
         }
+        // Czerwony tylko wtedy, gdy przycisk kończy połączenie
+        val ends = phase == Intercom.Phase.RINGING || phase == Intercom.Phase.MINE
+        end.setBackgroundResource(if (ends) R.drawable.bg_red else R.drawable.bg_secondary)
         notice.text = intercom.notice
         show(notice, intercom.notice.isNotEmpty())
 
@@ -290,8 +291,8 @@ class IntercomActivity : BaseActivity() {
         for ((id, button) in cameraButtons) {
             button.text = if (id == null) "Furtka" else app.entities[id]?.name ?: id
             val active = id == video.camera
-            button.setBackgroundResource(if (active) R.drawable.bg_blue else R.drawable.bg_card)
-            button.setTextColor(getColor(if (active) R.color.on_blue else R.color.text))
+            button.setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_card)
+            button.setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
         }
     }
 

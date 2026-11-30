@@ -12,24 +12,15 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <Button
+        <ImageButton
             android:id="@+id/button_back"
-            style="@style/BigButton"
-            android:layout_width="120dp"
-            android:layout_height="52dp"
-            android:background="@drawable/bg_card"
-            android:text="Wróć"
-            android:textSize="20sp" />
+            style="@style/Back" />
 
         <TextView
+            style="@style/Title"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
             android:layout_weight="1"
-            android:text="Ustawienia"
-            android:textColor="@color/text"
-            android:textSize="26sp"
-            android:textStyle="bold" />
+            android:text="Ustawienia" />
 
         <TextView
             android:id="@+id/text_web_address"

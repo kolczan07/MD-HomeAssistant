@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -110,8 +111,8 @@ class MusicActivity : EntityScreen() {
         for ((id, button) in players) {
             button.text = app.entities[id]?.name ?: id
             val selected = id == active
-            button.setBackgroundResource(if (selected) R.drawable.bg_blue else R.drawable.bg_card)
-            button.setTextColor(getColor(if (selected) R.color.on_blue else R.color.text))
+            button.setBackgroundResource(if (selected) R.drawable.bg_orange else R.drawable.bg_card)
+            button.setTextColor(getColor(if (selected) R.color.on_orange else R.color.text))
         }
     }
 
@@ -131,7 +132,10 @@ class MusicActivity : EntityScreen() {
             },
         )
         text(R.id.text_artist, if (usable) entity?.text("media_artist") ?: "" else "")
-        text(R.id.button_play, if (playing) "Pauza" else "Graj")
+        findViewById<ImageButton>(R.id.button_play).apply {
+            setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+            contentDescription = if (playing) "Pauza" else "Graj"
+        }
         val features = entity?.number("supported_features")?.toInt() ?: 0
         enable(R.id.button_previous, usable && features and 16 != 0)
         enable(R.id.button_next, usable && features and 32 != 0)
@@ -309,7 +313,8 @@ class MusicActivity : EntityScreen() {
 
     private fun highlight(id: Int, active: Boolean) {
         findViewById<Button>(id).apply {
-            setBackgroundResource(if (active) R.drawable.bg_secondary else R.drawable.bg_card)
+            setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_card)
+            setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
         }
     }
 }

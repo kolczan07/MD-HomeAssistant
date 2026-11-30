@@ -389,7 +389,7 @@ class SettingsActivity : BaseActivity() {
     private fun value(id: Int) = field(id).text.toString()
 
     private fun click(id: Int, action: () -> Unit) {
-        findViewById<Button>(id).setOnClickListener { action() }
+        findViewById<View>(id).setOnClickListener { action() }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()

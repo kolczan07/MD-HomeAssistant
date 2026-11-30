@@ -23,7 +23,7 @@ w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie 
 ## Etap 2: światła, przełączniki, CWU i ogrzewanie
 
 Elementy wybiera się w Ustawieniach → „Elementy” → „Wybierz, co pokazywać”.
-Przytrzymanie kafla światła ustawia jasność.
+Przytrzymanie światła ustawia jasność.
 
 ## Etap 3: muzyka
 
