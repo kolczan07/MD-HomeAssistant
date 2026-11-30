@@ -70,7 +70,7 @@ class HaService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL_RING)
             .setSmallIcon(R.drawable.ic_door)
-            .setContentTitle("Ktoś dzwoni")
+            .setContentTitle("Dzwoni: ${app.intercom.caller}")
             .setContentText("Dotknij, aby zobaczyć")
             .setCategory(Notification.CATEGORY_CALL)
             .setContentIntent(pending)

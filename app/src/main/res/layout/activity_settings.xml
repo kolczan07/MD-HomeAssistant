@@ -136,9 +136,25 @@
 
                     <LinearLayout style="@style/PageColumn">
 
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:textColor="@color/orange"
+                android:text="Pierwsze wejście" />
+
             <LinearLayout style="@style/Row">
                 <LinearLayout style="@style/Cell">
-                    <TextView style="@style/Label" android:text="IP stacji przy furtce" />
+                    <TextView style="@style/Label" android:text="Nazwa" />
+                    <EditText
+                        android:id="@+id/edit_door_name"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:maxLength="20"
+                        android:inputType="textCapSentences" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="IP stacji" />
                     <EditText
                         android:id="@+id/edit_door_host"
                         style="@style/Field"
@@ -146,20 +162,11 @@
                         android:hint="puste = zdjęcia przez HA"
                         android:inputType="textUri" />
                 </LinearLayout>
-
-                <LinearLayout style="@style/Cell">
-                    <TextView style="@style/Label" android:text="Numer zamka (furtka)" />
-                    <EditText
-                        android:id="@+id/edit_door_number"
-                        style="@style/Field"
-                        android:autofillHints=""
-                        android:inputType="number" />
-                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout style="@style/Row">
                 <LinearLayout style="@style/Cell">
-                    <TextView style="@style/Label" android:text="Użytkownik stacji" />
+                    <TextView style="@style/Label" android:text="Użytkownik" />
                     <EditText
                         android:id="@+id/edit_door_user"
                         style="@style/Field"
@@ -168,12 +175,78 @@
                 </LinearLayout>
 
                 <LinearLayout style="@style/Cell">
-                    <TextView style="@style/Label" android:text="Hasło stacji" />
+                    <TextView style="@style/Label" android:text="Hasło" />
                     <EditText
                         android:id="@+id/edit_door_password"
                         style="@style/Field"
                         android:autofillHints=""
                         android:inputType="textPassword" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Numer zamka" />
+                    <EditText
+                        android:id="@+id/edit_door_number"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="number" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:textColor="@color/orange"
+                android:text="Drugie wejście (druga stacja dodana w HA)" />
+
+            <LinearLayout style="@style/Row">
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Nazwa" />
+                    <EditText
+                        android:id="@+id/edit_door2_name"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:maxLength="20"
+                        android:inputType="textCapSentences" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="IP stacji" />
+                    <EditText
+                        android:id="@+id/edit_door2_host"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:hint="puste = zdjęcia przez HA"
+                        android:inputType="textUri" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Użytkownik" />
+                    <EditText
+                        android:id="@+id/edit_door2_user"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textNoSuggestions" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Hasło" />
+                    <EditText
+                        android:id="@+id/edit_door2_password"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="textPassword" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Cell">
+                    <TextView style="@style/Label" android:text="Numer zamka" />
+                    <EditText
+                        android:id="@+id/edit_door2_number"
+                        style="@style/Field"
+                        android:autofillHints=""
+                        android:inputType="number" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -221,6 +294,27 @@
                 style="@style/Label"
                 android:layout_width="match_parent"
                 android:text="Dotknij, aby wybrać i usłyszeć. Wybór zapisuje się od razu." />
+
+            <LinearLayout
+                android:id="@+id/ring_doors"
+                style="@style/Row"
+                android:layout_marginTop="10dp">
+
+                <Button
+                    android:id="@+id/ring_door_1"
+                    style="@style/Chip"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/ring_door_2"
+                    style="@style/Chip"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/ring_sounds"

@@ -100,15 +100,9 @@ class MainActivity : BaseActivity() {
         text(R.id.text_status, status)
         findViewById<View>(R.id.dot_status).backgroundTintList =
             ColorStateList.valueOf(getColor(dot))
-        val intercom = app.intercom
         text(
             R.id.text_problem,
-            when {
-                app.ha.status != HaClient.Status.ONLINE -> null
-                intercom.problem.isNotEmpty() -> intercom.problem
-                intercom.ready && !intercom.registered -> "Furtka nie łączy się z HA"
-                else -> null
-            },
+            if (app.ha.status == HaClient.Status.ONLINE) app.intercom.warning() else null,
         )
         findViewById<SceneView>(R.id.scene).night = HomeInfo.isNight(
             app.entities[Entities.SUN]?.state,

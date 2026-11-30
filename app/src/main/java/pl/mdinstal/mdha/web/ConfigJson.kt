@@ -3,22 +3,28 @@ package pl.mdinstal.mdha.web
 import org.json.JSONArray
 import org.json.JSONObject
 import pl.mdinstal.mdha.Chime
+import pl.mdinstal.mdha.Doors
 
 /** Sprawdzanie danych z przeglądarki, zanim cokolwiek zostanie zapisane. */
 object ConfigJson {
-    val TEXTS = listOf("ha_url", "door_host", "door_user", "player_name", "ma_address")
+    /** Przedrostek pól wejścia: „door”, „door2”. */
+    fun door(slot: Int): String = if (slot == 0) "door" else "door${slot + 1}"
+
+    fun chime(slot: Int): String = if (slot == 0) "ring_sound" else "${door(slot)}_ring_sound"
+
+    private val SLOTS = 0 until Doors.COUNT
+
+    val TEXTS = listOf("ha_url", "player_name", "ma_address") +
+        SLOTS.flatMap { listOf("${door(it)}_name", "${door(it)}_host", "${door(it)}_user") }
 
     /** Puste pole zostawia zapisany sekret bez zmian. */
-    val SECRETS = listOf("token", "door_password")
+    val SECRETS = listOf("token") + SLOTS.map { "${door(it)}_password" }
     val SWITCHES = listOf("sub_stream", "voice_mic", "auto_talk", "player_enabled")
-    val NUMBERS = mapOf(
-        "door_number" to 1..99,
-        "ring_volume" to 0..100,
-        "mic_sensitivity" to 0..100,
-    )
+    val NUMBERS = mapOf("ring_volume" to 0..100, "mic_sensitivity" to 0..100) +
+        SLOTS.associate { "${door(it)}_number" to 1..99 }
 
     /** Pola z listą dozwolonych wartości. */
-    val CHOICES = mapOf("ring_sound" to Chime.entries.map { it.key })
+    val CHOICES = SLOTS.associate { slot -> chime(slot) to Chime.entries.map { it.key } }
 
     private val ENTITY = Regex("[a-z0-9_]+\\.[a-z0-9_]+")
 
@@ -64,7 +70,8 @@ object ConfigJson {
     }
 
     /** Adres → sekret, który aplikacja na ten adres wysyła. */
-    private val SENT_TO = mapOf("ha_url" to "token", "door_host" to "door_password")
+    private val SENT_TO = mapOf("ha_url" to "token") +
+        (0 until Doors.COUNT).associate { "${door(it)}_host" to "${door(it)}_password" }
 
     /**
      * Bez hasła do panelu zmiana adresu wymaga ponownego wpisania sekretu. Inaczej każdy w sieci

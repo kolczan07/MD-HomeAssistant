@@ -28,6 +28,24 @@ class SettingsActivity : BaseActivity() {
     private var loaded = -1
     private var tab = R.id.tab_connection
     private val chimes = HashMap<Chime, Button>()
+    private var chimeDoor = 0
+
+    /** Pola jednego wejścia na stronie „Domofon”. */
+    private class DoorFields(
+        val name: Int, val host: Int, val number: Int, val user: Int, val password: Int,
+        val ringTab: Int,
+    )
+
+    private val doorFields = listOf(
+        DoorFields(
+            R.id.edit_door_name, R.id.edit_door_host, R.id.edit_door_number,
+            R.id.edit_door_user, R.id.edit_door_password, R.id.ring_door_1,
+        ),
+        DoorFields(
+            R.id.edit_door2_name, R.id.edit_door2_host, R.id.edit_door2_number,
+            R.id.edit_door2_user, R.id.edit_door2_password, R.id.ring_door_2,
+        ),
+    )
     private val refresh = object : Runnable {
         override fun run() {
             renderDiagnostics()
@@ -112,6 +130,12 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun setUpChimes() {
+        doorFields.forEachIndexed { slot, fields ->
+            click(fields.ringTab) {
+                chimeDoor = slot
+                markChimes()
+            }
+        }
         val list = findViewById<LinearLayout>(R.id.ring_sounds)
         for (items in Chime.entries.chunked(3)) {
             val row = LinearLayout(this)
@@ -128,14 +152,23 @@ class SettingsActivity : BaseActivity() {
 
     // Wybór zapisuje się od razu i od razu go słychać
     private fun chooseChime(chime: Chime) {
-        app.prefs.ringSound = chime.key
+        app.prefs.door(chimeDoor).chime = chime.key
         markChimes()
         val volume = findViewById<SeekBar>(R.id.seek_volume).progress
         if (!app.intercom.previewRing(chime, volume)) toast("Odsłuch po zakończeniu rozmowy")
     }
 
     private fun markChimes() {
-        val current = Chime.of(app.prefs.ringSound)
+        // Z jedną stacją nie ma czego przełączać
+        val single = app.intercom.present.size < 2
+        if (single) chimeDoor = app.intercom.present.first()
+        findViewById<View>(R.id.ring_doors).visibility = if (single) View.GONE else View.VISIBLE
+        doorFields.forEachIndexed { slot, fields ->
+            val tab = findViewById<Button>(fields.ringTab)
+            tab.text = app.prefs.door(slot).name
+            mark(tab, slot == chimeDoor)
+        }
+        val current = Chime.of(app.prefs.door(chimeDoor).chime)
         for ((chime, button) in chimes) mark(button, chime == current)
     }
 
@@ -160,12 +193,15 @@ class SettingsActivity : BaseActivity() {
         // Zapisanych sekretów nie pokazujemy; puste pole zostawia je bez zmian
         field(R.id.edit_token).setText("")
         field(R.id.edit_token).hint = if (prefs.token.isEmpty()) "brak" else "zapisany"
-        field(R.id.edit_door_host).setText(prefs.doorHost)
-        field(R.id.edit_door_user).setText(prefs.doorUser)
-        field(R.id.edit_door_password).setText("")
-        field(R.id.edit_door_password).hint =
-            if (prefs.doorPassword.isEmpty()) "brak" else "zapisane"
-        field(R.id.edit_door_number).setText(prefs.doorNumber.toString())
+        doorFields.forEachIndexed { slot, fields ->
+            val door = prefs.door(slot)
+            field(fields.name).setText(door.name)
+            field(fields.host).setText(door.host)
+            field(fields.user).setText(door.user)
+            field(fields.password).setText("")
+            field(fields.password).hint = if (door.password.isEmpty()) "brak" else "zapisane"
+            field(fields.number).setText(door.number.toString())
+        }
         findViewById<CheckBox>(R.id.check_sub_stream).isChecked = prefs.subStream
         findViewById<CheckBox>(R.id.check_voice_mic).isChecked = prefs.voiceMic
         findViewById<SeekBar>(R.id.seek_volume).progress = prefs.ringVolume
@@ -181,12 +217,14 @@ class SettingsActivity : BaseActivity() {
         val prefs = app.prefs
         prefs.haUrl = value(R.id.edit_url)
         if (value(R.id.edit_token).isNotBlank()) prefs.token = value(R.id.edit_token)
-        prefs.doorHost = value(R.id.edit_door_host)
-        prefs.doorUser = value(R.id.edit_door_user)
-        if (value(R.id.edit_door_password).isNotEmpty()) {
-            prefs.doorPassword = value(R.id.edit_door_password)
+        doorFields.forEachIndexed { slot, fields ->
+            val door = prefs.door(slot)
+            door.name = value(fields.name)
+            door.host = value(fields.host)
+            door.user = value(fields.user)
+            if (value(fields.password).isNotEmpty()) door.password = value(fields.password)
+            door.number = value(fields.number).toIntOrNull() ?: 1
         }
-        prefs.doorNumber = value(R.id.edit_door_number).toIntOrNull() ?: 1
         prefs.subStream = findViewById<CheckBox>(R.id.check_sub_stream).isChecked
         prefs.voiceMic = findViewById<CheckBox>(R.id.check_voice_mic).isChecked
         prefs.ringVolume = findViewById<SeekBar>(R.id.seek_volume).progress
@@ -344,13 +382,7 @@ class SettingsActivity : BaseActivity() {
             HaClient.Status.AUTH_FAILED -> "zły token"
             HaClient.Status.OFF -> "wyłączone"
         }
-        val intercom = app.intercom
-        val door = when {
-            intercom.problem.isNotEmpty() -> intercom.problem
-            !intercom.ready -> "oczekiwanie"
-            intercom.registered -> "furtka zarejestrowana"
-            else -> "furtka niezarejestrowana"
-        }
+        val door = app.intercom.statusText()
         val home = Launcher.isEnabled(this)
         findViewById<Button>(R.id.button_home).text =
             if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy"

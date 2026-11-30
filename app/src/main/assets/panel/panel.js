@@ -83,9 +83,10 @@ function showAccess() {
 
 async function loadConfig() {
   config = await api('config');
-  const sounds = $('[name=ring_sound]');
-  sounds.replaceChildren();
-  for (const item of config.ring_sounds) element('option', item.title, sounds).value = item.key;
+  for (const sounds of $$('select[name$=ring_sound]')) {
+    sounds.replaceChildren();
+    for (const item of config.ring_sounds) element('option', item.title, sounds).value = item.key;
+  }
   for (const input of $$('form.config [name]')) {
     const value = config[input.name];
     if (input.type === 'checkbox') input.checked = value;
@@ -243,9 +244,12 @@ for (const button of $$('[data-action]')) {
   }));
 }
 
-$('#preview-ring').addEventListener('click', safely(async () => {
-  say((await api('action', { name: 'preview_ring_' + $('[name=ring_sound]').value })).message);
-}));
+for (const button of $$('.preview-ring')) {
+  button.addEventListener('click', safely(async () => {
+    const sound = $(`[name=${button.dataset.sound}]`).value;
+    say((await api('action', { name: 'preview_ring_' + sound })).message);
+  }));
+}
 $('#group').addEventListener('change', renderEntities);
 $('#search').addEventListener('input', renderEntities);
 $('#save-entities').addEventListener('click', safely(async () => {
@@ -253,8 +257,9 @@ $('#save-entities').addEventListener('click', safely(async () => {
 }));
 $('#refresh').addEventListener('click', safely(diagnostics));
 
-const BACKUP = ['ha_url', 'door_host', 'door_user', 'player_name', 'ma_address', 'door_number',
-  'ring_volume', 'ring_sound', 'mic_sensitivity', 'sub_stream', 'voice_mic', 'auto_talk', 'player_enabled', 'selection'];
+const BACKUP = ['ha_url', 'door_name', 'door_host', 'door_user', 'door_number', 'ring_sound',
+  'door2_name', 'door2_host', 'door2_user', 'door2_number', 'door2_ring_sound', 'player_name', 'ma_address',
+  'ring_volume', 'mic_sensitivity', 'sub_stream', 'voice_mic', 'auto_talk', 'player_enabled', 'selection'];
 
 $('#export').addEventListener('click', safely(async () => {
   const current = await api('config');

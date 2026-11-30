@@ -105,6 +105,17 @@ class PanelRouterTest {
     }
 
     @Test
+    fun secondStationPasswordDoesNotFollowNewAddress() {
+        val current = mapOf("door2_host" to "192.168.1.6", "door2_password" to "tajne")
+        fun check(json: String) = ConfigJson.redirects(JSONObject(json), current)
+        assertNotNull(check("""{"door2_host":"192.168.1.66"}"""))
+        // Hasło pierwszej stacji nie potwierdza adresu drugiej
+        assertNotNull(check("""{"door2_host":"192.168.1.66","door_password":"inne"}"""))
+        assertNull(check("""{"door2_host":"192.168.1.66","door2_password":"tajne"}"""))
+        assertNull(check("""{"door2_host":"192.168.1.6"}"""))
+    }
+
+    @Test
     fun onlyKnownFilesAreServed() {
         assertEquals("index.html", String(send("GET", "/").body))
         assertEquals(404, send("GET", "/../shared_prefs/mdha.xml").status)
@@ -131,6 +142,10 @@ class PanelRouterTest {
         assertNotNull(check("""{"ring_volume":101}"""))
         assertNull(check("""{"ring_sound":"gong"}"""))
         assertNotNull(check("""{"ring_sound":"syrena"}"""))
+        assertNull(check("""{"door2_name":"Brama","door2_number":2,"door2_ring_sound":"gong"}"""))
+        assertNotNull(check("""{"door2_number":0}"""))
+        assertNotNull(check("""{"door2_ring_sound":"syrena"}"""))
+        assertNotNull(check("""{"door2_password":"a\nb"}"""))
         assertNotNull(check("""{"sub_stream":1}"""))
         assertNotNull(check("""{"ha_url":"a\nb"}"""))
         assertNotNull(check("""{"selection":{"lights":["switch.pompa"]}}"""))

@@ -69,13 +69,21 @@ class WebPanel(private val app: App) : PanelBackend {
         }
         JSONObject()
             .put("ha_url", prefs.haUrl)
-            .put("door_host", prefs.doorHost)
-            .put("door_user", prefs.doorUser)
+            .apply {
+                for (slot in 0 until Doors.COUNT) {
+                    val door = prefs.door(slot)
+                    val key = ConfigJson.door(slot)
+                    put("${key}_name", door.name)
+                    put("${key}_host", door.host)
+                    put("${key}_user", door.user)
+                    put("${key}_number", door.number)
+                    put(ConfigJson.chime(slot), Chime.of(door.chime).key)
+                    put("${key}_password_set", door.password.isNotEmpty())
+                }
+            }
             .put("player_name", prefs.playerName)
             .put("ma_address", prefs.maAddress)
-            .put("door_number", prefs.doorNumber)
             .put("ring_volume", prefs.ringVolume)
-            .put("ring_sound", Chime.of(prefs.ringSound).key)
             .put(
                 "ring_sounds",
                 JSONArray(Chime.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
@@ -87,7 +95,6 @@ class WebPanel(private val app: App) : PanelBackend {
             .put("player_enabled", prefs.playerEnabled)
             // Sekretów nie wysyłamy, tylko informację, czy są zapisane
             .put("token_set", prefs.token.isNotEmpty())
-            .put("door_password_set", prefs.doorPassword.isNotEmpty())
             .put("pairing_token", prefs.pairingToken)
             .put("launcher", Launcher.isEnabled(app))
             .put("groups", groups)
@@ -100,12 +107,13 @@ class WebPanel(private val app: App) : PanelBackend {
         return onMain {
             val prefs = app.prefs
             if (auth.open) {
-                val current = mapOf(
-                    "ha_url" to prefs.haUrl,
-                    "token" to prefs.token,
-                    "door_host" to prefs.doorHost,
-                    "door_password" to prefs.doorPassword,
-                )
+                val current = HashMap<String, String>()
+                current["ha_url"] = prefs.haUrl
+                current["token"] = prefs.token
+                for (slot in 0 until Doors.COUNT) {
+                    current["${ConfigJson.door(slot)}_host"] = prefs.door(slot).host
+                    current["${ConfigJson.door(slot)}_password"] = prefs.door(slot).password
+                }
                 ConfigJson.redirects(changes, current)?.let { return@onMain it }
             }
             fun text(key: String, set: (String) -> Unit) {
@@ -120,17 +128,22 @@ class WebPanel(private val app: App) : PanelBackend {
             val before = connection()
             text("ha_url") { prefs.haUrl = it }
             text("token") { if (it.isNotBlank()) prefs.token = it }
-            text("door_host") { prefs.doorHost = it }
-            text("door_user") { prefs.doorUser = it }
-            text("door_password") { if (it.isNotEmpty()) prefs.doorPassword = it }
+            for (slot in 0 until Doors.COUNT) {
+                val door = prefs.door(slot)
+                val key = ConfigJson.door(slot)
+                text("${key}_name") { door.name = it }
+                text("${key}_host") { door.host = it }
+                text("${key}_user") { door.user = it }
+                text("${key}_password") { if (it.isNotEmpty()) door.password = it }
+                number("${key}_number") { door.number = it }
+                text(ConfigJson.chime(slot)) { door.chime = it }
+            }
             text("player_name") { prefs.playerName = it }
             text("ma_address") { prefs.maAddress = it }
-            text("ring_sound") { prefs.ringSound = it }
             flag("sub_stream") { prefs.subStream = it }
             flag("voice_mic") { prefs.voiceMic = it }
             flag("auto_talk") { prefs.autoTalk = it }
             flag("player_enabled") { prefs.playerEnabled = it }
-            number("door_number") { prefs.doorNumber = it }
             number("ring_volume") { prefs.ringVolume = it }
             number("mic_sensitivity") { prefs.micSensitivity = it }
             changes.optJSONObject("selection")?.let { selection ->
@@ -149,7 +162,10 @@ class WebPanel(private val app: App) : PanelBackend {
     }
 
     private fun connection(): List<Any> = with(app.prefs) {
-        listOf(haUrl, token, doorHost, doorUser, doorPassword, playerEnabled, playerName, maAddress)
+        listOf(haUrl, token, playerEnabled, playerName, maAddress) +
+            (0 until Doors.COUNT).flatMap {
+                with(door(it)) { listOf(host, user, password) }
+            }
     }
 
     override fun entities(): JSONObject {
@@ -196,15 +212,7 @@ class WebPanel(private val app: App) : PanelBackend {
                         HaClient.Status.OFF -> "wyłączone"
                     },
                 )
-                .put(
-                    "Domofon",
-                    when {
-                        intercom.problem.isNotEmpty() -> intercom.problem
-                        !intercom.ready -> "oczekiwanie"
-                        intercom.registered -> "furtka zarejestrowana"
-                        else -> "furtka niezarejestrowana"
-                    },
-                )
+                .put("Domofon", intercom.statusText())
                 .put("Głośnik", app.localPlayer.status)
                 .put("Aktualizacja", update)
         }

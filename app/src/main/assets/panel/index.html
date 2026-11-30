@@ -39,17 +39,27 @@
   </form>
 
   <form class="tab config" id="tab-door">
-    <h2>Domofon</h2>
-    <label>IP stacji przy furtce (puste: zdjęcia przez HA) <input name="door_host" autocapitalize="off"></label>
+    <h2>Pierwsze wejście</h2>
+    <label>Nazwa <input name="door_name" maxlength="20"></label>
+    <label>IP stacji (puste: zdjęcia przez HA) <input name="door_host" autocapitalize="off"></label>
     <label>Użytkownik stacji <input name="door_user" autocapitalize="off"></label>
     <label>Hasło stacji <input name="door_password" type="password" autocomplete="off"></label>
-    <label>Numer zamka (furtka) <input name="door_number" type="number" min="1" max="99" required></label>
+    <label>Numer zamka <input name="door_number" type="number" min="1" max="99" required></label>
+    <label>Dzwonek <select name="ring_sound"></select></label>
+    <button type="button" class="plain preview-ring" data-sound="ring_sound">Odsłuchaj na monitorze</button>
+    <h2>Drugie wejście (druga stacja dodana w HA)</h2>
+    <label>Nazwa <input name="door2_name" maxlength="20"></label>
+    <label>IP stacji (puste: zdjęcia przez HA) <input name="door2_host" autocapitalize="off"></label>
+    <label>Użytkownik stacji <input name="door2_user" autocapitalize="off"></label>
+    <label>Hasło stacji <input name="door2_password" type="password" autocomplete="off"></label>
+    <label>Numer zamka <input name="door2_number" type="number" min="1" max="99" required></label>
+    <label>Dzwonek <select name="door2_ring_sound"></select></label>
+    <button type="button" class="plain preview-ring" data-sound="door2_ring_sound">Odsłuchaj na monitorze</button>
+    <h2>Oba wejścia</h2>
     <label class="check"><input name="sub_stream" type="checkbox"> Mniejszy strumień wideo</label>
     <label class="check"><input name="voice_mic" type="checkbox"> Mikrofon w trybie rozmowy (usuwanie echa)</label>
     <label class="check"><input name="auto_talk" type="checkbox"> Rozmowa bez przycisku</label>
     <label>Czułość mikrofonu <output></output><input name="mic_sensitivity" type="range" min="0" max="100"></label>
-    <label>Dzwonek <select name="ring_sound"></select></label>
-    <button type="button" id="preview-ring" class="plain">Odsłuchaj na monitorze</button>
     <label>Głośność dzwonka <output></output><input name="ring_volume" type="range" min="0" max="100"></label>
     <button>Zapisz</button>
     <button type="button" data-action="test_ring" class="plain">Test: dzwonek za 10 s</button>

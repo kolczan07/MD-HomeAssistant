@@ -156,8 +156,9 @@
                 android:tint="@color/on_orange" />
 
             <TextView
+                android:id="@+id/text_open"
                 style="@style/ActionText"
-                android:text="Otwórz furtkę"
+                android:text="Otwórz"
                 android:textColor="@color/on_orange" />
         </LinearLayout>
 

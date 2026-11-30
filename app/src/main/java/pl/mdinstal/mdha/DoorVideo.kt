@@ -20,7 +20,7 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Obraz na ekranie domofonu. Furtka: RTSP prosto ze stacji (LibVLC), a gdy nie jest ustawiony
+ * Obraz na ekranie domofonu. Wejście: RTSP prosto ze stacji (LibVLC), a gdy nie jest ustawiony
  * albo nie działa, odświeżane zdjęcia przez Home Assistant. Inne kamery: zdjęcia przez HA.
  */
 class DoorVideo(
@@ -36,15 +36,19 @@ class DoorVideo(
     private var session = 0
     private var active = false
 
-    /** Encja kamery wybrana zamiast furtki; null to kamera przy furtce. */
+    /** Encja kamery wybrana zamiast wejścia; null to kamera stacji [door]. */
     var camera: String? = null
+        private set
+
+    /** Wejście, którego obraz pokazujemy, gdy nie wybrano innej kamery. */
+    var door = 0
         private set
 
     fun start() {
         if (active) return
         active = true
         session++
-        if (camera != null || app.prefs.doorHost.isEmpty()) {
+        if (camera != null || app.prefs.door(door).host.isEmpty()) {
             startSnapshots(session)
         } else {
             startStream(session)
@@ -60,16 +64,22 @@ class DoorVideo(
     }
 
     /** Zmienia tylko obraz; rozmowa i dźwięk idą niezależnie. */
-    fun show(entity: String?) {
-        if (entity == camera) return
+    fun show(entity: String?, entrance: Int) {
+        // Przy wybranej kamerze zmiana wejścia nie przerywa obrazu
+        if (entity == camera && (entity != null || entrance == door)) {
+            door = entrance
+            return
+        }
         val running = active
         if (running) stop()
         camera = entity
+        door = entrance
         if (running) start()
     }
 
     private fun startStream(mine: Int) {
         val prefs = app.prefs
+        val station = prefs.door(door)
         try {
             videoLayout.visibility = View.VISIBLE
             snapshotView.visibility = View.GONE
@@ -81,11 +91,11 @@ class DoorVideo(
             mediaPlayer.attachViews(videoLayout, null, false, false)
             val channel = if (prefs.subStream) 102 else 101
             val media = Media(
-                library, Uri.parse("rtsp://${prefs.doorHost}:554/Streaming/Channels/$channel")
+                library, Uri.parse("rtsp://${station.host}:554/Streaming/Channels/$channel")
             )
             // Hasło jako opcja, więc znaki typu „@” nie psują adresu
-            media.addOption(":rtsp-user=${prefs.doorUser}")
-            media.addOption(":rtsp-pwd=${prefs.doorPassword}")
+            media.addOption(":rtsp-user=${station.user}")
+            media.addOption(":rtsp-pwd=${station.password}")
             media.addOption(":network-caching=300")
             media.addOption(":no-audio")
             media.setHWDecoderEnabled(true, false)
@@ -149,7 +159,7 @@ class DoorVideo(
 
     private fun nextSnapshot(mine: Int) {
         if (mine != session) return
-        val entity = camera ?: app.intercom.cameraEntity
+        val entity = camera ?: app.intercom.camera(door)
         if (entity == null || !app.prefs.configured) {
             onMessage("Brak kamery")
             main.postDelayed({ nextSnapshot(mine) }, 2000)

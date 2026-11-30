@@ -14,35 +14,58 @@ class Prefs(context: Context) {
         get() = text("token")
         set(value) = put("token", value.filterNot { it.isWhitespace() })
 
-    var doorHost: String
-        get() = text("door_host")
-        set(value) = put("door_host", value.trim())
+    /** Ustawienia jednego wejścia; pierwsze korzysta z dawnych kluczy. */
+    inner class Door(private val slot: Int) {
+        private val prefix = if (slot == 0) "door" else "door${slot + 1}"
 
-    var doorUser: String
-        get() = text("door_user").ifEmpty { "admin" }
-        set(value) = put("door_user", value.trim())
+        var name: String
+            get() = text("${prefix}_name").ifEmpty { Doors.defaultName(slot) }
+            set(value) = put("${prefix}_name", value.trim().take(20))
 
-    var doorPassword: String
-        get() = text("door_password")
-        set(value) = put("door_password", value)
+        var host: String
+            get() = text("${prefix}_host")
+            set(value) = put("${prefix}_host", value.trim())
+
+        var user: String
+            get() = text("${prefix}_user").ifEmpty { "admin" }
+            set(value) = put("${prefix}_user", value.trim())
+
+        var password: String
+            get() = text("${prefix}_password")
+            set(value) = put("${prefix}_password", value)
+
+        /** Numer zamka otwieranego przyciskiem. */
+        var number: Int
+            get() = store.getInt("${prefix}_number", 1)
+            set(value) = store.edit().putInt("${prefix}_number", value.coerceAtLeast(1)).apply()
+
+        /** Klucz dzwonka tego wejścia, patrz [Chime]. */
+        var chime: String
+            get() = text(chimeKey).ifEmpty {
+                if (slot == 0) Chime.DING_DONG.key else Chime.WESTMINSTER.key
+            }
+            set(value) = put(chimeKey, value)
+
+        private val chimeKey get() = if (slot == 0) "ring_sound" else "${prefix}_ring_sound"
+
+        /** Przypisany wpis integracji w HA. */
+        var entry: String
+            get() = text("${prefix}_entry")
+            set(value) = put("${prefix}_entry", value)
+    }
+
+    private val doors = List(Doors.COUNT) { Door(it) }
+
+    fun door(slot: Int): Door = doors[slot]
 
     /** true: strumień pomocniczy (102), false: główny (101). */
     var subStream: Boolean
         get() = store.getBoolean("sub_stream", false)
         set(value) = store.edit().putBoolean("sub_stream", value).apply()
 
-    var doorNumber: Int
-        get() = store.getInt("door_number", 1)
-        set(value) = store.edit().putInt("door_number", value.coerceAtLeast(1)).apply()
-
     var ringVolume: Int
         get() = store.getInt("ring_volume", 90)
         set(value) = store.edit().putInt("ring_volume", value.coerceIn(0, 100)).apply()
-
-    /** Klucz wybranego dzwonka, patrz [Chime]. */
-    var ringSound: String
-        get() = text("ring_sound").ifEmpty { Chime.DING_DONG.key }
-        set(value) = put("ring_sound", value)
 
     /** true: źródło „rozmowa” (z usuwaniem echa), false: zwykły mikrofon. */
     var voiceMic: Boolean

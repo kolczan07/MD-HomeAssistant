@@ -4,7 +4,7 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * Rozmowa bez przycisku: głos rozstrzyga, w którą stronę idzie dźwięk. Stacja przy furtce
+ * Rozmowa bez przycisku: głos rozstrzyga, w którą stronę idzie dźwięk. Stacja bramowa
  * i tak przycisza gościa, gdy coś do niej wysyłamy, więc w ciszy wysyłamy same zera.
  * Próg rośnie, gdy gra głośnik monitora, żeby echo gościa nie otwierało mikrofonu.
  * Jedna porcja to 20 ms.

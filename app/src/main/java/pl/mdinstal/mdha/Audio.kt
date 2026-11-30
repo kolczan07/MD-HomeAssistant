@@ -205,17 +205,21 @@ class Ringer(private val context: Context) {
     @Volatile
     private var previewing = false
 
-    fun start(volume: Int, chime: Chime) = play(volume, chime, loop = true)
+    fun start(volume: Int, chime: Chime) = play(volume, chime, loop = true, restore = true)
 
     /** Jeden przebieg w ustawieniach; prawdziwy dzwonek od razu go przerywa. */
-    fun preview(volume: Int, chime: Chime) = play(volume, chime, loop = false)
+    fun preview(volume: Int, chime: Chime) = play(volume, chime, loop = false, restore = true)
 
-    private fun play(volume: Int, chime: Chime, loop: Boolean) {
+    /** Jeden przebieg w trakcie rozmowy: głośność zostaje do jej końca. */
+    fun once(volume: Int, chime: Chime) = play(volume, chime, loop = false, restore = false)
+
+    private fun play(volume: Int, chime: Chime, loop: Boolean, restore: Boolean) {
         val mine = ++generation
         previewing = false
         if (volume <= 0) return
         raiseSystemVolume()
-        previewing = !loop
+        // Chroni tylko odsłuch; po rozmowie głośność wraca nawet w trakcie sygnału
+        previewing = !loop && restore
         Thread({
             var track: AudioTrack? = null
             try {
@@ -246,7 +250,7 @@ class Ringer(private val context: Context) {
                 track?.release()
                 if (!loop && generation == mine) {
                     previewing = false
-                    restoreVolume()
+                    if (restore) restoreVolume()
                 }
             }
         }, "ringer").start()

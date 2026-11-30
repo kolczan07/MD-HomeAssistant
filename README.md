@@ -18,7 +18,22 @@ generuje aplikacja. Dotknięcie wybiera i odtwarza dzwonek; to samo działa w pa
 ## Etap 1: wideodomofon
 
 Wymaga integracji [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station)
-w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie furtki.
+w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie zamka.
+
+## Dwa wejścia
+
+Aplikacja obsługuje dwie stacje bramowe, domyślnie nazwane „Drzwi” i „Furtka”. Dotychczasowa
+stacja zostaje pierwsza, razem z zapisanymi ustawieniami. Żeby dodać drugą:
+
+1. W Home Assistant dodaj integrację Hikvision Virtual Indoor Station jeszcze raz, dla nowej stacji.
+2. W nowej stacji ustaw VoIP na adres Home Assistanta, tak jak w pierwszej.
+3. W MD Home (Ustawienia → Domofon albo panel WWW) wpisz nazwę, IP, użytkownika, hasło i numer
+   zamka drugiego wejścia. Dzwonek każdego wejścia wybierzesz osobno.
+
+Dzwonek pokazuje obraz i nazwę właściwego wejścia, a przycisk otwiera to wejście. Przyciski na
+obrazie przełączają podgląd. Gdy dzwonią oba, na ekranie zostaje pierwsze, a drugie można wybrać
+zielonym przyciskiem. Drugi dzwonek w trakcie rozmowy odzywa się raz i nie przerywa jej;
+przejście do niego kończy trwającą rozmowę.
 
 ## Etap 2: światła, przełączniki, CWU i ogrzewanie
 
@@ -32,9 +47,9 @@ Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i
 ## Przełączanie kamer w domofonie
 
 Ustawienia → „Elementy” → „Wybierz, co pokazywać” → „Kamery” i zaznacz kamery z Home Assistant. Na ekranie
-domofonu pod obrazem pojawią się przyciski: „Furtka” i wybrane kamery. Przełączanie zmienia tylko
-obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje furtkę. Obraz z dodatkowych kamer to
-szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż z furtki.
+domofonu na obrazie pojawią się przyciski: wejścia i wybrane kamery. Przełączanie zmienia tylko
+obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje dzwoniące wejście. Obraz z dodatkowych kamer to
+szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż ze stacji.
 
 ## Pamięć monitora
 
@@ -45,12 +60,12 @@ przekroczeniu limitu system może je zamykać. Dlatego:
 - nie zostawiaj w tle innych ciężkich aplikacji (np. aplikacji Home Assistant),
 - w Ustawieniach, w sekcji „Diagnostyka”, widać zużycie z ostatnich godzin, także sprzed zamknięcia
   aplikacji. Zdjęcie tej listy wystarczy, żeby znaleźć przyczynę,
-- gdyby obraz z furtki zużywał za dużo, zaznacz w ustawieniach „Mniejszy strumień wideo”.
+- gdyby obraz ze stacji zużywał za dużo, zaznacz w ustawieniach „Mniejszy strumień wideo”.
 
 ## Rozmowa bez przycisku
 
-Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja przy
-furtce i tak nie przenosi dobrze obu stron naraz). Przycisk na ekranie rozmowy wycisza
+Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja
+bramowa i tak nie przenosi dobrze obu stron naraz). Przycisk na ekranie rozmowy wycisza
 mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzymaj i mów”.
 
 ## Monitor jako głośnik

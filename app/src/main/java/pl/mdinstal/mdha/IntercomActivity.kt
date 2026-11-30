@@ -26,9 +26,17 @@ class IntercomActivity : BaseActivity() {
     private var closing = false
     private var answeredSince = 0L
     private var shownSince = 0L
-    private var ringing = false
+    private var ringing: Int? = null
+    private var focused = -1
     private val cameraListener = Entities.Listener { renderCameras() }
-    private val cameraButtons = LinkedHashMap<String?, Button>()
+    private val cameraButtons = LinkedHashMap<Source, Button>()
+
+    /** Przycisk na obrazie: wejście albo dodatkowa kamera. */
+    private data class Source(val door: Int?, val camera: String?)
+
+    // Wybór tylko obrazu: inna kamera albo drugie wejście oglądane w trakcie rozmowy
+    private var viewCamera: String? = null
+    private var viewDoor: Int? = null
 
     private val close = Runnable { finish() }
     private var idleWaiting = false
@@ -137,6 +145,8 @@ class IntercomActivity : BaseActivity() {
         shownSince = SystemClock.elapsedRealtime()
         app.intercom.addListener(intercomListener)
         app.entities.addListener(cameraListener)
+        // Od razu właściwa stacja, bez uruchamiania obrazu dwa razy
+        video.show(viewCamera, viewDoor ?: app.intercom.focus)
         video.start()
         main.post(tick)
         // Po powrocie na ekran rozmowa bez przycisku znów włącza mikrofon
@@ -162,7 +172,13 @@ class IntercomActivity : BaseActivity() {
         main.removeCallbacks(close)
         stopIdle()
         closing = false
-        ringing = false
+        ringing = null
+        // Następne otwarcie z ekranu głównego zaczyna od pierwszego wejścia
+        if (!busy()) {
+            viewCamera = null
+            viewDoor = null
+            app.intercom.select(app.intercom.present.first())
+        }
         super.onStop()
     }
 
@@ -209,21 +225,29 @@ class IntercomActivity : BaseActivity() {
         val end = findViewById<View>(R.id.button_end)
         val notice = findViewById<TextView>(R.id.text_notice)
 
-        // Nowy dzwonek zawsze pokazuje furtkę, nawet gdy oglądano inną kamerę
-        val nowRinging = phase == Intercom.Phase.RINGING
-        if (nowRinging && !ringing) video.show(null)
+        // Nowy dzwonek i zmiana wejścia zawsze pokazują obraz właściwej stacji
+        val door = intercom.focus
+        val nowRinging = if (phase == Intercom.Phase.RINGING) door else null
+        if (door != focused || (nowRinging != null && nowRinging != ringing)) {
+            viewCamera = null
+            viewDoor = null
+        }
+        focused = door
         ringing = nowRinging
         renderCameras()
+        val name = intercom.name(door)
+        findViewById<TextView>(R.id.text_open).text = Doors.openLabel(name)
 
         title.text = when {
-            phase == Intercom.Phase.RINGING -> "Ktoś dzwoni"
-            phase == Intercom.Phase.MINE -> "Rozmowa"
-            phase == Intercom.Phase.ELSEWHERE -> "Odebrane na innym urządzeniu"
+            phase == Intercom.Phase.RINGING -> "Dzwoni: $name"
+            phase == Intercom.Phase.MINE -> "Rozmowa: $name"
+            phase == Intercom.Phase.ELSEWHERE -> "$name: odebrane na innym urządzeniu"
             intercom.problem.isNotEmpty() -> intercom.problem
             !intercom.ready -> "Brak połączenia z HA"
-            hadCall -> "Połączenie zakończone"
             video.camera != null -> "Podgląd kamery"
-            else -> "Podgląd furtki"
+            video.door != door -> "Podgląd: ${intercom.name(video.door)}"
+            hadCall -> "Połączenie zakończone: $name"
+            else -> "Podgląd: $name"
         }
         show(answer, phase == Intercom.Phase.RINGING)
         val canTalk = intercom.ready && (phase == Intercom.Phase.MINE ||
@@ -270,37 +294,80 @@ class IntercomActivity : BaseActivity() {
         renderTimer()
     }
 
-    /** Przyciski kamer pod obrazem; widoczne, gdy w ustawieniach zaznaczono jakieś kamery. */
+    /** Przyciski na obrazie: drugie wejście i kamery zaznaczone w ustawieniach. */
     private fun renderCameras() {
+        val intercom = app.intercom
         val selected = app.prefs.selection(Group.CAMERAS)
-        if (video.camera != null && video.camera !in selected) video.show(null)
-        show(findViewById(R.id.camera_scroll), selected.isNotEmpty())
+        if (viewCamera != null && viewCamera !in selected) viewCamera = null
+        val doors = intercom.present
+        video.show(viewCamera, viewDoor ?: intercom.focus)
+        val sources = if (doors.size < 2 && selected.isEmpty()) {
+            emptyList()
+        } else {
+            doors.map { Source(it, null) } + selected.map { Source(null, it) }
+        }
+        show(findViewById(R.id.camera_scroll), sources.isNotEmpty())
         val row = findViewById<LinearLayout>(R.id.cameras)
-        val ids: List<String?> = if (selected.isEmpty()) emptyList() else listOf<String?>(null) + selected
         // Przyciski tworzymy tylko po zmianie listy, żeby dotknięcie nie ginęło
-        if (cameraButtons.keys.toList() != ids) {
+        if (cameraButtons.keys.toList() != sources) {
             row.removeAllViews()
             cameraButtons.clear()
-            for (id in ids) {
+            for (source in sources) {
                 val button = layoutInflater.inflate(R.layout.item_camera, row, false) as Button
-                button.setOnClickListener { chooseCamera(id) }
+                button.setOnClickListener { choose(source) }
                 row.addView(button)
-                cameraButtons[id] = button
+                cameraButtons[source] = button
             }
         }
-        for ((id, button) in cameraButtons) {
-            button.text = if (id == null) "Furtka" else app.entities[id]?.name ?: id
-            val active = id == video.camera
-            button.setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_card)
-            button.setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
+        for ((source, button) in cameraButtons) {
+            val entrance = source.door
+            val active = if (entrance == null) source.camera == video.camera
+            else video.camera == null && entrance == video.door
+            // Dzwoniące wejście, na które akurat nie patrzymy, ma być widoczne
+            val calling = entrance != null && entrance != intercom.focus &&
+                intercom.isRinging(entrance)
+            button.text = when {
+                entrance == null -> app.entities[source.camera!!]?.name ?: source.camera
+                calling -> "Dzwoni: ${intercom.name(entrance)}"
+                else -> intercom.name(entrance)
+            }
+            button.setBackgroundResource(
+                when {
+                    calling -> R.drawable.bg_green
+                    active -> R.drawable.bg_orange
+                    else -> R.drawable.bg_card
+                }
+            )
+            button.setTextColor(
+                getColor(
+                    when {
+                        calling -> R.color.on_green
+                        active -> R.color.on_orange
+                        else -> R.color.text
+                    }
+                )
+            )
         }
     }
 
-    private fun chooseCamera(id: String?) {
+    private fun choose(source: Source) {
         // Kto przełącza kamery, ten korzysta z ekranu: nie zamykamy go sami
         popup = false
         main.removeCallbacks(close)
-        video.show(id)
+        val intercom = app.intercom
+        val entrance = source.door
+        viewCamera = source.camera
+        if (entrance != null) {
+            val engaged = intercom.inCall || intercom.phase == Intercom.Phase.RINGING
+            if (engaged && entrance != intercom.focus && !intercom.isRinging(entrance)) {
+                // W trakcie rozmowy lub dzwonka drugie wejście można tylko podejrzeć
+                viewDoor = entrance
+            } else {
+                viewDoor = null
+                focused = entrance
+                intercom.select(entrance)
+            }
+        }
         render()
     }
 
