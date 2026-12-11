@@ -1,3 +1,4 @@
+<img width="4080" height="3060" alt="1000066228" src="https://github.com/user-attachments/assets/b9337d95-278e-475b-93b5-13f98248a4e8" />
 # MD Home
 
 Lekka aplikacja Home Assistant na monitor Hikvision DS-KH9510-WTE1(B) (Android 10).
