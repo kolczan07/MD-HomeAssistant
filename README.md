@@ -106,14 +106,3 @@ jedno hasło lub panel bez hasła; wybór można później zmienić. Bez hasła 
 może zmieniać ustawienia, a zmiana adresu HA lub stacji wymaga ponownego wpisania tokenu lub
 hasła stacji. Kopia ustawień nie zawiera tokenu ani haseł. Połączenie jest zwykłym HTTP
 (bez szyfrowania): nie wystawiaj portu poza sieć domową.
-
-## Aktualizacje
-
-- **Wydanie:** utwórz tag `v0.4` (albo wydanie z takim tagiem na GitHubie). Workflow dołączy APK,
-  a aplikacja sama zaproponuje aktualizację (sprawdza najwyżej co 6 godzin).
-- **Debug:** Ustawienia → „System” → „Pobierz wersję debug” pobiera najnowszy build z `main`.
-
-## Budowanie
-
-Każdy push do `main` buduje APK w GitHub Actions i podmienia wydanie `debug`.
-Podpis: sekrety repo `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
