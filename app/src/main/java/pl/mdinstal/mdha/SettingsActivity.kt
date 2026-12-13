@@ -18,7 +18,6 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import pl.mdinstal.mdha.web.WebAuth
@@ -92,29 +91,6 @@ class SettingsActivity : BaseActivity() {
         }
         click(R.id.button_update) { findUpdate(debug = false) }
         click(R.id.button_debug) { findUpdate(debug = true) }
-        click(R.id.button_mood_probe) {
-            // Wynik pokazuje okno z przewijanym tekstem, bo dziennik w ustawieniach jest krótki
-            toast(Lang.tr("Sprawdzam…"))
-            thread(name = "mood-probe") {
-                val report = runCatching { MoodProbe.run(this) + "\n" + MoodProbe.dig(this) }
-                    .getOrElse { "błąd: ${it.javaClass.simpleName}: ${it.message}" }
-                AppLog.add("Mood Light: ${report.lines().size} linii")
-                runOnUiThread {
-                    if (isDestroyed) return@runOnUiThread
-                    val view = TextView(this).apply {
-                        text = report
-                        textSize = 11f
-                        setTextIsSelectable(true)
-                        setPadding(24, 16, 24, 16)
-                    }
-                    AlertDialog.Builder(this)
-                        .setTitle(Lang.tr("Szukaj Mood Light"))
-                        .setView(ScrollView(this).apply { addView(view) })
-                        .setPositiveButton(Lang.tr("Zamknij"), null)
-                        .show()
-                }
-            }
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

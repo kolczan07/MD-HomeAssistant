@@ -514,12 +514,6 @@
 
                     <LinearLayout style="@style/PageColumn">
 
-            <Button
-                android:id="@+id/button_mood_probe"
-                style="@style/SmallButton"
-                android:text="@string/mood_probe"
-                android:layout_marginTop="0dp" />
-
             <TextView
                 android:id="@+id/text_diagnostics"
                 android:layout_width="match_parent"
