@@ -94,7 +94,7 @@ class SettingsActivity : BaseActivity() {
         click(R.id.button_mood_probe) {
             // Wynik trafia do dziennika, więc widać go niżej w diagnostyce i w panelu WWW
             thread(name = "mood-probe") {
-                val report = MoodProbe.run(this) + "\n" + MoodProbe.dig(this)
+                val report = MoodProbe.run(this)
                 AppLog.add("Mood Light:\n$report")
                 runOnUiThread { if (!isDestroyed) renderDiagnostics() }
             }

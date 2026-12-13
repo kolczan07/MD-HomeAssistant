@@ -1,13 +1,7 @@
 package pl.mdinstal.mdha
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
-import android.os.IBinder
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import java.util.zip.ZipFile
 import android.content.pm.PackageManager
 import android.provider.Settings
 import java.io.File
@@ -68,56 +62,5 @@ object MoodProbe {
         for (item in context.packageManager.queryIntentActivities(launcher, 0).sortedBy { it.activityInfo.packageName }) {
             appendLine("${item.activityInfo.packageName}/${item.activityInfo.name}")
         }
-    }
-
-    private const val HIK = "com.hik.vis.indoor"
-    private val INTERESTING = Regex("mood|ambient|light|\\bled\\b|heop|breath|blink", RegexOption.IGNORE_CASE)
-
-    /** Drugi etap: napisy z kodu aplikacji Hikvision oraz opis interfejsu jej usługi HeopService. */
-    fun dig(context: Context): String = buildString {
-        appendLine("== HeopService: podłączenie ==")
-        appendLine(bindDescriptor(context))
-        appendLine()
-        appendLine("== napisy z kodu $HIK (mood, ambient, light, led, heop) ==")
-        runCatching {
-            val apk = context.packageManager.getApplicationInfo(HIK, 0).sourceDir
-            val found = sortedSetOf<String>()
-            ZipFile(apk).use { zip ->
-                for (entry in zip.entries().asSequence().filter { it.name.endsWith(".dex") }) {
-                    val bytes = zip.getInputStream(entry).use { it.readBytes() }
-                    val text = StringBuilder()
-                    for (byte in bytes) {
-                        val c = byte.toInt() and 0xFF
-                        if (c in 0x20..0x7E) text.append(c.toChar())
-                        else {
-                            if (text.length in 6..120 && INTERESTING.containsMatchIn(text)) found += text.toString()
-                            text.setLength(0)
-                        }
-                    }
-                }
-            }
-            appendLine("znaleziono ${found.size}, pokazuję do 400")
-            found.take(400).forEach { appendLine(it) }
-        }.onFailure { appendLine("błąd: ${it.message}") }
-    }
-
-    private fun bindDescriptor(context: Context): String {
-        val latch = CountDownLatch(1)
-        var result = "brak odpowiedzi w 4 s"
-        val connection = object : ServiceConnection {
-            override fun onServiceConnected(name: ComponentName, service: IBinder) {
-                result = "połączono, interfejs: ${runCatching { service.interfaceDescriptor }.getOrNull()}"
-                latch.countDown()
-            }
-
-            override fun onServiceDisconnected(name: ComponentName) = Unit
-        }
-        val intent = Intent().setComponent(ComponentName(HIK, "$HIK.service.HeopService"))
-        val ok = runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }
-            .getOrElse { return "błąd bindService: ${it.message}" }
-        if (!ok) return "bindService odmówił (brak zgody albo usługi)"
-        latch.await(4, TimeUnit.SECONDS)
-        runCatching { context.unbindService(connection) }
-        return result
     }
 }
