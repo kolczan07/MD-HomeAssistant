@@ -95,7 +95,12 @@ class WebPanel(private val app: App) : PanelBackend {
             )
             .put(
                 "accents",
-                JSONArray(Themes.Accent.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
+                JSONArray(
+                    Themes.Accent.entries.map {
+                        JSONObject().put("key", it.key).put("title", it.title)
+                            .put("color", String.format("#%06X", it.swatch and 0xFFFFFF))
+                    }
+                ),
             )
             .put(
                 "scenes",

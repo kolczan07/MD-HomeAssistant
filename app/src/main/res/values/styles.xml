@@ -49,35 +49,101 @@
         <item name="mdSelected">#1E8E4E</item>
     </style>
 
-    <!-- Akcenty nakładane na wybrany motyw -->
+    <!-- Akcenty nakładane na wybrany motyw (paleta w Themes.Accent) -->
     <style name="AccentOrange">
         <item name="android:colorAccent">#FFB648</item>
         <item name="mdAccent">#FFB648</item>
-        <item name="mdOnAccent">#201404</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentYellow">
+        <item name="android:colorAccent">#FFE066</item>
+        <item name="mdAccent">#FFE066</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentLime">
+        <item name="android:colorAccent">#B5E655</item>
+        <item name="mdAccent">#B5E655</item>
+        <item name="mdOnAccent">#101418</item>
     </style>
 
     <style name="AccentGreen">
         <item name="android:colorAccent">#5FD08A</item>
         <item name="mdAccent">#5FD08A</item>
-        <item name="mdOnAccent">#08140C</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentMint">
+        <item name="android:colorAccent">#7FE5C8</item>
+        <item name="mdAccent">#7FE5C8</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentTeal">
+        <item name="android:colorAccent">#3CC4C4</item>
+        <item name="mdAccent">#3CC4C4</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentCyan">
+        <item name="android:colorAccent">#5FD6F5</item>
+        <item name="mdAccent">#5FD6F5</item>
+        <item name="mdOnAccent">#101418</item>
     </style>
 
     <style name="AccentBlue">
         <item name="android:colorAccent">#6EC6FF</item>
         <item name="mdAccent">#6EC6FF</item>
-        <item name="mdOnAccent">#06131F</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentIndigo">
+        <item name="android:colorAccent">#8C9EFF</item>
+        <item name="mdAccent">#8C9EFF</item>
+        <item name="mdOnAccent">#101418</item>
     </style>
 
     <style name="AccentPurple">
         <item name="android:colorAccent">#B79CFF</item>
         <item name="mdAccent">#B79CFF</item>
-        <item name="mdOnAccent">#150C2A</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentMagenta">
+        <item name="android:colorAccent">#E58CFF</item>
+        <item name="mdAccent">#E58CFF</item>
+        <item name="mdOnAccent">#101418</item>
     </style>
 
     <style name="AccentPink">
         <item name="android:colorAccent">#FF7A9C</item>
         <item name="mdAccent">#FF7A9C</item>
-        <item name="mdOnAccent">#2A0A14</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentRed">
+        <item name="android:colorAccent">#FF6B6B</item>
+        <item name="mdAccent">#FF6B6B</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentCoral">
+        <item name="android:colorAccent">#FF9A76</item>
+        <item name="mdAccent">#FF9A76</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentSand">
+        <item name="android:colorAccent">#E6C9A0</item>
+        <item name="mdAccent">#E6C9A0</item>
+        <item name="mdOnAccent">#101418</item>
+    </style>
+
+    <style name="AccentSilver">
+        <item name="android:colorAccent">#D5DBE5</item>
+        <item name="mdAccent">#D5DBE5</item>
+        <item name="mdOnAccent">#101418</item>
     </style>
 
     <style name="BigButton">

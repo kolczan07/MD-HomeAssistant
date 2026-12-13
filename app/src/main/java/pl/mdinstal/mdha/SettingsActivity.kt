@@ -173,20 +173,30 @@ class SettingsActivity : BaseActivity() {
             themeButtons[base] = button
         }
         val accents = findViewById<LinearLayout>(R.id.look_accents)
-        val size = (56 * resources.displayMetrics.density).toInt()
-        for (accent in Themes.Accent.entries) {
-            val swatch = View(this)
-            swatch.layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                marginEnd = (14 * resources.displayMetrics.density).toInt()
+        val density = resources.displayMetrics.density
+        val size = (48 * density).toInt()
+        // Paleta w dwóch rzędach; wybrany kolor ma obwódkę
+        for (colors in Themes.Accent.entries.chunked(8)) {
+            val row = LinearLayout(this)
+            row.layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+            for (accent in colors) {
+                val swatch = View(this)
+                swatch.layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    marginEnd = (12 * density).toInt()
+                    bottomMargin = (12 * density).toInt()
+                }
+                swatch.contentDescription = accent.title
+                swatch.setOnClickListener {
+                    if (app.prefs.accent == accent.key) return@setOnClickListener
+                    app.prefs.accent = accent.key
+                    recreate()
+                }
+                row.addView(swatch)
+                accentSwatches[accent] = swatch
             }
-            swatch.contentDescription = accent.title
-            swatch.setOnClickListener {
-                if (app.prefs.accent == accent.key) return@setOnClickListener
-                app.prefs.accent = accent.key
-                recreate()
-            }
-            accents.addView(swatch)
-            accentSwatches[accent] = swatch
+            accents.addView(row)
         }
         val scenes = findViewById<LinearLayout>(R.id.look_scenes)
         val choices = Scenes.Scene.entries.map { it.key to it.title } + (PHOTO to "Własne zdjęcie")

@@ -97,12 +97,12 @@ async function loadConfig() {
     if (input.type === 'range') input.parentNode.querySelector('output').textContent = value;
   }
   fillChoices('theme', config.themes);
-  fillChoices('accent', config.accents);
   fillChoices('wallpaper_scene', config.scenes);
   fillChoices('wallpaper_mode', [{ key: 'scene', title: 'Scena' },
     ...(config.has_photo ? [{ key: 'photo', title: 'Własne zdjęcie' }] : [])]);
-  for (const name of ['theme', 'accent', 'wallpaper_mode', 'wallpaper_scene']) $(`[name=${name}]`).value = config[name];
+  for (const name of ['theme', 'wallpaper_mode', 'wallpaper_scene']) $(`[name=${name}]`).value = config[name];
   showPhoto();
+  showPalette();
   $('#pairing').value = config.pairing_token || 'Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.';
   $('#launcher').textContent = config.launcher ? 'Teraz: MD Home jest włączony jako ekran startowy.'
     : 'Teraz: MD Home nie jest ekranem startowym.';
@@ -118,6 +118,21 @@ function fillChoices(name, items) {
   const select = $(`[name=${name}]`);
   select.replaceChildren();
   for (const item of items) element('option', item.title, select).value = item.key;
+}
+
+// Paleta akcentu: przyciski w kolorach, wybór trafia do ukrytego pola formularza
+function showPalette() {
+  const palette = $('#palette');
+  const field = $('[name=accent]');
+  palette.replaceChildren();
+  for (const item of config.accents) {
+    const button = element('button', undefined, palette);
+    button.type = 'button';
+    button.title = item.title;
+    button.style.background = item.color;
+    button.classList.toggle('selected', item.key === field.value);
+    button.addEventListener('click', () => { field.value = item.key; showPalette(); });
+  }
 }
 
 function showPhoto() {

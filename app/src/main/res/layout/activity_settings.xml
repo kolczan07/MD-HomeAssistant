@@ -431,9 +431,8 @@
 
             <LinearLayout
                 android:id="@+id/look_accents"
-                style="@style/Row"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical" />
+                style="@style/PageColumn"
+                android:layout_marginTop="8dp" />
 
             <TextView style="@style/Label" android:text="Tapeta ekranu głównego" />
 
