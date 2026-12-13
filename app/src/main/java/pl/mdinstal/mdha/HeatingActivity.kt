@@ -141,7 +141,7 @@ class HeatingActivity : EntityScreen() {
                     if (entity?.isOn == true) R.drawable.bg_yellow else R.drawable.bg_secondary
                 )
                 toggle.setTextColor(
-                    getColor(if (entity?.isOn == true) R.color.on_yellow else R.color.text)
+                    if (entity?.isOn == true) getColor(R.color.on_yellow) else themed(R.attr.mdText)
                 )
             }
         }

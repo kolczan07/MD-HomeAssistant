@@ -96,6 +96,13 @@ async function loadConfig() {
     } else input.value = value;
     if (input.type === 'range') input.parentNode.querySelector('output').textContent = value;
   }
+  fillChoices('theme', config.themes);
+  fillChoices('accent', config.accents);
+  fillChoices('wallpaper_scene', config.scenes);
+  fillChoices('wallpaper_mode', [{ key: 'scene', title: 'Scena' },
+    ...(config.has_photo ? [{ key: 'photo', title: 'Własne zdjęcie' }] : [])]);
+  for (const name of ['theme', 'accent', 'wallpaper_mode', 'wallpaper_scene']) $(`[name=${name}]`).value = config[name];
+  showPhoto();
   $('#pairing').value = config.pairing_token || 'Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.';
   $('#launcher').textContent = config.launcher ? 'Teraz: MD Home jest włączony jako ekran startowy.'
     : 'Teraz: MD Home nie jest ekranem startowym.';
@@ -105,6 +112,19 @@ async function loadConfig() {
   for (const item of config.groups) element('option', item.title, group).value = item.key;
   if (current) group.value = current;
   selection = JSON.parse(JSON.stringify(config.selection));
+}
+
+function fillChoices(name, items) {
+  const select = $(`[name=${name}]`);
+  select.replaceChildren();
+  for (const item of items) element('option', item.title, select).value = item.key;
+}
+
+function showPhoto() {
+  const image = $('#wallpaper-preview');
+  image.hidden = !config.has_photo;
+  $('#wallpaper-clear').hidden = !config.has_photo;
+  if (config.has_photo) image.src = '/api/wallpaper?t=' + Date.now();
 }
 
 function openTab(name) {
@@ -257,9 +277,51 @@ $('#save-entities').addEventListener('click', safely(async () => {
 }));
 $('#refresh').addEventListener('click', safely(diagnostics));
 
+// Zdjęcie zmniejszamy w przeglądarce, żeby monitor dostał lekki plik
+async function shrinkPhoto(file) {
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch (error) { throw new Error('Nie można odczytać zdjęcia'); }
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => canvas.toBlob(
+    (blob) => (blob ? resolve(blob) : reject(new Error('Nie można przygotować zdjęcia'))), 'image/jpeg', 0.85));
+}
+
+$('#wallpaper-file').addEventListener('change', safely(async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const blob = await shrinkPhoto(file);
+    let response;
+    try {
+      response = await fetch('/api/wallpaper', {
+        method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-MD-Home': '1' }, body: blob });
+    } catch (error) {
+      throw new Error('Monitor nie odpowiada');
+    }
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) showAuth(true);
+    if (!response.ok) throw new Error(data.error || 'Błąd ' + response.status);
+    await loadConfig();
+    say(data.message);
+  } finally {
+    event.target.value = '';
+  }
+}));
+
+$('#wallpaper-clear').addEventListener('click', safely(async () => {
+  if (!confirm('Usunąć zdjęcie z monitora?')) return;
+  say((await api('action', { name: 'wallpaper_clear' })).message);
+  await loadConfig();
+}));
+
 const BACKUP = ['ha_url', 'door_name', 'door_host', 'door_user', 'door_number', 'ring_sound',
   'door2_name', 'door2_host', 'door2_user', 'door2_number', 'door2_ring_sound', 'player_name', 'ma_address',
-  'ring_volume', 'mic_sensitivity', 'sub_stream', 'voice_mic', 'auto_talk', 'player_enabled', 'selection'];
+  'ring_volume', 'mic_sensitivity', 'sub_stream', 'voice_mic', 'auto_talk', 'player_enabled', 'selection',
+  'theme', 'accent', 'wallpaper_mode', 'wallpaper_scene', 'wallpaper_everywhere'];
 
 $('#export').addEventListener('click', safely(async () => {
   const current = await api('config');

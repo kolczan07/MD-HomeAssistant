@@ -18,6 +18,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 class IntercomActivity : BaseActivity() {
+    override val darkOnly get() = true
+    override val usesWallpaper get() = false
+
     private lateinit var video: DoorVideo
     private val main = Handler(Looper.getMainLooper())
     private val intercomListener = Intercom.Listener { render() }
@@ -339,13 +342,11 @@ class IntercomActivity : BaseActivity() {
                 }
             )
             button.setTextColor(
-                getColor(
-                    when {
-                        calling -> R.color.on_green
-                        active -> R.color.on_orange
-                        else -> R.color.text
-                    }
-                )
+                when {
+                    calling -> getColor(R.color.on_green)
+                    active -> themed(R.attr.mdOnAccent)
+                    else -> themed(R.attr.mdText)
+                }
             )
         }
     }

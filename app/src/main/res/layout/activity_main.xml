@@ -60,17 +60,90 @@
                 style="@style/Reading"
                 android:visibility="gone" />
         </LinearLayout>
+    </LinearLayout>
 
-        <TextView
-            android:id="@+id/text_now"
-            android:layout_width="wrap_content"
+    <!-- Mini-odtwarzacz nad paskiem; widoczny tylko, gdy coś gra albo jest wstrzymane -->
+    <LinearLayout
+        android:id="@+id/mini_player"
+        android:layout_width="560dp"
+        android:layout_height="80dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="18dp"
+        android:layout_marginBottom="142dp"
+        android:background="@drawable/bg_mini"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/image_mini_cover"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="#33FFFFFF"
+            android:contentDescription="Okładka"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/on_scene_muted"
-            android:textSize="18sp"
-            android:visibility="gone" />
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/text_mini_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/on_scene"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/text_mini_artist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/on_scene_muted"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/button_mini_previous"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@null"
+            android:contentDescription="Poprzedni"
+            android:scaleType="center"
+            android:src="@drawable/ic_previous"
+            android:tint="@color/on_scene" />
+
+        <ImageButton
+            android:id="@+id/button_mini_play"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_round_accent"
+            android:contentDescription="Graj"
+            android:scaleType="center"
+            android:src="@drawable/ic_play"
+            android:tint="?attr/mdOnAccent" />
+
+        <ImageButton
+            android:id="@+id/button_mini_next"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@null"
+            android:contentDescription="Następny"
+            android:scaleType="center"
+            android:src="@drawable/ic_next"
+            android:tint="@color/on_scene" />
     </LinearLayout>
 
     <LinearLayout
@@ -138,12 +211,12 @@
                 android:layout_height="42dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_door"
-                android:tint="@color/on_orange" />
+                android:tint="?attr/mdOnAccent" />
 
             <TextView
                 style="@style/DockText"
                 android:text="Domofon"
-                android:textColor="@color/on_orange"
+                android:textColor="?attr/mdOnAccent"
                 android:textSize="21sp"
                 android:textStyle="bold" />
         </LinearLayout>

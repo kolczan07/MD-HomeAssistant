@@ -15,7 +15,7 @@
             android:id="@+id/text_column_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/muted"
+            android:textColor="?attr/mdMuted"
             android:textSize="17sp" />
 
         <LinearLayout
@@ -32,7 +32,7 @@
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-light"
                 android:maxLines="1"
-                android:textColor="@color/text"
+                android:textColor="?attr/mdText"
                 android:textSize="60sp" />
 
             <LinearLayout
@@ -55,7 +55,7 @@
                     android:layout_width="96dp"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:textColor="@color/text"
+                    android:textColor="?attr/mdText"
                     android:textSize="18sp" />
 
                 <Button
@@ -66,7 +66,7 @@
                 android:contentDescription="Więcej"
                 android:text="+"
                 android:background="@drawable/bg_round_accent"
-                android:textColor="@color/on_orange" />
+                android:textColor="?attr/mdOnAccent" />
             </LinearLayout>
         </LinearLayout>
 
@@ -76,7 +76,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/muted"
+            android:textColor="?attr/mdMuted"
             android:textSize="14sp" />
 
         <Button
@@ -94,7 +94,7 @@
             android:layout_marginTop="40dp"
             android:gravity="center"
             android:text="Zaznacz elementy w ustawieniach."
-            android:textColor="@color/muted"
+            android:textColor="?attr/mdMuted"
             android:textSize="18sp" />
 
         <LinearLayout

@@ -2,7 +2,7 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
     <item>
         <shape>
-            <solid android:color="@color/card" />
+            <solid android:color="?attr/mdCard" />
             <corners android:radius="16dp" />
         </shape>
     </item>

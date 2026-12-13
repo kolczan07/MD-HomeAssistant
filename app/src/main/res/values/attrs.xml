@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kolory motywu: tło, karty, tekst, akcent i pasek na ekranie głównym -->
+    <attr name="mdBg" format="color" />
+    <attr name="mdCard" format="color" />
+    <attr name="mdSecondary" format="color" />
+    <attr name="mdText" format="color" />
+    <attr name="mdMuted" format="color" />
+    <attr name="mdAccent" format="color" />
+    <attr name="mdOnAccent" format="color" />
+    <attr name="mdDock" format="color" />
+    <attr name="mdOnDock" format="color" />
+    <attr name="mdSelected" format="color" />
+</resources>

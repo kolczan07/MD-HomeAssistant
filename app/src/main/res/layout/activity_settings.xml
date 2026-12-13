@@ -26,7 +26,7 @@
             android:id="@+id/text_web_address"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/muted"
+            android:textColor="?attr/mdMuted"
             android:textSize="15sp" />
     </LinearLayout>
 
@@ -68,6 +68,11 @@
                     android:id="@+id/tab_music"
                     style="@style/Tab"
                     android:text="Muzyka" />
+
+                <Button
+                    android:id="@+id/tab_look"
+                    style="@style/Tab"
+                    android:text="Wygląd" />
 
                 <Button
                     android:id="@+id/tab_system"
@@ -139,7 +144,7 @@
             <TextView
                 style="@style/Label"
                 android:layout_width="match_parent"
-                android:textColor="@color/orange"
+                android:textColor="?attr/mdAccent"
                 android:text="Pierwsze wejście" />
 
             <LinearLayout style="@style/Row">
@@ -196,7 +201,7 @@
             <TextView
                 style="@style/Label"
                 android:layout_width="match_parent"
-                android:textColor="@color/orange"
+                android:textColor="?attr/mdAccent"
                 android:text="Drugie wejście (druga stacja dodana w HA)" />
 
             <LinearLayout style="@style/Row">
@@ -350,7 +355,7 @@
                 android:id="@+id/button_entities"
                 style="@style/SmallButton"
                 android:background="@drawable/bg_orange"
-                android:textColor="@color/on_orange"
+                android:textColor="?attr/mdOnAccent"
                 android:text="Wybierz, co pokazywać" />
                     </LinearLayout>
                 </ScrollView>
@@ -366,7 +371,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:text="Monitor jako głośnik Music Assistant"
-                android:textColor="@color/text"
+                android:textColor="?attr/mdText"
                 android:textSize="18sp" />
 
             <LinearLayout style="@style/Row">
@@ -400,6 +405,63 @@
                 android:id="@+id/button_pairing"
                 style="@style/SmallButton"
                 android:text="Kod parowania" />
+                    </LinearLayout>
+                </ScrollView>
+
+                <ScrollView
+                    android:id="@+id/page_look"
+                    style="@style/Page">
+
+                    <LinearLayout style="@style/PageColumn">
+
+            <TextView
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:layout_marginTop="0dp"
+                android:text="Zmiany działają od razu." />
+
+            <TextView style="@style/Label" android:text="Motyw" />
+
+            <LinearLayout
+                android:id="@+id/look_themes"
+                style="@style/Row"
+                android:layout_marginTop="8dp" />
+
+            <TextView style="@style/Label" android:text="Kolor akcentu" />
+
+            <LinearLayout
+                android:id="@+id/look_accents"
+                style="@style/Row"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical" />
+
+            <TextView style="@style/Label" android:text="Tapeta ekranu głównego" />
+
+            <LinearLayout
+                android:id="@+id/look_scenes"
+                style="@style/PageColumn"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                android:id="@+id/text_photo_hint"
+                style="@style/Label"
+                android:layout_width="match_parent"
+                android:layout_marginTop="0dp"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/button_photo_remove"
+                style="@style/SmallButton"
+                android:text="Usuń zdjęcie z monitora" />
+
+            <CheckBox
+                android:id="@+id/check_wallpaper_everywhere"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:text="Tapeta także na pozostałych ekranach (przyciemniona)"
+                android:textColor="?attr/mdText"
+                android:textSize="17sp" />
                     </LinearLayout>
                 </ScrollView>
 
@@ -450,7 +512,7 @@
                 android:id="@+id/text_diagnostics"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text"
+                android:textColor="?attr/mdText"
                 android:textSize="15sp" />
                     </LinearLayout>
                 </ScrollView>
@@ -465,7 +527,7 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_orange"
                 android:text="Zapisz i połącz"
-                android:textColor="@color/on_orange" />
+                android:textColor="?attr/mdOnAccent" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

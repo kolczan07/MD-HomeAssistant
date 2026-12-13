@@ -65,10 +65,10 @@ class LightsActivity : EntityScreen() {
         view.findViewById<ImageView>(R.id.image_tile).apply {
             setImageResource(if (id.startsWith("light.")) R.drawable.ic_bulb else R.drawable.ic_power)
             backgroundTintList = ColorStateList.valueOf(
-                getColor(if (on) R.color.yellow else R.color.secondary)
+                if (on) getColor(R.color.yellow) else themed(R.attr.mdSecondary)
             )
             imageTintList = ColorStateList.valueOf(
-                getColor(if (on) R.color.on_yellow else R.color.muted)
+                if (on) getColor(R.color.on_yellow) else themed(R.attr.mdMuted)
             )
         }
         name.text = entity?.name ?: id

@@ -88,6 +88,31 @@ class Prefs(context: Context) {
     fun setSelection(group: Group, ids: List<String>) =
         put("selection_${group.key}", ids.joinToString("\n"))
 
+    /** Motyw kolorystyczny, patrz [Themes.Base]. */
+    var theme: String
+        get() = text("theme").ifEmpty { Themes.Base.NAVY.key }
+        set(value) = put("theme", value)
+
+    /** Kolor akcentu, patrz [Themes.Accent]. */
+    var accent: String
+        get() = text("accent").ifEmpty { Themes.Accent.ORANGE.key }
+        set(value) = put("accent", value)
+
+    /** Tapeta ekranu głównego: „scene” (scena w aplikacji) albo „photo” (własne zdjęcie). */
+    var wallpaperMode: String
+        get() = text("wallpaper_mode").ifEmpty { "scene" }
+        set(value) = put("wallpaper_mode", value)
+
+    /** Klucz sceny, patrz [Scenes.Scene]. */
+    var wallpaperScene: String
+        get() = text("wallpaper_scene").ifEmpty { Scenes.Scene.HILLS.key }
+        set(value) = put("wallpaper_scene", value)
+
+    /** true: tapeta, przyciemniona, także na pozostałych ekranach. */
+    var wallpaperEverywhere: Boolean
+        get() = store.getBoolean("wallpaper_everywhere", false)
+        set(value) = store.edit().putBoolean("wallpaper_everywhere", value).apply()
+
     /** Monitor jako głośnik Music Assistant. */
     var playerEnabled: Boolean
         get() = store.getBoolean("player_enabled", false)

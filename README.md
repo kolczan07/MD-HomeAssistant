@@ -11,6 +11,18 @@ Biorą się z encji wybranych w grupach „Na dworze” (czujnik temperatury, a 
 „Ogrzewanie” i „CWU”.
 Na dole pasek: Domofon, Światła, Ogrzewanie, Muzyka, Aplikacje, Ustawienia.
 
+## Wygląd
+
+Ustawienia → „Wygląd” (te same opcje są w panelu WWW, zakładka „Wygląd”). Zmiany działają od razu.
+
+- Motyw: Granat (domyślny), AMOLED (czarne tło) i Jasny. Ekran domofonu zostaje ciemny, bo leży na
+  obrazie z kamery.
+- Kolor akcentu: pomarańcz, zieleń, błękit, fiolet i róż.
+- Tapeta ekranu głównego: scena z aplikacji (Wzgórza, Góry, Las, Miasto, Jezioro; w dzień ze słońcem,
+  w nocy z księżycem) albo własne zdjęcie. Zdjęcie wgrywa się w panelu WWW; przeglądarka zmniejsza je
+  przed wysłaniem, a monitor trzyma jedną kopię (do 1280 px). Można je usunąć w ustawieniach lub w panelu.
+- Opcja „Tapeta także na pozostałych ekranach” kładzie przyciemnioną tapetę pod resztą ekranów.
+
 ## Dzwonki
 
 Ustawienia → „Dzwonek”: Ding-dong, Westminster, Trzy tony, Gong, Mechaniczny, Telefon. Dźwięki
@@ -43,7 +55,11 @@ Przytrzymanie światła ustawia jasność.
 
 ## Etap 3: muzyka
 
-Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio.
+Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio. Ekran muzyki
+pokazuje dużą okładkę na rozmytym tle z tej samej okładki, tytuł, wykonawcę i album oraz pasek
+postępu z czasem (przewijanie, gdy odtwarzacz je obsługuje). Odtwarzacze, Playlisty i Radio są w
+górnym pasku. Na ekranie głównym, nad paskiem, jest mini-odtwarzacz z okładką i przyciskami;
+pokazuje się, gdy coś gra albo jest wstrzymane, a dotknięcie otwiera ekran muzyki.
 
 ## Przełączanie kamer w domofonie
 

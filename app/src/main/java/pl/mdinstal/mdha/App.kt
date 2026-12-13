@@ -29,9 +29,13 @@ class App : Application() {
     var settingsVersion = 0
         private set
 
+    /** Ekran główny odświeża tapetę i motyw po zmianie z przeglądarki. */
+    var onLookChanged: (() -> Unit)? = null
+
     fun settingsChanged() {
         settingsVersion++
         onSettingsChanged?.invoke()
+        onLookChanged?.invoke()
     }
 
     override fun onCreate() {

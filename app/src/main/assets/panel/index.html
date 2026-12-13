@@ -26,6 +26,7 @@
     <button data-tab="door">Domofon</button>
     <button data-tab="entities">Elementy</button>
     <button data-tab="music">Muzyka</button>
+    <button data-tab="look">Wygląd</button>
     <button data-tab="monitor">Monitor</button>
     <button data-tab="diagnostics">Diagnostyka</button>
     <button data-tab="backup">Kopia i hasło</button>
@@ -83,6 +84,22 @@
     <label>Adres Music Assistant (puste: adres Home Assistant) <input name="ma_address" autocapitalize="off"></label>
     <button>Zapisz</button>
     <label>Kod parowania (wklej w Music Assistant) <textarea id="pairing" rows="4" readonly></textarea></label>
+  </form>
+
+  <form class="tab config" id="tab-look">
+    <h2>Motyw</h2>
+    <label>Kolory <select name="theme"></select></label>
+    <label>Kolor akcentu <select name="accent"></select></label>
+    <h2>Tapeta ekranu głównego</h2>
+    <label>Tapeta <select name="wallpaper_mode"></select></label>
+    <label>Scena <select name="wallpaper_scene"></select></label>
+    <label class="check"><input name="wallpaper_everywhere" type="checkbox"> Tapeta także na pozostałych ekranach (przyciemniona)</label>
+    <button>Zapisz</button>
+    <h2>Własne zdjęcie</h2>
+    <p>Zdjęcie zostanie zmniejszone w przeglądarce, a po wgraniu od razu stanie się tapetą.</p>
+    <label>Wybierz zdjęcie <input id="wallpaper-file" type="file" accept="image/*"></label>
+    <img id="wallpaper-preview" alt="Podgląd tapety" hidden>
+    <div class="buttons"><button type="button" id="wallpaper-clear" class="plain">Usuń zdjęcie</button></div>
   </form>
 
   <div class="tab" id="tab-monitor">

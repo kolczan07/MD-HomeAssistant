@@ -43,7 +43,7 @@ class SelectActivity : BaseActivity() {
             view.findViewById<TextView>(R.id.text_select_id).text = entity.id
             view.findViewById<TextView>(R.id.text_select_mark).apply {
                 text = if (selected) "Pokazywane" else "Ukryte"
-                setTextColor(getColor(if (selected) R.color.selected else R.color.muted))
+                setTextColor(themed(if (selected) R.attr.mdSelected else R.attr.mdMuted))
             }
             return view
         }
@@ -129,7 +129,7 @@ class SelectActivity : BaseActivity() {
         for ((item, button) in tabs) {
             val active = item == next
             button.setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_card)
-            button.setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
+            button.setTextColor(themed(if (active) R.attr.mdOnAccent else R.attr.mdText))
         }
         filter()
     }

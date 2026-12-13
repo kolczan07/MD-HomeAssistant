@@ -83,6 +83,24 @@ class WebPanel(private val app: App) : PanelBackend {
             }
             .put("player_name", prefs.playerName)
             .put("ma_address", prefs.maAddress)
+            .put("theme", prefs.theme)
+            .put("accent", prefs.accent)
+            .put("wallpaper_mode", prefs.wallpaperMode)
+            .put("wallpaper_scene", prefs.wallpaperScene)
+            .put("wallpaper_everywhere", prefs.wallpaperEverywhere)
+            .put("has_photo", Wallpaper.hasPhoto(app))
+            .put(
+                "themes",
+                JSONArray(Themes.Base.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
+            )
+            .put(
+                "accents",
+                JSONArray(Themes.Accent.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
+            )
+            .put(
+                "scenes",
+                JSONArray(Scenes.Scene.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
+            )
             .put("ring_volume", prefs.ringVolume)
             .put(
                 "ring_sounds",
@@ -138,6 +156,12 @@ class WebPanel(private val app: App) : PanelBackend {
                 number("${key}_number") { door.number = it }
                 text(ConfigJson.chime(slot)) { door.chime = it }
             }
+            text("theme") { prefs.theme = it }
+            text("accent") { prefs.accent = it }
+            text("wallpaper_scene") { prefs.wallpaperScene = it }
+            // Zdjęcie jako tapeta tylko wtedy, gdy jest wgrane
+            text("wallpaper_mode") { prefs.wallpaperMode = if (it == "photo" && !Wallpaper.hasPhoto(app)) "scene" else it }
+            flag("wallpaper_everywhere") { prefs.wallpaperEverywhere = it }
             text("player_name") { prefs.playerName = it }
             text("ma_address") { prefs.maAddress = it }
             flag("sub_stream") { prefs.subStream = it }
@@ -197,6 +221,18 @@ class WebPanel(private val app: App) : PanelBackend {
         return answer.takeIf { received }
             ?: JSONObject().put("error", "Home Assistant nie odpowiada")
     }
+
+    override fun wallpaperSave(data: ByteArray): String? {
+        Wallpaper.save(app, data)?.let { return it }
+        return onMain {
+            app.prefs.wallpaperMode = "photo"
+            app.settingsChanged()
+            AppLog.add("Zdjęcie tapety wgrane z przeglądarki")
+            null
+        }
+    }
+
+    override fun wallpaper(): ByteArray? = Wallpaper.bytes(app)
 
     override fun diagnostics(): JSONObject {
         val live = onMain {
@@ -262,6 +298,12 @@ class WebPanel(private val app: App) : PanelBackend {
             val freed = (before - Diagnostics.size(folder)) / 1_048_576
             AppLog.add("Wyczyszczono cache: $freed MB")
             "Zwolniono $freed MB"
+        }
+        "wallpaper_clear" -> onMain {
+            Wallpaper.clear(app)
+            if (app.prefs.wallpaperMode == "photo") app.prefs.wallpaperMode = "scene"
+            app.settingsChanged()
+            "Usunięto zdjęcie"
         }
         "clear_crash" -> {
             app.prefs.lastCrash = ""

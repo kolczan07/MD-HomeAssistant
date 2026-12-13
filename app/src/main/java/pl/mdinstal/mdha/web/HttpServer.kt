@@ -19,6 +19,8 @@ class Request(
     /** Nazwy nagłówków małymi literami. */
     val headers: Map<String, String>,
     val body: String,
+    /** Surowe dane żądań wysyłających plik (zdjęcie tapety); dla innych puste. */
+    val bytes: ByteArray = ByteArray(0),
 ) {
     fun cookie(name: String): String? = headers["cookie"]?.split(';')
         ?.map { it.trim() }
@@ -115,7 +117,7 @@ class HttpServer(
                     "X-Frame-Options" to "DENY",
                     "Referrer-Policy" to "no-referrer",
                     "Content-Security-Policy" to "default-src 'none'; script-src 'self'; " +
-                        "style-src 'self'; connect-src 'self'; form-action 'self'; " +
+                        "style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; " +
                         "frame-ancestors 'none'; base-uri 'none'",
                     "Connection" to "close",
                 ) + response.headers
@@ -143,8 +145,10 @@ class HttpServer(
             headers[header.substringBefore(':').trim().lowercase()] =
                 header.substringAfter(':', "").trim()
         }
+        val path = first[1].substringBefore('?')
+        val upload = first[0] == "POST" && path == UPLOAD_PATH
         val length = headers["content-length"]?.let { it.toIntOrNull() ?: return null } ?: 0
-        if (length < 0 || length > MAX_BODY) return null
+        if (length < 0 || length > (if (upload) MAX_UPLOAD else MAX_BODY)) return null
         val body = ByteArray(length)
         var done = 0
         while (done < length) {
@@ -153,7 +157,8 @@ class HttpServer(
             if (got < 0) return null
             done += got
         }
-        return Request(first[0], first[1].substringBefore('?'), headers, String(body, Charsets.UTF_8))
+        if (upload) return Request(first[0], path, headers, "", body)
+        return Request(first[0], path, headers, String(body, Charsets.UTF_8))
     }
 
     private fun line(input: InputStream, deadline: Long): String? {
@@ -181,6 +186,10 @@ class HttpServer(
         private const val THREADS = 4
         private const val READ_TIMEOUT_MS = 5_000
         const val MAX_BODY = 64 * 1024
+
+        /** Zdjęcie tapety; przeglądarka zmniejsza je przed wysłaniem. */
+        const val UPLOAD_PATH = "/api/wallpaper"
+        const val MAX_UPLOAD = 3 * 1024 * 1024
 
         /** Adresy z sieci domowej, samego urządzenia i sieci typu Tailscale (100.64/10). */
         fun isLocal(address: InetAddress): Boolean {

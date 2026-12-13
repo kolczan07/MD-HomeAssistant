@@ -24,6 +24,8 @@ import pl.mdinstal.mdha.web.WebAuth
 import kotlin.concurrent.thread
 
 class SettingsActivity : BaseActivity() {
+    override val usesWallpaper get() = false
+
     private val main = Handler(Looper.getMainLooper())
     private var loaded = -1
     private var tab = R.id.tab_connection
@@ -60,6 +62,7 @@ class SettingsActivity : BaseActivity() {
         setContentView(R.layout.activity_settings)
         setUpTabs(savedInstanceState?.getInt(STATE_TAB) ?: R.id.tab_connection)
         setUpChimes()
+        setUpLook()
         load()
         findViewById<TextView>(R.id.text_update).text =
             "Wersja ${packageManager.getPackageInfo(packageName, 0).versionName}"
@@ -102,6 +105,7 @@ class SettingsActivity : BaseActivity() {
         Triple(R.id.tab_ring, R.id.page_ring, true),
         Triple(R.id.tab_items, R.id.page_items, false),
         Triple(R.id.tab_music, R.id.page_music, true),
+        Triple(R.id.tab_look, R.id.page_look, false),
         Triple(R.id.tab_system, R.id.page_system, false),
         Triple(R.id.tab_diagnostics, R.id.page_diagnostics, false),
     )
@@ -126,7 +130,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun mark(button: Button, active: Boolean) {
         button.setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_secondary)
-        button.setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
+        button.setTextColor(themed(if (active) R.attr.mdOnAccent else R.attr.mdText))
     }
 
     private fun setUpChimes() {
@@ -148,6 +152,107 @@ class SettingsActivity : BaseActivity() {
             }
             list.addView(row)
         }
+    }
+
+    private val themeButtons = HashMap<Themes.Base, Button>()
+    private val sceneButtons = HashMap<String, Button>()
+    private val accentSwatches = HashMap<Themes.Accent, View>()
+
+    // Wygląd zmienia się od razu, bez przycisku „Zapisz”
+    private fun setUpLook() {
+        val themes = findViewById<LinearLayout>(R.id.look_themes)
+        for (base in Themes.Base.entries) {
+            val button = layoutInflater.inflate(R.layout.item_chime, themes, false) as Button
+            button.text = base.title
+            button.setOnClickListener {
+                if (app.prefs.theme == base.key) return@setOnClickListener
+                app.prefs.theme = base.key
+                recreate()
+            }
+            themes.addView(button)
+            themeButtons[base] = button
+        }
+        val accents = findViewById<LinearLayout>(R.id.look_accents)
+        val size = (56 * resources.displayMetrics.density).toInt()
+        for (accent in Themes.Accent.entries) {
+            val swatch = View(this)
+            swatch.layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                marginEnd = (14 * resources.displayMetrics.density).toInt()
+            }
+            swatch.contentDescription = accent.title
+            swatch.setOnClickListener {
+                if (app.prefs.accent == accent.key) return@setOnClickListener
+                app.prefs.accent = accent.key
+                recreate()
+            }
+            accents.addView(swatch)
+            accentSwatches[accent] = swatch
+        }
+        val scenes = findViewById<LinearLayout>(R.id.look_scenes)
+        val choices = Scenes.Scene.entries.map { it.key to it.title } + (PHOTO to "Własne zdjęcie")
+        for (items in choices.chunked(3)) {
+            val row = LinearLayout(this)
+            for ((key, title) in items) {
+                val button = layoutInflater.inflate(R.layout.item_chime, row, false) as Button
+                button.text = title
+                button.setOnClickListener { chooseWallpaper(key) }
+                row.addView(button)
+                sceneButtons[key] = button
+            }
+            scenes.addView(row)
+        }
+        click(R.id.button_photo_remove) {
+            Wallpaper.clear(this)
+            if (app.prefs.wallpaperMode == "photo") app.prefs.wallpaperMode = "scene"
+            app.settingsChanged()
+            markLook()
+        }
+        findViewById<CheckBox>(R.id.check_wallpaper_everywhere).setOnClickListener {
+            app.prefs.wallpaperEverywhere = (it as CheckBox).isChecked
+            toast("Tapeta na pozostałych ekranach pojawi się po ich ponownym otwarciu")
+        }
+    }
+
+    private fun chooseWallpaper(key: String) {
+        if (key == PHOTO) {
+            if (!Wallpaper.hasPhoto(this)) {
+                toast("Zdjęcie wgrasz w panelu WWW, w zakładce „Wygląd”")
+                return
+            }
+            app.prefs.wallpaperMode = "photo"
+        } else {
+            app.prefs.wallpaperMode = "scene"
+            app.prefs.wallpaperScene = key
+        }
+        markLook()
+    }
+
+    private fun markLook() {
+        val prefs = app.prefs
+        for ((base, button) in themeButtons) mark(button, base.key == prefs.theme)
+        val photo = prefs.wallpaperMode == "photo" && Wallpaper.hasPhoto(this)
+        for ((key, button) in sceneButtons) {
+            mark(button, if (key == PHOTO) photo else !photo && key == prefs.wallpaperScene)
+        }
+        for ((accent, swatch) in accentSwatches) {
+            swatch.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(accent.swatch)
+                if (accent.key == prefs.accent) {
+                    setStroke((4 * resources.displayMetrics.density).toInt(), themed(R.attr.mdText))
+                }
+            }
+        }
+        val address = WebPanel.addresses()
+        findViewById<TextView>(R.id.text_photo_hint).text = when {
+            Wallpaper.hasPhoto(this) -> "Własne zdjęcie jest wgrane."
+            address != null -> "Własne zdjęcie wgrasz w panelu WWW, zakładka „Wygląd”: $address"
+            else -> "Własne zdjęcie wgrasz w panelu WWW (wymaga sieci monitora)."
+        }
+        findViewById<View>(R.id.button_photo_remove).visibility =
+            if (Wallpaper.hasPhoto(this)) View.VISIBLE else View.GONE
+        findViewById<CheckBox>(R.id.check_wallpaper_everywhere).isChecked =
+            prefs.wallpaperEverywhere
     }
 
     // Wybór zapisuje się od razu i od razu go słychać
@@ -211,6 +316,7 @@ class SettingsActivity : BaseActivity() {
         field(R.id.edit_player_name).setText(prefs.playerName)
         field(R.id.edit_ma_address).setText(prefs.maAddress)
         markChimes()
+        markLook()
     }
 
     private fun save() {
@@ -428,5 +534,6 @@ class SettingsActivity : BaseActivity() {
 
     private companion object {
         const val STATE_TAB = "tab"
+        const val PHOTO = "photo"
     }
 }

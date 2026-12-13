@@ -4,6 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import pl.mdinstal.mdha.Chime
 import pl.mdinstal.mdha.Doors
+import pl.mdinstal.mdha.Scenes
+import pl.mdinstal.mdha.Themes
 
 /** Sprawdzanie danych z przeglądarki, zanim cokolwiek zostanie zapisane. */
 object ConfigJson {
@@ -19,12 +21,20 @@ object ConfigJson {
 
     /** Puste pole zostawia zapisany sekret bez zmian. */
     val SECRETS = listOf("token") + SLOTS.map { "${door(it)}_password" }
-    val SWITCHES = listOf("sub_stream", "voice_mic", "auto_talk", "player_enabled")
+    val SWITCHES = listOf(
+        "sub_stream", "voice_mic", "auto_talk", "player_enabled", "wallpaper_everywhere",
+    )
     val NUMBERS = mapOf("ring_volume" to 0..100, "mic_sensitivity" to 0..100) +
         SLOTS.associate { "${door(it)}_number" to 1..99 }
 
     /** Pola z listą dozwolonych wartości. */
-    val CHOICES = SLOTS.associate { slot -> chime(slot) to Chime.entries.map { it.key } }
+    val CHOICES = SLOTS.associate { slot -> chime(slot) to Chime.entries.map { it.key } } +
+        mapOf(
+            "theme" to Themes.Base.entries.map { it.key },
+            "accent" to Themes.Accent.entries.map { it.key },
+            "wallpaper_scene" to Scenes.Scene.entries.map { it.key },
+            "wallpaper_mode" to listOf("scene", "photo"),
+        )
 
     private val ENTITY = Regex("[a-z0-9_]+\\.[a-z0-9_]+")
 

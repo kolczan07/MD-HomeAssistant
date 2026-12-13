@@ -1,9 +1,11 @@
 package pl.mdinstal.mdha
 
 import android.content.Context
-import android.graphics.BitmapFactory
+import android.content.res.ColorStateList
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
@@ -15,14 +17,8 @@ import android.widget.ListView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.IOException
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -32,17 +28,27 @@ class MusicActivity : EntityScreen() {
         override fun toString() = name
     }
 
-    private val http = OkHttpClient()
+    private val main = Handler(Looper.getMainLooper())
     private val players = LinkedHashMap<String, Button>()
     private var library: String? = null
     private var artwork = ""
     private var tracking = false
+    private var seeking = false
     private var request = 0
+
+    // Pozycja utworu rośnie między odświeżeniami z HA, więc przeliczamy ją co pół sekundy
+    private val tick = object : Runnable {
+        override fun run() {
+            renderProgress()
+            main.postDelayed(this, 500)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_music)
         setUpHeader("Muzyka")
+        tint(null)
         click(R.id.button_previous) { send("media_previous_track") }
         click(R.id.button_play) { send("media_play_pause") }
         click(R.id.button_next) { send("media_next_track") }
@@ -66,6 +72,28 @@ class MusicActivity : EntityScreen() {
                 }
             }
         )
+        findViewById<SeekBar>(R.id.seek_progress).setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val total = duration() ?: return
+                    text(R.id.text_position, MediaPosition.format(total * progress / bar.max))
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) {
+                    seeking = true
+                }
+
+                override fun onStopTrackingTouch(bar: SeekBar) {
+                    seeking = false
+                    val total = duration() ?: return
+                    send(
+                        "media_seek",
+                        JSONObject().put("seek_position", total * bar.progress / bar.max),
+                    )
+                }
+            }
+        )
         findViewById<ListView>(R.id.list_library).apply {
             emptyView = null
             setOnItemClickListener { parent, _, position, _ ->
@@ -73,6 +101,19 @@ class MusicActivity : EntityScreen() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        main.post(tick)
+    }
+
+    override fun onStop() {
+        main.removeCallbacks(tick)
+        super.onStop()
+    }
+
+    private fun duration(): Double? =
+        current()?.let { app.entities[it] }?.number("media_duration")?.takeIf { it > 0 }
 
     private fun current(): String? {
         val ids = app.prefs.selection(Group.MUSIC)
@@ -98,7 +139,7 @@ class MusicActivity : EntityScreen() {
             column.removeAllViews()
             players.clear()
             for (id in ids) {
-                val button = layoutInflater.inflate(R.layout.item_tab, column, false) as Button
+                val button = layoutInflater.inflate(R.layout.item_player, column, false) as Button
                 button.setOnClickListener {
                     app.prefs.currentPlayer = id
                     render()
@@ -112,7 +153,7 @@ class MusicActivity : EntityScreen() {
             button.text = app.entities[id]?.name ?: id
             val selected = id == active
             button.setBackgroundResource(if (selected) R.drawable.bg_orange else R.drawable.bg_card)
-            button.setTextColor(getColor(if (selected) R.color.on_orange else R.color.text))
+            button.setTextColor(themed(if (selected) R.attr.mdOnAccent else R.attr.mdText))
         }
     }
 
@@ -132,6 +173,7 @@ class MusicActivity : EntityScreen() {
             },
         )
         text(R.id.text_artist, if (usable) entity?.text("media_artist") ?: "" else "")
+        text(R.id.text_album, if (usable) entity?.text("media_album_name") ?: "" else "")
         findViewById<ImageButton>(R.id.button_play).apply {
             setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
             contentDescription = if (playing) "Pauza" else "Graj"
@@ -149,6 +191,36 @@ class MusicActivity : EntityScreen() {
             text(R.id.text_volume, volume?.let { "$it%" } ?: "—")
         }
         loadArtwork(if (usable) entity?.text("entity_picture") ?: "" else "")
+        renderProgress()
+    }
+
+    /** Pasek postępu i czasy; bez pozycji z odtwarzacza (np. radio) pasek jest pusty. */
+    private fun renderProgress() {
+        val entity = current()?.let { app.entities[it] }
+        val usable = entity != null && entity.available
+        val total = if (usable) entity?.number("media_duration")?.takeIf { it > 0 } else null
+        val position = if (usable && entity != null) {
+            MediaPosition.current(
+                entity.number("media_position"), entity.text("media_position_updated_at"),
+                total, entity.state == "playing", System.currentTimeMillis(),
+            )
+        } else {
+            null
+        }
+        val bar = findViewById<SeekBar>(R.id.seek_progress)
+        // Przewijanie obsługuje tylko odtwarzacz z odpowiednią funkcją (bit 2)
+        val features = entity?.number("supported_features")?.toInt() ?: 0
+        enable(R.id.seek_progress, total != null && position != null && features and 2 != 0)
+        if (seeking) return
+        if (total == null || position == null) {
+            bar.progress = 0
+            text(R.id.text_position, "")
+            text(R.id.text_duration, "")
+            return
+        }
+        bar.progress = (position / total * bar.max).toInt().coerceIn(0, bar.max)
+        text(R.id.text_position, MediaPosition.format(position))
+        text(R.id.text_duration, MediaPosition.format(total))
     }
 
     private fun send(service: String, data: JSONObject = JSONObject()) {
@@ -254,37 +326,31 @@ class MusicActivity : EntityScreen() {
         if (path == artwork) return
         artwork = path
         val image = findViewById<ImageView>(R.id.image_cover)
+        val backdrop = findViewById<ImageView>(R.id.image_backdrop)
         image.setImageResource(R.drawable.ic_music)
+        backdrop.setImageDrawable(null)
+        tint(null)
         if (path.isEmpty()) return
-        // Okładka bywa adresem względnym (przez HA) albo pełnym (z serwera Music Assistant)
-        val url = if (path.startsWith("/")) app.prefs.haUrl + path else path
-        val call = try {
-            http.newCall(Request.Builder().url(url).build())
-        } catch (error: IllegalArgumentException) {
-            return
-        }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) = Unit
-
-            override fun onResponse(call: Call, response: Response) {
-                val bitmap = try {
-                    response.use { if (it.isSuccessful) it.body?.bytes() else null }?.let { bytes ->
-                        // Duże okładki zmniejszamy, monitor ma mało pamięci
-                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                        var sample = 1
-                        while (options.outWidth / (sample * 2) >= 360) sample *= 2
-                        BitmapFactory.decodeByteArray(
-                            bytes, 0, bytes.size,
-                            BitmapFactory.Options().apply { inSampleSize = sample },
-                        )
-                    }
-                } catch (error: IOException) {
-                    null
-                } ?: return
-                runOnUiThread { if (path == artwork) image.setImageBitmap(bitmap) }
+        Cover.load(app, path) { art ->
+            if (art == null) return@load
+            runOnUiThread {
+                if (isDestroyed || path != artwork) return@runOnUiThread
+                image.setImageBitmap(art.image)
+                backdrop.setImageBitmap(art.backdrop)
+                tint(art.accent)
             }
-        })
+        }
+    }
+
+    // Kolor okładki na paskach postępu i głośności; bez niego zostaje akcent motywu
+    private fun tint(color: Int?) {
+        val tint = ColorStateList.valueOf(color ?: themed(R.attr.mdAccent))
+        for (id in intArrayOf(R.id.seek_progress, R.id.seek_music)) {
+            findViewById<SeekBar>(id).apply {
+                progressTintList = tint
+                thumbTintList = tint
+            }
+        }
     }
 
     private fun message(value: String) {
@@ -314,7 +380,7 @@ class MusicActivity : EntityScreen() {
     private fun highlight(id: Int, active: Boolean) {
         findViewById<Button>(id).apply {
             setBackgroundResource(if (active) R.drawable.bg_orange else R.drawable.bg_card)
-            setTextColor(getColor(if (active) R.color.on_orange else R.color.text))
+            setTextColor(themed(if (active) R.attr.mdOnAccent else R.attr.mdText))
         }
     }
 }

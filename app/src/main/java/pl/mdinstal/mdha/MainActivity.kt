@@ -6,11 +6,15 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import java.util.Calendar
 import kotlin.concurrent.thread
 
 class MainActivity : BaseActivity() {
+    override val usesWallpaper get() = false
+
     private val haListener = HaClient.Listener { render() }
     private val intercomListener = Intercom.Listener { render() }
     private val entityListener = Entities.Listener { render() }
@@ -42,6 +46,12 @@ class MainActivity : BaseActivity() {
         findViewById<View>(R.id.tile_music).setOnClickListener {
             startActivity(Intent(this, MusicActivity::class.java))
         }
+        findViewById<View>(R.id.mini_player).setOnClickListener {
+            startActivity(Intent(this, MusicActivity::class.java))
+        }
+        findViewById<View>(R.id.button_mini_previous).setOnClickListener { mini("media_previous_track") }
+        findViewById<View>(R.id.button_mini_play).setOnClickListener { mini("media_play_pause") }
+        findViewById<View>(R.id.button_mini_next).setOnClickListener { mini("media_next_track") }
         findViewById<View>(R.id.button_apps).setOnClickListener {
             startActivity(Intent(this, AppsActivity::class.java))
         }
@@ -54,12 +64,14 @@ class MainActivity : BaseActivity() {
         app.ha.addListener(haListener)
         app.intercom.addListener(intercomListener)
         app.entities.addListener(entityListener)
+        app.onLookChanged = { render() }
         main.post(tick)
         checkForUpdate()
     }
 
     override fun onStop() {
         main.removeCallbacks(tick)
+        app.onLookChanged = null
         app.ha.removeListener(haListener)
         app.intercom.removeListener(intercomListener)
         app.entities.removeListener(entityListener)
@@ -90,6 +102,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun render() {
+        if (recreateIfLookChanged()) return
         val (status, dot) = when (app.ha.status) {
             HaClient.Status.ONLINE -> "Połączono" to R.color.online
             HaClient.Status.CONNECTING -> "Łączenie…" to R.color.yellow
@@ -104,9 +117,15 @@ class MainActivity : BaseActivity() {
             R.id.text_problem,
             if (app.ha.status == HaClient.Status.ONLINE) app.intercom.warning() else null,
         )
-        findViewById<SceneView>(R.id.scene).night = HomeInfo.isNight(
+        val scene = findViewById<SceneView>(R.id.scene)
+        scene.night = HomeInfo.isNight(
             app.entities[Entities.SUN]?.state,
             Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+        )
+        val prefs = app.prefs
+        scene.setLook(
+            Scenes.Scene.of(prefs.wallpaperScene),
+            if (prefs.wallpaperMode == "photo") Wallpaper.photo(this) else null,
         )
         val outside = HomeInfo.outside(known(Group.OUTSIDE))
         val inside = HomeInfo.temperature(known(Group.HEATING))
@@ -117,7 +136,7 @@ class MainActivity : BaseActivity() {
         val chosen = listOf(Group.OUTSIDE, Group.HEATING, Group.WATER)
             .any { app.prefs.selection(it).isNotEmpty() }
         text(R.id.text_hint, if (chosen) null else "Wybierz odczyty: Ustawienia → Elementy")
-        text(R.id.text_now, nowPlaying())
+        renderMini()
         val on = (known(Group.LIGHTS) + known(Group.SWITCHES)).distinctBy { it.id }.count { it.isOn }
         text(R.id.text_lights, if (on == 0) "Światła" else "Światła ($on)")
     }
@@ -125,9 +144,58 @@ class MainActivity : BaseActivity() {
     private fun known(group: Group): List<Entity> =
         app.prefs.selection(group).mapNotNull { app.entities[it] }
 
-    private fun nowPlaying(): String? {
-        val playing = known(Group.MUSIC).firstOrNull { it.state == "playing" } ?: return null
-        return "♪ " + listOfNotNull(playing.name, playing.text("media_title")).joinToString(" · ")
+    /** Odtwarzacz w mini-odtwarzaczu: ten, który gra, a przy pauzie wybrany ostatnio. */
+    private fun miniPlayer(): Entity? {
+        val players = known(Group.MUSIC)
+        players.firstOrNull { it.state == "playing" }?.let { return it }
+        val last = app.prefs.currentPlayer
+        return (players.firstOrNull { it.id == last } ?: players.firstOrNull())
+            ?.takeIf { it.state == "paused" }
+    }
+
+    private var miniCover = ""
+
+    private fun renderMini() {
+        val player = miniPlayer()
+        val bar = findViewById<View>(R.id.mini_player)
+        bar.visibility = if (player == null) View.GONE else View.VISIBLE
+        if (player == null) {
+            miniCover = ""
+            return
+        }
+        val title = player.text("media_title")
+        text(R.id.text_mini_title, title ?: player.name)
+        text(R.id.text_mini_artist, if (title == null) "" else
+            listOfNotNull(player.text("media_artist"), player.name).joinToString(" · "))
+        findViewById<ImageButton>(R.id.button_mini_play).apply {
+            val playing = player.state == "playing"
+            setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+            contentDescription = if (playing) "Pauza" else "Graj"
+        }
+        val features = player.number("supported_features")?.toInt() ?: 0
+        for ((id, bit) in listOf(R.id.button_mini_previous to 16, R.id.button_mini_next to 32)) {
+            findViewById<View>(id).apply {
+                isEnabled = features and bit != 0
+                alpha = if (isEnabled) 1f else 0.35f
+            }
+        }
+        val path = player.text("entity_picture").orEmpty()
+        if (path == miniCover) return
+        miniCover = path
+        val image = findViewById<ImageView>(R.id.image_mini_cover)
+        image.setImageResource(R.drawable.ic_music)
+        if (path.isEmpty()) return
+        Cover.load(app, path) { art ->
+            if (art == null) return@load
+            runOnUiThread {
+                if (!isDestroyed && path == miniCover) image.setImageBitmap(art.image)
+            }
+        }
+    }
+
+    private fun mini(service: String) {
+        val player = miniPlayer() ?: return
+        app.entities.service("media_player", service, player.id, org.json.JSONObject())
     }
 
     /** null: pole znika. */

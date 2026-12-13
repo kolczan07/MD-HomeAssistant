@@ -19,6 +19,12 @@ interface PanelBackend {
 
     /** Wykonuje czynność i zwraca komunikat dla użytkownika; null: nie ma takiej. */
     fun action(name: String): String?
+
+    /** Zapisuje zdjęcie tapety (bajty obrazu). Zwraca opis błędu albo null. */
+    fun wallpaperSave(data: ByteArray): String? = "Tapeta ze zdjęcia jest niedostępna"
+
+    /** Zapisane zdjęcie tapety jako JPEG; null, gdy go nie ma. */
+    fun wallpaper(): ByteArray? = null
 }
 
 /** Adresy panelu WWW, logowanie i zabezpieczenia przed obcymi stronami. */
@@ -70,6 +76,11 @@ class PanelRouter(
             "POST config" -> backend.save(body)?.let { error(400, it) }
                 ?: json(JSONObject().put("message", "Zapisano"))
             "GET entities" -> json(backend.entities())
+            "GET wallpaper" -> backend.wallpaper()
+                ?.let { Response(200, "image/jpeg", it) } ?: error(404, "Nie ma zdjęcia")
+            "POST wallpaper" -> if (request.bytes.isEmpty()) error(400, "Nie wysłano zdjęcia")
+            else backend.wallpaperSave(request.bytes)?.let { error(400, it) }
+                ?: json(JSONObject().put("message", "Zdjęcie zapisane"))
             "GET diagnostics" -> json(backend.diagnostics())
             "GET logs" -> Response(
                 200, "text/plain; charset=utf-8", backend.logs().toByteArray(),

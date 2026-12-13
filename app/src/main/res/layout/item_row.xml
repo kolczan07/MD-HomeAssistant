@@ -14,7 +14,7 @@
         android:layout_weight="1"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="@color/text"
+        android:textColor="?attr/mdText"
         android:textSize="16sp" />
 
     <TextView
@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
-        android:textColor="@color/text"
+        android:textColor="?attr/mdText"
         android:textSize="17sp" />
 
     <Button

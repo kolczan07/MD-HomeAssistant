@@ -1,17 +1,90 @@
 <resources>
+    <!-- Motyw „Granat” jest domyślny; pozostałe motywy i akcenty nakłada Themes.kt -->
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:textColorPrimary">@color/text</item>
-        <item name="android:colorAccent">@color/orange</item>
         <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:colorAccent">@color/orange</item>
+        <item name="mdBg">@color/bg</item>
+        <item name="mdCard">@color/card</item>
+        <item name="mdSecondary">@color/secondary</item>
+        <item name="mdText">@color/text</item>
+        <item name="mdMuted">@color/muted</item>
+        <item name="mdAccent">@color/orange</item>
+        <item name="mdOnAccent">@color/on_orange</item>
+        <item name="mdDock">@color/dock</item>
+        <item name="mdOnDock">@color/on_dock</item>
+        <item name="mdSelected">@color/selected</item>
+    </style>
+
+    <style name="ThemeAmoled" parent="AppTheme">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="mdBg">#000000</item>
+        <item name="mdCard">#12151B</item>
+        <item name="mdSecondary">#232832</item>
+        <item name="mdText">#F2F3F5</item>
+        <item name="mdMuted">#9AA3B2</item>
+        <item name="mdDock">#1B1F27</item>
+        <item name="mdOnDock">#EDEFF4</item>
+    </style>
+
+    <style name="ThemeLight" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#EEF2F8</item>
+        <item name="android:colorBackground">#EEF2F8</item>
+        <item name="android:textColorPrimary">#14233C</item>
+        <item name="android:statusBarColor">#EEF2F8</item>
+        <item name="android:colorAccent">@color/orange</item>
+        <item name="mdBg">#EEF2F8</item>
+        <item name="mdCard">#FFFFFF</item>
+        <item name="mdSecondary">#D9E1EE</item>
+        <item name="mdText">#14233C</item>
+        <item name="mdMuted">#5A6B88</item>
+        <item name="mdAccent">@color/orange</item>
+        <item name="mdOnAccent">@color/on_orange</item>
+        <item name="mdDock">#FFFFFF</item>
+        <item name="mdOnDock">#14233C</item>
+        <item name="mdSelected">#1E8E4E</item>
+    </style>
+
+    <!-- Akcenty nakładane na wybrany motyw -->
+    <style name="AccentOrange">
+        <item name="android:colorAccent">#FFB648</item>
+        <item name="mdAccent">#FFB648</item>
+        <item name="mdOnAccent">#201404</item>
+    </style>
+
+    <style name="AccentGreen">
+        <item name="android:colorAccent">#5FD08A</item>
+        <item name="mdAccent">#5FD08A</item>
+        <item name="mdOnAccent">#08140C</item>
+    </style>
+
+    <style name="AccentBlue">
+        <item name="android:colorAccent">#6EC6FF</item>
+        <item name="mdAccent">#6EC6FF</item>
+        <item name="mdOnAccent">#06131F</item>
+    </style>
+
+    <style name="AccentPurple">
+        <item name="android:colorAccent">#B79CFF</item>
+        <item name="mdAccent">#B79CFF</item>
+        <item name="mdOnAccent">#150C2A</item>
+    </style>
+
+    <style name="AccentPink">
+        <item name="android:colorAccent">#FF7A9C</item>
+        <item name="mdAccent">#FF7A9C</item>
+        <item name="mdOnAccent">#2A0A14</item>
     </style>
 
     <style name="BigButton">
         <item name="android:textAllCaps">false</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">28sp</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/mdText</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 
@@ -38,7 +111,7 @@
     <style name="DockIcon">
         <item name="android:layout_width">40dp</item>
         <item name="android:layout_height">40dp</item>
-        <item name="android:tint">@color/on_dock</item>
+        <item name="android:tint">?attr/mdOnDock</item>
     </style>
 
     <style name="DockText">
@@ -46,7 +119,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">@color/on_dock</item>
+        <item name="android:textColor">?attr/mdOnDock</item>
         <item name="android:textSize">17sp</item>
     </style>
 
@@ -100,7 +173,7 @@
         <item name="android:layout_height">48dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">16dp</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/mdText</item>
         <item name="android:textSize">17sp</item>
     </style>
 
@@ -118,7 +191,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">16dp</item>
         <item name="android:fontFamily">sans-serif-light</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/mdText</item>
         <item name="android:textSize">26sp</item>
     </style>
 
@@ -170,15 +243,15 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">10dp</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/muted</item>
+        <item name="android:textColor">?attr/mdMuted</item>
     </style>
 
     <style name="Field">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
         <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textColor">?attr/mdText</item>
+        <item name="android:textColorHint">?attr/mdMuted</item>
         <item name="android:singleLine">true</item>
         <item name="android:imeOptions">flagNoExtractUi</item>
     </style>

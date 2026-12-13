@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:textColor="@color/muted"
+            android:textColor="?attr/mdMuted"
             android:textSize="18sp" />
 
         <TextView
@@ -43,7 +43,7 @@
             android:paddingTop="6dp"
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
-            android:textColor="@color/text"
+            android:textColor="?attr/mdText"
             android:textSize="18sp"
             android:maxWidth="290dp"
             android:maxLines="2" />
@@ -77,7 +77,7 @@
             android:paddingTop="6dp"
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
-            android:textColor="@color/text"
+            android:textColor="?attr/mdText"
             android:textSize="16sp" />
 
         <TextView
@@ -91,7 +91,7 @@
             android:paddingTop="6dp"
             android:paddingEnd="12dp"
             android:paddingBottom="6dp"
-            android:textColor="@color/text"
+            android:textColor="?attr/mdText"
             android:textSize="17sp"
             android:layout_marginEnd="100dp"
             android:visibility="gone" />
@@ -134,13 +134,13 @@
                 style="@style/ActionIcon"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_mic"
-                android:tint="@color/on_dock" />
+                android:tint="?attr/mdOnDock" />
 
             <TextView
                 android:id="@+id/text_talk"
                 style="@style/ActionText"
                 android:text="Przytrzymaj i mów"
-                android:textColor="@color/on_dock" />
+                android:textColor="?attr/mdOnDock" />
         </LinearLayout>
 
         <LinearLayout
@@ -153,13 +153,13 @@
                 style="@style/ActionIcon"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_door"
-                android:tint="@color/on_orange" />
+                android:tint="?attr/mdOnAccent" />
 
             <TextView
                 android:id="@+id/text_open"
                 style="@style/ActionText"
                 android:text="Otwórz"
-                android:textColor="@color/on_orange" />
+                android:textColor="?attr/mdOnAccent" />
         </LinearLayout>
 
         <LinearLayout

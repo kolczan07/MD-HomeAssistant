@@ -73,7 +73,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:textColor="@color/muted"
+                    android:textColor="?attr/mdMuted"
                     android:textSize="20sp" />
             </FrameLayout>
         </LinearLayout>
