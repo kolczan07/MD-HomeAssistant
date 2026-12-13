@@ -115,7 +115,6 @@ class SettingsActivity : BaseActivity() {
                 }
             }
         }
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
