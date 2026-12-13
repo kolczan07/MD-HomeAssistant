@@ -83,15 +83,22 @@ object MoodProbe {
             val apk = context.packageManager.getApplicationInfo(HIK, 0).sourceDir
             val found = sortedSetOf<String>()
             ZipFile(apk).use { zip ->
+                val buffer = ByteArray(64 * 1024)
                 for (entry in zip.entries().asSequence().filter { it.name.endsWith(".dex") }) {
-                    val bytes = zip.getInputStream(entry).use { it.readBytes() }
                     val text = StringBuilder()
-                    for (byte in bytes) {
-                        val c = byte.toInt() and 0xFF
-                        if (c in 0x20..0x7E) text.append(c.toChar())
-                        else {
-                            if (text.length in 6..120 && INTERESTING.containsMatchIn(text)) found += text.toString()
-                            text.setLength(0)
+                    zip.getInputStream(entry).buffered().use { input ->
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            for (i in 0 until read) {
+                                val c = buffer[i].toInt() and 0xFF
+                                if (c in 0x20..0x7E) {
+                                    if (text.length < 120) text.append(c.toChar())
+                                } else {
+                                    if (text.length >= 6 && INTERESTING.containsMatchIn(text)) found += text.toString()
+                                    text.setLength(0)
+                                }
+                            }
                         }
                     }
                 }
