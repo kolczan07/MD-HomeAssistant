@@ -1,125 +1,186 @@
-<img width="4080" height="3060" alt="1000066228" src="https://github.com/user-attachments/assets/b9337d95-278e-475b-93b5-13f98248a4e8" />
-# MD Home
+<h1 align="center">MD Home</h1>
 
-Lekka aplikacja Home Assistant na monitor Hikvision DS-KH9510-WTE1(B) (Android 10).
+<p align="center">
+  <b>A fast, good-looking Home Assistant dashboard and video doorphone for the Hikvision DS-KH9510-WTE1(B) indoor station.</b>
+</p>
 
-## Ekran główny
+<p align="center">
+  <img width="720" alt="MD Home running on a Hikvision DS-KH9510 indoor station" src="https://github.com/user-attachments/assets/b9337d95-278e-475b-93b5-13f98248a4e8" />
+</p>
 
-Duży zegar na tle krajobrazu: w dzień ze słońcem, w nocy z księżycem (według encji `sun.sun` z HA,
-a bez niej według zegara: noc od 20 do 6). Pod zegarem odczyty „Na dworze”, „W domu” i „Woda”.
-Biorą się z encji wybranych w grupach „Na dworze” (czujnik temperatury, a bez niego pogoda),
-„Ogrzewanie” i „CWU”.
-Na dole pasek: Domofon, Światła, Ogrzewanie, Muzyka, Aplikacje, Ustawienia.
+The stock Home Assistant app is sluggish on the DS-KH9510's modest hardware (Android 10, 2 GB RAM),
+and Hikvision's firmware limits third-party apps. MD Home is a small native app built for exactly
+this one device: instant start-up, a calm home screen, a real doorphone, lights, heating, music
+and a web panel for configuring everything from your laptop.
 
-## Wygląd
+> The app's interface is in Polish. Menu names in this README are translated; the Polish originals are
+> easy to match by position.
 
-Ustawienia → „Wygląd” (te same opcje są w panelu WWW, zakładka „Wygląd”). Zmiany działają od razu.
+## Highlights
 
-- Motyw: Granat (domyślny), AMOLED (czarne tło) i Jasny. Ekran domofonu zostaje ciemny, bo leży na
-  obrazie z kamery.
-- Kolor akcentu: pomarańcz, zieleń, błękit, fiolet i róż.
-- Tapeta ekranu głównego: scena z aplikacji (Wzgórza, Góry, Las, Miasto, Jezioro; w dzień ze słońcem,
-  w nocy z księżycem) albo własne zdjęcie. Zdjęcie wgrywa się w panelu WWW; przeglądarka zmniejsza je
-  przed wysłaniem, a monitor trzyma jedną kopię (do 1280 px). Można je usunąć w ustawieniach lub w panelu.
-- Opcja „Tapeta także na pozostałych ekranach” kładzie przyciemnioną tapetę pod resztą ekranów.
+- **Video doorphone**: ring, live picture, answer, talk (hands-free by voice), unlock. Two door
+  stations supported (for example front door and garden gate).
+- **Home screen** with a large clock over a day/night scene, outdoor / indoor / hot water readings
+  and a mini music player.
+- **Themes and wallpaper**: Navy, AMOLED or Light theme, a 16-colour accent palette, five built-in
+  scenes or your own photo.
+- **Lights, switches, heating and hot water** from the Home Assistant entities you pick.
+- **Music** through Music Assistant, with big cover art, a blurred backdrop, a seekable progress
+  bar, and the monitor itself as a speaker.
+- **Web panel** on port 8765 for all settings, diagnostics, backups and updates.
+- **Self-updating**: the app checks GitHub releases and offers new versions.
 
-## Dzwonki
+## Requirements
 
-Ustawienia → „Dzwonek”: Ding-dong, Westminster, Trzy tony, Gong, Mechaniczny, Telefon. Dźwięki
-generuje aplikacja. Dotknięcie wybiera i odtwarza dzwonek; to samo działa w panelu WWW.
+| What | Notes |
+| --- | --- |
+| Hikvision DS-KH9510-WTE1(B) | Android 10, 1024 x 600. Other Android devices may work but are not the target. |
+| Home Assistant | With a long-lived access token. |
+| [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station) | Home Assistant integration that provides the doorphone. |
+| [Music Assistant](https://music-assistant.io) | Optional, for the music screen and for using the monitor as a speaker. |
 
-## Etap 1: wideodomofon
+## Install
 
-Wymaga integracji [Hikvision Virtual Indoor Station](https://github.com/webysther/ha-hikvision-virtual-indoor-station)
-w Home Assistant. Dzwonek, obraz, odbieranie, mówienie (przycisk) i otwieranie zamka.
+1. Download `MD-Home.apk` from the [Releases](https://github.com/kolczan07/MD-HomeAssistant/releases) page.
+2. Install it on the monitor (TF card or iVMS-4200).
+3. Start the app. In **Settings → Connection** choose **Web panel** and open the address it shows in a browser.
+4. Create a long-lived token in Home Assistant (profile → Security → Long-lived access tokens) and
+   paste it into the panel together with your Home Assistant URL.
+5. In **System**, use *Allow microphone* and *Allow pop-up screen*, then in **Ringtone** run
+   *Test: ring in 10 s*.
 
-## Dwa wejścia
+Later versions install over the top; the app also offers updates by itself.
 
-Aplikacja obsługuje dwie stacje bramowe, domyślnie nazwane „Drzwi” i „Furtka”. Dotychczasowa
-stacja zostaje pierwsza, razem z zapisanymi ustawieniami. Żeby dodać drugą:
+## Home screen
 
-1. W Home Assistant dodaj integrację Hikvision Virtual Indoor Station jeszcze raz, dla nowej stacji.
-2. W nowej stacji ustaw VoIP na adres Home Assistanta, tak jak w pierwszej.
-3. W MD Home (Ustawienia → Domofon albo panel WWW) wpisz nazwę, IP, użytkownika, hasło i numer
-   zamka drugiego wejścia. Dzwonek każdego wejścia wybierzesz osobno.
+A large clock over a landscape that follows `sun.sun` from Home Assistant (without it, night is
+20:00 to 06:00): sun by day, moon by night. Below it are the *Outside*, *Inside* and *Water*
+readings, taken from the entities you choose in the *Outside*, *Heating* and *Hot water* groups.
+The bottom bar holds Doorphone, Lights, Heating, Music, Apps and Settings.
 
-Dzwonek pokazuje obraz i nazwę właściwego wejścia, a przycisk otwiera to wejście. Przyciski na
-obrazie przełączają podgląd. Gdy dzwonią oba, na ekranie zostaje pierwsze, a drugie można wybrać
-zielonym przyciskiem. Drugi dzwonek w trakcie rozmowy odzywa się raz i nie przerywa jej;
-przejście do niego kończy trwającą rozmowę.
+When something is playing or paused, a **mini player** with cover art and transport buttons sits
+above the bar; tapping it opens the music screen.
 
-## Etap 2: światła, przełączniki, CWU i ogrzewanie
+## Look and feel
 
-Elementy wybiera się w Ustawieniach → „Elementy” → „Wybierz, co pokazywać”.
-Przytrzymanie światła ustawia jasność.
+**Settings → Appearance** (or the *Appearance* tab of the web panel). Changes apply immediately.
 
-## Etap 3: muzyka
+- **Theme**: Navy (default), AMOLED (pure black) or Light. The doorphone screen always stays dark
+  because it sits on the camera picture.
+- **Accent colour**: pick from a 16-colour palette.
+- **Wallpaper**: choose a built-in scene (Hills, Mountains, Forest, City, Lake; each with a day and
+  a night version) or upload your own photo in the web panel. The browser shrinks the photo before
+  sending it, and the monitor keeps a single copy (up to 1280 px).
+- **Wallpaper on every screen**: optionally put a dimmed wallpaper under all other screens too.
 
-Sterowanie odtwarzaczami Music Assistant: odtwarzanie, głośność, playlisty i radio. Ekran muzyki
-pokazuje dużą okładkę na rozmytym tle z tej samej okładki, tytuł, wykonawcę i album oraz pasek
-postępu z czasem (przewijanie, gdy odtwarzacz je obsługuje). Odtwarzacze, Playlisty i Radio są w
-górnym pasku. Na ekranie głównym, nad paskiem, jest mini-odtwarzacz z okładką i przyciskami;
-pokazuje się, gdy coś gra albo jest wstrzymane, a dotknięcie otwiera ekran muzyki.
+## Video doorphone
 
-## Przełączanie kamer w domofonie
+Ring, picture, answer, talk and unlock. Answering turns the microphone on automatically and the
+audio direction follows your voice (a door station does not carry both directions well at once); a
+button on the call screen mutes the microphone, and you can switch back to push-to-talk in settings.
 
-Ustawienia → „Elementy” → „Wybierz, co pokazywać” → „Kamery” i zaznacz kamery z Home Assistant. Na ekranie
-domofonu na obrazie pojawią się przyciski: wejścia i wybrane kamery. Przełączanie zmienia tylko
-obraz, rozmowa trwa dalej. Nowy dzwonek zawsze pokazuje dzwoniące wejście. Obraz z dodatkowych kamer to
-szybko odświeżane zdjęcia z HA, więc jest mniej płynny niż ze stacji.
+### Two entrances
 
-## Pamięć monitora
+By default the two door stations are called "Door" and "Gate". The existing station stays first,
+along with its saved settings. To add the second one:
 
-Firmware Hikvision ogranicza obce aplikacje (noty wydania: 500 MB RAM i 30% procesora), a po
-przekroczeniu limitu system może je zamykać. Dlatego:
+1. Add the Hikvision Virtual Indoor Station integration to Home Assistant once more, for the new station.
+2. In the new station, set VoIP to your Home Assistant address, as for the first one.
+3. In MD Home (Settings → Doorphone, or the web panel) enter its name, IP, user, password and lock
+   number. Each entrance gets its own ringtone.
 
-- ekran domofonu bez trwającego połączenia zamyka się po 2 minutach bez dotknięcia,
-- nie zostawiaj w tle innych ciężkich aplikacji (np. aplikacji Home Assistant),
-- w Ustawieniach, w sekcji „Diagnostyka”, widać zużycie z ostatnich godzin, także sprzed zamknięcia
-  aplikacji. Zdjęcie tej listy wystarczy, żeby znaleźć przyczynę,
-- gdyby obraz ze stacji zużywał za dużo, zaznacz w ustawieniach „Mniejszy strumień wideo”.
+A ring shows the picture and name of the right entrance, and the unlock button opens that one. If
+both ring, the first stays on screen and the other can be picked with the green button. A second
+ring during a call chimes once without interrupting it.
 
-## Rozmowa bez przycisku
+### Cameras on the call screen
 
-Po odebraniu mikrofon włącza się sam, a kierunek dźwięku przełącza się głosem (stacja
-bramowa i tak nie przenosi dobrze obu stron naraz). Przycisk na ekranie rozmowy wycisza
-mikrofon. W ustawieniach można zmienić czułość albo wrócić do „przytrzymaj i mów”.
+Settings → Items → *Choose what to show* → *Cameras*, then tick cameras from Home Assistant. Buttons
+for the entrances and the chosen cameras appear on the picture. Switching changes only the picture;
+the call continues. A new ring always shows the entrance that is ringing. Extra cameras are
+fast-refreshing stills from Home Assistant, so they are less smooth than the station's own video.
 
-## Monitor jako głośnik
+### Ringtones
 
-1. Ustawienia → „Muzyka” → zaznacz „Monitor jako głośnik Music Assistant”. Adres MA zostaw pusty, jeśli
-   działa jako dodatek w Home Assistant (porty 8095 i 8927 muszą być dostępne w sieci).
-2. W Music Assistant skonfiguruj nowy odtwarzacz „Monitor” i wklej kod parowania. Kod
-   skopiujesz w panelu WWW, w zakładce „Muzyka”.
-3. W MD Home: Ustawienia → „Elementy” → „Wybierz, co pokazywać” → „Odtwarzacze” → zaznacz „Monitor”.
+Ding-dong, Westminster, Three tones, Gong, Mechanical and Telephone, all synthesised by the app.
+Tapping one selects and plays it, in the app and in the web panel.
 
-Głośność i wyciszenie odtwarzacza „Monitor” działają w Music Assistant i Home Assistant jak
-przy innych głośnikach. Suwak ustawia głośność multimediów monitora (ma ona kilkanaście stopni);
-wyciszenie ucisza tylko muzykę, dzwonek zostaje. W czasie dzwonka i rozmowy muzyka milknie.
+## Lights, heating and hot water
 
-Wykorzystywana jest biblioteka sendspin-kmp od twórców Music Assistant (Apache 2.0), z dodaną
-obsługą głośności: katalog [sendspin](sendspin/README.md).
+Pick the entities under Settings → Items → *Choose what to show*. Long-press a light to set its brightness.
 
-## Ekran startowy
+## Music
 
-Ustawienia → „System” → „Ustaw MD Home jako ekran startowy”. Fabryczny ekran monitora i inne aplikacje
-są pod przyciskiem „Aplikacje”. Po trzech awariach w dwie minuty tryb wyłącza się sam (podobnie głośnik).
+Control Music Assistant players: play, pause, skip, seek, volume, playlists and radio. The music
+screen shows large cover art on a blurred backdrop made from the same cover, the track, artist and
+album, and a progress bar with elapsed and total time (seeking works when the player supports it).
+Players, Playlists and Radio live in the top bar.
 
-## Instalacja
+### Use the monitor as a speaker
 
-1. Pobierz `MD-Home.apk` z zakładki Releases.
-2. Zainstaluj na monitorze (karta TF albo iVMS-4200).
-3. Uruchom, w ustawieniach („Połączenie”) wybierz „Panel WWW” i otwórz pokazany adres w przeglądarce.
-4. Token: profil użytkownika w HA → Bezpieczeństwo → Długoterminowe tokeny dostępu.
-5. W „System” użyj przycisków „Zezwól na mikrofon” i „Zezwól na wyskakujący ekran”, potem
-   w „Dzwonek” wybierz „Test: dzwonek za 10 s”.
+1. Settings → Music → tick *Monitor as a Music Assistant speaker*. Leave the MA address empty if it
+   runs as a Home Assistant add-on (ports 8095 and 8927 must be reachable on the network).
+2. In Music Assistant, set up a new player called "Monitor" and paste the pairing code. You can copy
+   the code from the *Music* tab of the web panel.
+3. In MD Home: Settings → Items → *Choose what to show* → *Players* → tick "Monitor".
 
-## Panel WWW
+Volume and mute work in Music Assistant and Home Assistant like on any other speaker. The slider sets
+the monitor's media volume (it has a dozen or so steps); mute silences only the music, never the
+doorbell. Music pauses during a ring and a call.
 
-`http://IP_MONITORA:8765` w sieci lokalnej: wszystkie ustawienia, wybór i kolejność encji,
-diagnostyka (pamięć, dziennik, awarie, parametry ekranu), kopia ustawień, aktualizacje
-i przełączanie ekranów monitora. Na monitorze albo przy pierwszym wejściu wybiera się raz:
-jedno hasło lub panel bez hasła; wybór można później zmienić. Bez hasła każdy w sieci domowej
-może zmieniać ustawienia, a zmiana adresu HA lub stacji wymaga ponownego wpisania tokenu lub
-hasła stacji. Kopia ustawień nie zawiera tokenu ani haseł. Połączenie jest zwykłym HTTP
-(bez szyfrowania): nie wystawiaj portu poza sieć domową.
+The speaker uses [sendspin-kmp](https://github.com/music-assistant/mobile-app/tree/sendspin-v0.2.0/sendspin-kmp)
+by the Music Assistant team (Apache 2.0), extended with volume control. See [sendspin](sendspin/README.md).
+
+## Web panel
+
+Open `http://MONITOR_IP:8765` on your local network for:
+
+- every setting, plus the choice and order of entities,
+- diagnostics: memory, log, crashes, screen details,
+- settings backup and restore, updates, and switching the monitor's screens.
+
+On first visit you choose once between a single password or no password (you can change it later).
+Without a password anyone on your home network can change settings, and changing the Home Assistant
+address or a station then asks for the token or station password again. Backups never contain the
+token or any passwords. The connection is plain HTTP: do not expose the port outside your home network.
+
+## Run it as the home screen
+
+Settings → System → *Set MD Home as the home screen*. The factory screen and other apps are behind
+the *Apps* button. After three crashes within two minutes the mode switches itself off (the speaker
+mode does the same).
+
+## Keeping the monitor healthy
+
+Hikvision's firmware restricts third-party apps (release notes mention 500 MB of RAM and 30% CPU),
+and the system may close an app that goes over. So:
+
+- the doorphone screen closes itself after 2 minutes without a touch when there is no call,
+- avoid leaving other heavy apps running in the background (for example the Home Assistant app),
+- Settings → System → *Diagnostics* shows usage over the last hours, including before an app was
+  closed; a photo of that list is usually enough to find the cause,
+- if the station's picture uses too much, tick *Smaller video stream*.
+
+## Build from source
+
+```sh
+./gradlew testDebugUnitTest :sendspin:testAndroidHostTest assembleDebug
+```
+
+The APK appears in `app/build/outputs/apk/debug/`. Release builds are signed with a keystore taken
+from `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` (or `release.jks` in the
+project root). Without a key, a release build is unsigned and will not update an installed app.
+
+GitHub Actions builds a debug APK on every push to `main` (published as the *Debug build* pre-release)
+and a signed release when a `v*` tag is pushed.
+
+Requires JDK 17 and the Android SDK. The app targets `minSdk 28`.
+
+## Project layout
+
+| Path | What it holds |
+| --- | --- |
+| `app/` | The Android app (Kotlin): screens, Home Assistant client, doorphone, music, web panel. |
+| `app/src/main/assets/panel/` | The web panel (plain HTML, CSS and JavaScript, no frameworks). |
+| `sendspin/` | Music Assistant player library, with volume control added. |
+| `.github/workflows/` | Debug and release builds. |
