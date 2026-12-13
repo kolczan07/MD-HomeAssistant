@@ -56,7 +56,7 @@ object Wallpaper {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return "To nie jest obraz"
-        if (bounds.outWidth.toLong() * bounds.outHeight > MAX_PIXELS) return "Obraz jest za duży"
+        if (bounds.outWidth.toLong() * bounds.outHeight > MAX_PIXELS) return Lang.tr("Obraz jest za duży")
         var sample = 1
         while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
         val decoded = try {
@@ -65,7 +65,7 @@ object Wallpaper {
             )
         } catch (error: OutOfMemoryError) {
             null
-        } ?: return "Nie można odczytać obrazu"
+        } ?: return Lang.tr("Nie można odczytać obrazu")
         val longer = max(decoded.width, decoded.height)
         val scaled = if (longer > MAX_SIDE) {
             val ratio = MAX_SIDE / longer.toFloat()
@@ -82,7 +82,7 @@ object Wallpaper {
             temporary.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
             if (!temporary.renameTo(target)) {
                 target.delete()
-                if (!temporary.renameTo(target)) return "Nie można zapisać zdjęcia"
+                if (!temporary.renameTo(target)) return Lang.tr("Nie można zapisać zdjęcia")
             }
         } finally {
             temporary.delete()

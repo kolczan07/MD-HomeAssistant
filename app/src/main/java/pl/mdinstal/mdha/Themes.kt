@@ -6,17 +6,19 @@ import android.util.TypedValue
 
 /** Motywy kolorystyczne i kolory akcentu wybierane w ustawieniach wyglądu. */
 object Themes {
-    enum class Base(val key: String, val title: String, val style: Int) {
+    enum class Base(val key: String, private val polish: String, val style: Int) {
         NAVY("navy", "Granat", R.style.AppTheme),
         AMOLED("amoled", "AMOLED", R.style.ThemeAmoled),
         LIGHT("light", "Jasny", R.style.ThemeLight);
+
+        val title: String get() = Lang.tr(polish)
 
         companion object {
             fun of(key: String) = entries.firstOrNull { it.key == key } ?: NAVY
         }
     }
 
-    enum class Accent(val key: String, val title: String, val style: Int, val swatch: Int) {
+    enum class Accent(val key: String, private val polish: String, val style: Int, val swatch: Int) {
         ORANGE("orange", "Pomarańcz", R.style.AccentOrange, 0xFFFFB648.toInt()),
         YELLOW("yellow", "Żółć", R.style.AccentYellow, 0xFFFFE066.toInt()),
         LIME("lime", "Limonka", R.style.AccentLime, 0xFFB5E655.toInt()),
@@ -33,6 +35,8 @@ object Themes {
         CORAL("coral", "Koral", R.style.AccentCoral, 0xFFFF9A76.toInt()),
         SAND("sand", "Piasek", R.style.AccentSand, 0xFFE6C9A0.toInt()),
         SILVER("silver", "Srebro", R.style.AccentSilver, 0xFFD5DBE5.toInt());
+
+        val title: String get() = Lang.tr(polish)
 
         companion object {
             fun of(key: String) = entries.firstOrNull { it.key == key } ?: ORANGE

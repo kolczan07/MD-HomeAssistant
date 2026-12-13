@@ -18,7 +18,7 @@ abstract class EntityScreen : BaseActivity() {
 
     protected fun renderConnection() {
         findViewById<TextView>(R.id.text_connection).text =
-            if (app.ha.status == HaClient.Status.ONLINE) "" else "Brak połączenia z Home Assistant"
+            if (app.ha.status == HaClient.Status.ONLINE) "" else Lang.tr("Brak połączenia z Home Assistant")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

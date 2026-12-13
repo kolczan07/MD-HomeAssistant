@@ -83,7 +83,7 @@
             android:layout_width="60dp"
             android:layout_height="60dp"
             android:background="#33FFFFFF"
-            android:contentDescription="Okładka"
+            android:contentDescription="@string/cover"
             android:scaleType="centerCrop" />
 
         <LinearLayout
@@ -118,7 +118,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@null"
-            android:contentDescription="Poprzedni"
+            android:contentDescription="@string/previous"
             android:scaleType="center"
             android:src="@drawable/ic_previous"
             android:tint="@color/on_scene" />
@@ -130,7 +130,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginEnd="4dp"
             android:background="@drawable/bg_round_accent"
-            android:contentDescription="Graj"
+            android:contentDescription="@string/play"
             android:scaleType="center"
             android:src="@drawable/ic_play"
             android:tint="?attr/mdOnAccent" />
@@ -140,7 +140,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@null"
-            android:contentDescription="Następny"
+            android:contentDescription="@string/next"
             android:scaleType="center"
             android:src="@drawable/ic_next"
             android:tint="@color/on_scene" />
@@ -215,7 +215,7 @@
 
             <TextView
                 style="@style/DockText"
-                android:text="Domofon"
+                android:text="@string/doorphone"
                 android:textColor="?attr/mdOnAccent"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -233,7 +233,7 @@
             <TextView
                 android:id="@+id/text_lights"
                 style="@style/DockText"
-                android:text="Światła" />
+                android:text="@string/lights" />
         </LinearLayout>
 
         <LinearLayout
@@ -247,7 +247,7 @@
 
             <TextView
                 style="@style/DockText"
-                android:text="Ogrzewanie" />
+                android:text="@string/heating" />
         </LinearLayout>
 
         <LinearLayout
@@ -261,7 +261,7 @@
 
             <TextView
                 style="@style/DockText"
-                android:text="Muzyka" />
+                android:text="@string/music" />
         </LinearLayout>
 
         <LinearLayout
@@ -275,7 +275,7 @@
 
             <TextView
                 style="@style/DockText"
-                android:text="Aplikacje" />
+                android:text="@string/apps" />
         </LinearLayout>
 
         <LinearLayout
@@ -289,7 +289,7 @@
 
             <TextView
                 style="@style/DockText"
-                android:text="Ustawienia" />
+                android:text="@string/settings" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

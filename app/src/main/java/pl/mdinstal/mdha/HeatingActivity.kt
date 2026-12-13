@@ -16,7 +16,7 @@ class HeatingActivity : EntityScreen() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_heating)
         setUpHeader("CWU i ogrzewanie")
-        water = Column(findViewById(R.id.column_water), Group.WATER, "Ciepła woda (CWU)")
+        water = Column(findViewById(R.id.column_water), Group.WATER, Lang.tr("Ciepła woda (CWU)"))
         heating = Column(findViewById(R.id.column_heating), Group.HEATING, "Ogrzewanie domu")
     }
 
@@ -89,7 +89,7 @@ class HeatingActivity : EntityScreen() {
             if (primary != null) {
                 val current = if (primary.domain == "climate") primary.state
                 else primary.text("operation_mode") ?: primary.state
-                mode.text = "Tryb: ${Format.mode(current)}"
+                mode.text = Lang.tr("Tryb: %s", Format.mode(current))
             }
 
             renderRows(ids.filter { it != primaryId && it != sensor?.id })
@@ -124,7 +124,7 @@ class HeatingActivity : EntityScreen() {
                 val toggle = row.findViewById<Button>(R.id.button_row_toggle)
                 row.findViewById<TextView>(R.id.text_row_name).text = entity?.name ?: id
                 row.findViewById<TextView>(R.id.text_row_value).text = when {
-                    entity == null || !entity.available -> "niedostępne"
+                    entity == null || !entity.available -> Lang.tr("niedostępne")
                     entity.isToggle -> ""
                     entity.isThermostat -> listOfNotNull(
                         entity.reading(),
@@ -136,7 +136,7 @@ class HeatingActivity : EntityScreen() {
                 show(row.findViewById(R.id.button_row_minus), value != null)
                 show(row.findViewById(R.id.button_row_plus), value != null)
                 show(toggle, entity?.isToggle == true && entity.available)
-                toggle.text = if (entity?.isOn == true) "Włączone" else "Wyłączone"
+                toggle.text = if (entity?.isOn == true) Lang.tr("Włączone") else Lang.tr("Wyłączone")
                 toggle.setBackgroundResource(
                     if (entity?.isOn == true) R.drawable.bg_yellow else R.drawable.bg_secondary
                 )

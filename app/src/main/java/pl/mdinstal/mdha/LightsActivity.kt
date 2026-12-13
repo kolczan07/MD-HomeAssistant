@@ -32,7 +32,7 @@ class LightsActivity : EntityScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lights)
-        setUpHeader("Światła i przełączniki")
+        setUpHeader(Lang.tr("Światła i przełączniki"))
         val grid = findViewById<GridView>(R.id.grid)
         grid.adapter = adapter
         grid.emptyView = findViewById(R.id.text_empty)
@@ -73,11 +73,11 @@ class LightsActivity : EntityScreen() {
         }
         name.text = entity?.name ?: id
         state.text = when {
-            entity == null || !entity.available -> "Niedostępne"
-            !on -> "Wyłączone"
+            entity == null || !entity.available -> Lang.tr("Niedostępne")
+            !on -> Lang.tr("Wyłączone")
             else -> entity.number("brightness")
-                ?.let { "Włączone · ${(it * 100 / 255).roundToInt()}%" }
-                ?: "Włączone"
+                ?.let { Lang.tr("Włączone · %d%%", (it * 100 / 255).roundToInt()) }
+                ?: Lang.tr("Włączone")
         }
         view.alpha = if (entity?.available == true) 1f else 0.5f
     }

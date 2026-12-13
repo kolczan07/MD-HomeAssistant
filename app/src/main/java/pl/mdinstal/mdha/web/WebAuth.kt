@@ -1,5 +1,6 @@
 package pl.mdinstal.mdha.web
 
+import pl.mdinstal.mdha.Lang
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -128,7 +129,7 @@ class WebAuth(
     private fun locked(): Result.Error? {
         val left = lockedUntil - clock()
         return if (left > 0) {
-            Result.Error("Za dużo prób. Spróbuj za ${(left + 999) / 1000} s.")
+            Result.Error(Lang.tr("Za dużo prób. Spróbuj za %d s.", (left + 999) / 1000))
         } else {
             null
         }
@@ -142,7 +143,7 @@ class WebAuth(
     }
 
     private fun weak(password: String): String? = when {
-        password.length < MIN_PASSWORD -> "Hasło musi mieć co najmniej $MIN_PASSWORD znaków."
+        password.length < MIN_PASSWORD -> Lang.tr("Hasło musi mieć co najmniej %d znaków.", MIN_PASSWORD)
         password.length > 128 -> "Hasło jest za długie."
         else -> null
     }

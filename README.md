@@ -13,8 +13,8 @@ and Hikvision's firmware limits third-party apps. MD Home is a small native app 
 this one device: instant start-up, a calm home screen, a real doorphone, lights, heating, music
 and a web panel for configuring everything from your laptop.
 
-> The app's interface is in Polish. Menu names in this README are translated; the Polish originals are
-> easy to match by position.
+> The interface comes in Polish (default) and English. Switch it under **Settings → Appearance → Language**;
+> the web panel follows the same choice. Screen names in this README use the English labels.
 
 ## Highlights
 

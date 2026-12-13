@@ -1,5 +1,6 @@
 package pl.mdinstal.mdha.web
 
+import pl.mdinstal.mdha.Lang
 import org.json.JSONArray
 import org.json.JSONObject
 import pl.mdinstal.mdha.Chime
@@ -57,7 +58,7 @@ object ConfigJson {
             if (!changes.has(key)) continue
             val value = changes.get(key)
             if (value !is Int || value !in range) {
-                return "Pole $key musi być liczbą od ${range.first} do ${range.last}"
+                return Lang.tr("Pole %s musi być liczbą od %d do %d", key, range.first, range.last)
             }
         }
         for ((key, allowed) in CHOICES) {
@@ -67,8 +68,8 @@ object ConfigJson {
         val selection = changes.opt("selection") as? JSONObject ?: return "Niepoprawny wybór encji"
         for (group in selection.keys()) {
             val domains = groups[group] ?: return "Nieznana grupa: $group"
-            val ids = selection.opt(group) as? JSONArray ?: return "Niepoprawny wybór: $group"
-            if (ids.length() > 200) return "Za dużo elementów w grupie $group"
+            val ids = selection.opt(group) as? JSONArray ?: return Lang.tr("Niepoprawny wybór: %s", group)
+            if (ids.length() > 200) return Lang.tr("Za dużo elementów w grupie %s", group)
             for (i in 0 until ids.length()) {
                 val id = ids.opt(i) as? String
                 if (id == null || !id.matches(ENTITY) || id.substringBefore('.') !in domains) {
@@ -95,7 +96,7 @@ object ConfigJson {
             if (value.isBlank() || value.trim() == current[address].orEmpty().trim()) continue
             if (changes.optString(secret).isBlank()) {
                 val name = if (secret == "token") "token" else "hasło stacji"
-                return "Panel działa bez hasła, więc przy zmianie adresu wpisz też ponownie: $name"
+                return Lang.tr("Panel działa bez hasła, więc przy zmianie adresu wpisz też ponownie: %s", Lang.tr(name))
             }
         }
         return null

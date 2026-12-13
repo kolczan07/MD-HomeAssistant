@@ -171,7 +171,7 @@ class HaClient {
     fun command(message: JSONObject, onReply: ((Reply) -> Unit)? = null) {
         val current = socket
         if (current == null || status != Status.ONLINE) {
-            onReply?.invoke(Reply(false, null, "Brak połączenia z Home Assistant"))
+            onReply?.invoke(Reply(false, null, Lang.tr("Brak połączenia z Home Assistant")))
             return
         }
         val id = nextId++

@@ -1,4 +1,167 @@
 'use strict';
+// Język panelu ustawia monitor w <html lang>; polski jest domyślny, angielski tłumaczy ten słownik
+const ENGLISH = document.documentElement.lang === 'en';
+const EN = {
+ "Adres": "Address",
+ "Adres Music Assistant (puste: adres Home Assistant)": "Music Assistant address (empty: Home Assistant address)",
+ "Aktualizacje": "Updates",
+ "Aplikacja": "App",
+ "Bez hasła": "No password",
+ "Co pokazywać na monitorze": "What to show on the monitor",
+ "Czułość mikrofonu": "Microphone sensitivity",
+ "Diagnostyka": "Diagnostics",
+ "Domofon": "Doorphone",
+ "Dostępne": "Available",
+ "Drugie wejście (druga stacja dodana w HA)": "Second entrance (second station added in HA)",
+ "Dzwonek": "Ringtone",
+ "Długoterminowy token": "Long-lived token",
+ "Ekran monitora": "Monitor screen",
+ "Ekran startowy": "Home screen",
+ "Elementy": "Items",
+ "Grupa": "Group",
+ "Głośność dzwonka": "Ringtone volume",
+ "Hasło": "Password",
+ "Hasło panelu": "Panel password",
+ "Hasło stacji": "Station password",
+ "IP stacji (puste: zdjęcia przez HA)": "Station IP (empty: stills via HA)",
+ "Instalację trzeba potwierdzić na monitorze. Postęp widać w diagnostyce.": "Confirm the installation on the monitor. Progress is visible in diagnostics.",
+ "Kod parowania (wklej w Music Assistant)": "Pairing code (paste into Music Assistant)",
+ "Kolor akcentu": "Accent color",
+ "Kolory": "Colors",
+ "Kopia i hasło": "Backup and password",
+ "Kopia ustawień": "Settings backup",
+ "Mikrofon w trybie rozmowy (usuwanie echa)": "Microphone in call mode (echo cancellation)",
+ "Mniejszy strumień wideo": "Smaller video stream",
+ "Monitor jako głośnik": "Monitor as a speaker",
+ "Motyw": "Theme",
+ "Muzyka": "Music",
+ "Nazwa": "Name",
+ "Nazwa głośnika": "Speaker name",
+ "Nowe hasło": "New password",
+ "Numer zamka": "Lock number",
+ "Oba wejścia": "Both entrances",
+ "Obecne hasło": "Current password",
+ "Odsłuchaj na monitorze": "Preview on the monitor",
+ "Odśwież": "Refresh",
+ "Otwórz ustawienia Androida": "Open Android settings",
+ "Pierwsze wejście": "First entrance",
+ "Plik nie zawiera tokenu ani haseł. Przy wczytaniu zapisane na monitorze zostają bez zmian.": "The file contains no token or passwords. On import, those saved on the monitor stay unchanged.",
+ "Pobierz kopię": "Download backup",
+ "Pobierz raport": "Download report",
+ "Pobrać i zainstalować nowe wydanie?": "Download and install the new release?",
+ "Pobrać i zainstalować wersję debug?": "Download and install the debug version?",
+ "Podgląd tapety": "Wallpaper preview",
+ "Pokazywane (w tej kolejności)": "Shown (in this order)",
+ "Pokaż MD Home": "Show MD Home",
+ "Pokaż ekran fabryczny": "Show the factory screen",
+ "Powtórz hasło": "Repeat password",
+ "Powtórz nowe": "Repeat new",
+ "Połącz ponownie": "Reconnect",
+ "Połączenie": "Connection",
+ "Przydatne, gdy na monitorze brakuje przycisków nawigacji.": "Useful when the monitor has no navigation buttons.",
+ "Przywróć fabryczny": "Restore factory",
+ "Restart aplikacji": "Restart the app",
+ "Rozmowa bez przycisku": "Hands-free talking",
+ "Scena": "Scene",
+ "Sprawdź": "Check",
+ "Szukaj po nazwie lub identyfikatorze": "Search by name or identifier",
+ "Tapeta": "Wallpaper",
+ "Tapeta ekranu głównego": "Home screen wallpaper",
+ "Tapeta także na pozostałych ekranach (przyciemniona)": "Wallpaper on the other screens too (dimmed)",
+ "Test: dzwonek za 10 s": "Test: ring in 10 s",
+ "Ustawić MD Home jako ekran startowy?": "Set MD Home as the home screen?",
+ "Usuń hasło": "Remove password",
+ "Usuń zapis awarii": "Remove the crash record",
+ "Usuń zdjęcie": "Remove photo",
+ "Użytkownik stacji": "Station user",
+ "Wczytaj kopię": "Import backup",
+ "Wybierz zdjęcie": "Choose a photo",
+ "Wyczyść cache": "Clear cache",
+ "Wygląd": "Appearance",
+ "Wyloguj": "Log out",
+ "Własne zdjęcie": "Own photo",
+ "Włącz MD Home": "Set MD Home as home",
+ "Włącz głośnik Music Assistant": "Enable the Music Assistant speaker",
+ "Zainstaluj debug": "Install debug",
+ "Zainstaluj wydanie": "Install release",
+ "Zapisz": "Save",
+ "Zapisz wybór": "Save selection",
+ "Zdjęcie zostanie zmniejszone w przeglądarce, a po wgraniu od razu stanie się tapetą.": "The photo is shrunk in the browser and becomes the wallpaper as soon as it is uploaded.",
+ "Zrestartować aplikację?": "Restart the app?",
+ "Monitor": "Monitor",
+ "Zaloguj": "Sign in",
+ "Logowanie": "Sign in",
+ "Ustaw hasło panelu": "Set the panel password",
+ "Ustaw hasło": "Set password",
+ "Zmień hasło": "Change password",
+ "Stan": "Status",
+ "Pamięć na pliki": "File storage",
+ "Pamięć RAM": "RAM",
+ "Aplikacja i monitor": "App and monitor",
+ "Zgody": "Permissions",
+ "Ekran i pasek nawigacji": "Screen and navigation bar",
+ "Monitor nie odpowiada": "The monitor does not respond",
+ "Hasła się różnią": "The passwords differ",
+ "Nie można odczytać zdjęcia": "Could not read the photo",
+ "Nie można przygotować zdjęcia": "Could not prepare the photo",
+ "W pliku nie ma ustawień": "The file has no settings",
+ "Wczytano kopię": "Backup imported",
+ "Wpisz obecne hasło": "Enter the current password",
+ "Nowe hasła się różnią": "The new passwords differ",
+ "Hasło zapisane": "Password saved",
+ "Hasło usunięte": "Password removed",
+ "Zapisano": "Saved",
+ "Nic nie wybrano": "Nothing selected",
+ "Dodaj": "Add",
+ "Wyżej": "Up",
+ "Niżej": "Down",
+ "Usuń": "Remove",
+ "Największe pliki z danymi": "Largest data files",
+ "brak pomiarów": "no measurements",
+ "brak": "none",
+ "pusty": "empty",
+ "Dziennik": "Log",
+ "Ostatnia awaria": "Last crash",
+ "zapisane – puste zostawia bez zmian": "saved – leave empty to keep",
+ "Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.": "There is no code yet. Enable the speaker, save and wait for the connection.",
+ "Teraz: MD Home jest włączony jako ekran startowy.": "Now: MD Home is set as the home screen.",
+ "Teraz: MD Home nie jest ekranem startowym.": "Now: MD Home is not the home screen.",
+ "Pobieram listę z Home Assistanta…": "Loading the list from Home Assistant…",
+ "Jest więcej wyników – zawęź wyszukiwanie.": "There are more results – narrow the search.",
+ "Bez hasła każdy w sieci domowej może zmieniać ustawienia monitora. Kontynuować?": "Without a password anyone on the home network can change the monitor settings. Continue?",
+ "Usunąć zdjęcie z monitora?": "Remove the photo from the monitor?",
+ "Zastąpić ustawienia monitora danymi z pliku?": "Replace the monitor settings with the data from the file?",
+ "Usunąć hasło? Każdy w sieci domowej będzie mógł zmieniać ustawienia.": "Remove the password? Anyone on the home network will be able to change the settings.",
+ "Otwórz panel po adresie IP monitora.": "Open the panel using the monitor's IP address.",
+ "Nie ma takiej strony": "No such page"
+};
+const EN_PATTERNS = [
+  [/^Błąd (\d+)$/, 'Error $1'],
+  [/^Zużycie RAM \(najnowsze na górze, najwięcej od startu: (\d+) MB\)$/, 'RAM use (newest first, peak since start: $1 MB)'],
+];
+
+function t(text) {
+  if (!ENGLISH || typeof text !== 'string') return text;
+  const key = text.trim();
+  if (Object.prototype.hasOwnProperty.call(EN, key)) return text.replace(key, EN[key]);
+  for (const [pattern, replacement] of EN_PATTERNS) if (pattern.test(key)) return key.replace(pattern, replacement);
+  return text;
+}
+
+function translatePage() {
+  if (!ENGLISH) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) node.nodeValue = t(node.nodeValue);
+  for (const node of document.querySelectorAll('[placeholder],[alt],[data-confirm]')) {
+    for (const name of ['placeholder', 'alt', 'data-confirm']) {
+      if (node.hasAttribute(name)) node.setAttribute(name, t(node.getAttribute(name)));
+    }
+  }
+  document.title = 'MD Home – panel';
+}
+
+const nativeConfirm = window.confirm.bind(window);
+window.confirm = (message) => nativeConfirm(t(message));
 // Wszystkie teksty z monitora i Home Assistanta wstawiamy przez textContent, nigdy jako HTML
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -13,14 +176,14 @@ let timer = 0;
 
 function element(tag, text, parent) {
   const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
+  if (text !== undefined) node.textContent = t(text);
   if (parent) parent.appendChild(node);
   return node;
 }
 
 function say(text, error) {
   const box = $('#message');
-  box.textContent = text;
+  box.textContent = t(text);
   box.classList.toggle('error', !!error);
   box.hidden = !text;
   clearTimeout(timer);
@@ -58,8 +221,8 @@ function showAuth(isConfigured) {
   $('#panel').hidden = true;
   $('#logout').hidden = true;
   $('#auth').hidden = false;
-  $('#auth-title').textContent = configured ? 'Logowanie' : 'Ustaw hasło panelu';
-  $('#auth-send').textContent = configured ? 'Zaloguj' : 'Ustaw hasło';
+  $('#auth-title').textContent = t(configured ? 'Logowanie' : 'Ustaw hasło panelu');
+  $('#auth-send').textContent = t(configured ? 'Zaloguj' : 'Ustaw hasło');
   $('#auth-repeat-row').hidden = configured;
   $('#auth-open').hidden = configured;
 }
@@ -78,7 +241,7 @@ function showAccess() {
   $('#logout').hidden = open;
   $('#old-row').hidden = open;
   $('#password-remove').hidden = open;
-  $('#password-send').textContent = open ? 'Ustaw hasło' : 'Zmień hasło';
+  $('#password-send').textContent = t(open ? 'Ustaw hasło' : 'Zmień hasło');
 }
 
 async function loadConfig() {
@@ -92,20 +255,20 @@ async function loadConfig() {
     if (input.type === 'checkbox') input.checked = value;
     else if (input.type === 'password') {
       input.value = '';
-      input.placeholder = config[input.name + '_set'] ? 'zapisane – puste zostawia bez zmian' : 'brak';
+      input.placeholder = t(config[input.name + '_set'] ? 'zapisane – puste zostawia bez zmian' : 'brak');
     } else input.value = value;
     if (input.type === 'range') input.parentNode.querySelector('output').textContent = value;
   }
   fillChoices('theme', config.themes);
   fillChoices('wallpaper_scene', config.scenes);
-  fillChoices('wallpaper_mode', [{ key: 'scene', title: 'Scena' },
-    ...(config.has_photo ? [{ key: 'photo', title: 'Własne zdjęcie' }] : [])]);
+  fillChoices('wallpaper_mode', [{ key: 'scene', title: t('Scena') },
+    ...(config.has_photo ? [{ key: 'photo', title: t('Własne zdjęcie') }] : [])]);
   for (const name of ['theme', 'wallpaper_mode', 'wallpaper_scene']) $(`[name=${name}]`).value = config[name];
   showPhoto();
   showPalette();
-  $('#pairing').value = config.pairing_token || 'Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.';
-  $('#launcher').textContent = config.launcher ? 'Teraz: MD Home jest włączony jako ekran startowy.'
-    : 'Teraz: MD Home nie jest ekranem startowym.';
+  $('#pairing').value = config.pairing_token || t('Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.');
+  $('#launcher').textContent = t(config.launcher ? 'Teraz: MD Home jest włączony jako ekran startowy.'
+    : 'Teraz: MD Home nie jest ekranem startowym.');
   const group = $('#group');
   const current = group.value;
   group.replaceChildren();
@@ -170,7 +333,7 @@ function renderEntities() {
   const button = (parent, text, title, work, disabled) => {
     const node = element('button', text, parent);
     node.type = 'button';
-    node.title = title;
+    node.title = t(title);
     node.disabled = !!disabled;
     node.addEventListener('click', () => { work(); renderEntities(); });
   };
@@ -388,6 +551,8 @@ $('#password-remove').addEventListener('click', safely(async () => {
   showAccess();
   say('Hasło usunięte');
 }));
+
+translatePage();
 
 safely(async () => {
   const state = await api('state');

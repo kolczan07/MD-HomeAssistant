@@ -53,7 +53,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:minWidth="120dp"
-                android:text="Playlisty" />
+                android:text="@string/playlists" />
 
             <Button
                 android:id="@+id/button_radio"
@@ -62,7 +62,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:minWidth="120dp"
-                android:text="Radio" />
+                android:text="@string/radio" />
         </LinearLayout>
 
         <FrameLayout
@@ -85,7 +85,7 @@
                     android:layout_width="300dp"
                     android:layout_height="300dp"
                     android:background="?attr/mdSecondary"
-                    android:contentDescription="Okładka"
+                    android:contentDescription="@string/cover"
                     android:elevation="8dp"
                     android:scaleType="centerCrop" />
 
@@ -168,7 +168,7 @@
                             android:layout_width="60dp"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_round"
-                            android:contentDescription="Poprzedni"
+                            android:contentDescription="@string/previous"
                             android:scaleType="center"
                             android:src="@drawable/ic_previous"
                             android:tint="?attr/mdText" />
@@ -180,7 +180,7 @@
                             android:layout_marginStart="30dp"
                             android:layout_marginEnd="30dp"
                             android:background="@drawable/bg_round_accent"
-                            android:contentDescription="Graj"
+                            android:contentDescription="@string/play"
                             android:scaleType="center"
                             android:src="@drawable/ic_play"
                             android:tint="?attr/mdOnAccent" />
@@ -190,7 +190,7 @@
                             android:layout_width="60dp"
                             android:layout_height="60dp"
                             android:background="@drawable/bg_round"
-                            android:contentDescription="Następny"
+                            android:contentDescription="@string/next"
                             android:scaleType="center"
                             android:src="@drawable/ic_next"
                             android:tint="?attr/mdText" />
@@ -208,7 +208,7 @@
                             style="@style/Round"
                             android:layout_width="44dp"
                             android:layout_height="44dp"
-                            android:contentDescription="Ciszej"
+                            android:contentDescription="@string/quieter"
                             android:text="−" />
 
                         <SeekBar
@@ -231,7 +231,7 @@
                             style="@style/Round"
                             android:layout_width="44dp"
                             android:layout_height="44dp"
-                            android:contentDescription="Głośniej"
+                            android:contentDescription="@string/louder"
                             android:text="+" />
                     </LinearLayout>
                 </LinearLayout>

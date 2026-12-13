@@ -47,7 +47,7 @@
                 style="@style/Round"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:contentDescription="Mniej"
+                android:contentDescription="@string/less"
                 android:text="−" />
 
                 <TextView
@@ -63,7 +63,7 @@
                 style="@style/Round"
                 android:layout_width="52dp"
                 android:layout_height="52dp"
-                android:contentDescription="Więcej"
+                android:contentDescription="@string/more"
                 android:text="+"
                 android:background="@drawable/bg_round_accent"
                 android:textColor="?attr/mdOnAccent" />
@@ -93,7 +93,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="40dp"
             android:gravity="center"
-            android:text="Zaznacz elementy w ustawieniach."
+            android:text="@string/select_in_settings"
             android:textColor="?attr/mdMuted"
             android:textSize="18sp" />
 

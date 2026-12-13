@@ -83,7 +83,7 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
             onReply = {
                 if (!it.ok) {
                     AppLog.add("Encje: ${it.error}")
-                    onError?.invoke("Nie można odczytać stanów: ${it.error}")
+                    onError?.invoke(Lang.tr("Nie można odczytać stanów: %s", it.error))
                 }
             },
         )
@@ -136,7 +136,7 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         val entity = states[id]
         if (entity == null) {
             pending.remove(id)
-            onError?.invoke("Brak połączenia, nie ustawiono wartości")
+            onError?.invoke(Lang.tr("Brak połączenia, nie ustawiono wartości"))
             changed()
             return
         }
@@ -191,7 +191,7 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         ha.command(message) { reply ->
             if (!reply.ok) {
                 AppLog.add("$domain.$service $id: ${reply.error}")
-                onError?.invoke("Nie udało się: ${reply.error}")
+                onError?.invoke(Lang.tr("Nie udało się: %s", reply.error))
             }
             done(reply.ok)
         }

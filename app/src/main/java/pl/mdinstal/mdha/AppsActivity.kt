@@ -44,7 +44,7 @@ class AppsActivity : BaseActivity() {
                 items[position].open()
             } catch (error: Exception) {
                 AppLog.add("Aplikacje: ${error.message}")
-                Toast.makeText(this, "Nie można otworzyć", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, Lang.tr("Nie można otworzyć"), Toast.LENGTH_LONG).show()
             }
         }
     }

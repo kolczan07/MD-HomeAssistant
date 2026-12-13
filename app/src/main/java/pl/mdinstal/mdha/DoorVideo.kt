@@ -83,7 +83,7 @@ class DoorVideo(
         try {
             videoLayout.visibility = View.VISIBLE
             snapshotView.visibility = View.GONE
-            onMessage("Łączenie z kamerą…")
+            onMessage(Lang.tr("Łączenie z kamerą…"))
             val library = LibVLC(app, arrayListOf("--rtsp-tcp", "--no-audio"))
             vlc = library
             val mediaPlayer = MediaPlayer(library)
@@ -172,7 +172,7 @@ class DoorVideo(
                 .header("Authorization", "Bearer ${app.prefs.token}")
                 .build()
         } catch (error: IllegalArgumentException) {
-            onMessage("Błędny adres HA")
+            onMessage(Lang.tr("Błędny adres HA"))
             return
         }
         http.newCall(request).enqueue(object : Callback {

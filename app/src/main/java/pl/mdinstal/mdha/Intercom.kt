@@ -147,9 +147,9 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         present.map { stations[it] }.joinToString(" · ") {
             val state = when {
                 it.problem.isNotEmpty() -> it.problem
-                !it.ready -> "oczekiwanie"
-                it.registered -> "zarejestrowane"
-                else -> "stacja niezarejestrowana"
+                !it.ready -> Lang.tr("oczekiwanie")
+                it.registered -> Lang.tr("zarejestrowane")
+                else -> Lang.tr("stacja niezarejestrowana")
             }
             "${name(it.slot)}: $state"
         }
@@ -212,7 +212,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         ha.command(JSONObject().put("type", "config/entity_registry/list")) { reply ->
             val list = reply.result as? JSONArray
             if (!reply.ok || list == null) {
-                fail("Nie można odczytać encji z HA: ${reply.error}")
+                fail(Lang.tr("Nie można odczytać encji z HA: %s", reply.error))
                 return@command
             }
             // Wpis integracji (jedna stacja) → jego kamery
@@ -333,7 +333,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             (next == null || next.id != own.id || next.state == "ended")
         ) {
             endMyCall()
-            say("Rozmowa zakończona")
+            say(Lang.tr("Rozmowa zakończona"))
         }
         updateRinging()
         changed()
@@ -367,7 +367,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             val other = new.firstOrNull { own != null && it.slot != own.slot }
             if (other != null) {
                 ringer.once(prefs.ringVolume, chime(other.slot))
-                say("Dzwoni: ${name(other.slot)}. Dotknij nazwy, aby przejść")
+                say(Lang.tr("Dzwoni: %s. Dotknij nazwy, aby przejść", name(other.slot)))
             }
             onRingStarted()
         } else if (rang && waiting.isEmpty()) {
@@ -427,7 +427,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
                 endMyCall()
                 // Dzwonek, którego nie udało się odebrać, nie gra od nowa
                 if (ref in waiting) loud = ref
-                say("Nie udało się odebrać: $error")
+                say(Lang.tr("Nie udało się odebrać: %s", error))
             } else if (mine == ref) {
                 startHandsFree()
             }
@@ -443,7 +443,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             return
         }
         send("reject", Ref(slot, current.id)) { ok, error ->
-            if (!ok) say("Nie udało się odrzucić: $error")
+            if (!ok) say(Lang.tr("Nie udało się odrzucić: %s", error))
         }
     }
 
@@ -453,7 +453,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             finishTest()
             return
         }
-        send("hangup", own) { ok, error -> if (!ok) say("Nie udało się rozłączyć: $error") }
+        send("hangup", own) { ok, error -> if (!ok) say(Lang.tr("Nie udało się rozłączyć: %s", error)) }
     }
 
     private fun send(action: String, ref: Ref, done: (Boolean, String) -> Unit) {
@@ -471,7 +471,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
         val slot = focus
         val station = stations[slot]
         if (station.entry.isEmpty() || !station.ready) {
-            say("Brak połączenia z domofonem")
+            say(Lang.tr("Brak połączenia z domofonem"))
             return
         }
         val name = name(slot)
@@ -499,7 +499,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
                 val audio = Base64.decode(event.optString("audio"), Base64.DEFAULT)
                 player.write(G711.decode(audio, G711.isALaw(event.optString("codec"))))
             },
-            onReply = { if (!it.ok) say("Brak dźwięku z wejścia: ${it.error}") },
+            onReply = { if (!it.ok) say(Lang.tr("Brak dźwięku z wejścia: %s", it.error)) },
         )
     }
 
@@ -540,13 +540,13 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
                         val next = if (auto) VoiceGate(prefs.micSensitivity) else null
                         gate = next
                         player.muted = !auto
-                        say(if (auto) "Możesz mówić" else "Mów teraz")
+                        say(Lang.tr(if (auto) "Możesz mówić" else "Mów teraz"))
                         microphone.start(
                             G711.isALaw(event.optString("codec")),
                             prefs.voiceMic,
                             gate = next?.let { { frame: ShortArray -> switchByVoice(it, frame) } },
                             onFrame = { ha.sendBinary(handler, it) },
-                            onError = { main.post { stopTalk(); say("Mikrofon nie działa") } },
+                            onError = { main.post { stopTalk(); say(Lang.tr("Mikrofon nie działa")) } },
                         )
                     }
                     "ended" -> {
@@ -558,7 +558,7 @@ class Intercom(private val app: App, private val ha: HaClient, private val prefs
             onReply = {
                 if (!it.ok) {
                     stopTalk()
-                    say("Wejście nie przyjmuje dźwięku: ${it.error}")
+                    say(Lang.tr("Wejście nie przyjmuje dźwięku: %s", it.error))
                 }
             },
         )

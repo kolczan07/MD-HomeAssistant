@@ -19,12 +19,14 @@ import kotlin.math.sin
  * i księżyc zostają okrągłe. Dzienne kolory są na tyle ciemne, że biały tekst jest czytelny.
  */
 object Scenes {
-    enum class Scene(val key: String, val title: String) {
+    enum class Scene(val key: String, private val polish: String) {
         HILLS("hills", "Wzgórza"),
         MOUNTAINS("mountains", "Góry"),
         FOREST("forest", "Las"),
         CITY("city", "Miasto"),
         LAKE("lake", "Jezioro");
+
+        val title: String get() = Lang.tr(polish)
 
         companion object {
             fun of(key: String) = entries.firstOrNull { it.key == key } ?: HILLS

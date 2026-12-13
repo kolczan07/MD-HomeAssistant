@@ -104,10 +104,10 @@ class MainActivity : BaseActivity() {
     private fun render() {
         if (recreateIfLookChanged()) return
         val (status, dot) = when (app.ha.status) {
-            HaClient.Status.ONLINE -> "Połączono" to R.color.online
-            HaClient.Status.CONNECTING -> "Łączenie…" to R.color.yellow
-            HaClient.Status.OFFLINE -> "Brak połączenia" to R.color.red
-            HaClient.Status.AUTH_FAILED -> "Zły token" to R.color.red
+            HaClient.Status.ONLINE -> Lang.tr("Połączono") to R.color.online
+            HaClient.Status.CONNECTING -> Lang.tr("Łączenie…") to R.color.yellow
+            HaClient.Status.OFFLINE -> Lang.tr("Brak połączenia") to R.color.red
+            HaClient.Status.AUTH_FAILED -> Lang.tr("Zły token") to R.color.red
             HaClient.Status.OFF -> "Nieskonfigurowany" to R.color.red
         }
         text(R.id.text_status, status)
@@ -138,7 +138,7 @@ class MainActivity : BaseActivity() {
         text(R.id.text_hint, if (chosen) null else "Wybierz odczyty: Ustawienia → Elementy")
         renderMini()
         val on = (known(Group.LIGHTS) + known(Group.SWITCHES)).distinctBy { it.id }.count { it.isOn }
-        text(R.id.text_lights, if (on == 0) "Światła" else "Światła ($on)")
+        text(R.id.text_lights, if (on == 0) Lang.tr("Światła") else Lang.tr("Światła (%d)", on))
     }
 
     private fun known(group: Group): List<Entity> =

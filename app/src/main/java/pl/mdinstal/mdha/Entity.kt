@@ -132,20 +132,20 @@ object Format {
 
     /** Polskie nazwy trybów termostatu i bojlera; nieznane zostają bez zmian. */
     fun mode(mode: String): String = when (mode) {
-        "off" -> "Wyłączone"
-        "on" -> "Włączone"
-        "heat" -> "Grzanie"
-        "cool" -> "Chłodzenie"
-        "heat_cool" -> "Grzanie i chłodzenie"
+        "off" -> Lang.tr("Wyłączone")
+        "on" -> Lang.tr("Włączone")
+        "heat" -> Lang.tr("Grzanie")
+        "cool" -> Lang.tr("Chłodzenie")
+        "heat_cool" -> Lang.tr("Grzanie i chłodzenie")
         "auto" -> "Auto"
-        "dry" -> "Osuszanie"
-        "fan_only" -> "Wentylator"
-        "eco" -> "Eko"
-        "electric" -> "Elektryczny"
-        "gas" -> "Gaz"
-        "heat_pump" -> "Pompa ciepła"
-        "high_demand" -> "Duże zużycie"
-        "performance" -> "Wydajny"
+        "dry" -> Lang.tr("Osuszanie")
+        "fan_only" -> Lang.tr("Wentylator")
+        "eco" -> Lang.tr("Eko")
+        "electric" -> Lang.tr("Elektryczny")
+        "gas" -> Lang.tr("Gaz")
+        "heat_pump" -> Lang.tr("Pompa ciepła")
+        "high_demand" -> Lang.tr("Duże zużycie")
+        "performance" -> Lang.tr("Wydajny")
         else -> mode
     }
 }

@@ -239,18 +239,18 @@ class IntercomActivity : BaseActivity() {
         ringing = nowRinging
         renderCameras()
         val name = intercom.name(door)
-        findViewById<TextView>(R.id.text_open).text = Doors.openLabel(name)
+        findViewById<TextView>(R.id.text_open).text = openLabel(name)
 
         title.text = when {
             phase == Intercom.Phase.RINGING -> "Dzwoni: $name"
             phase == Intercom.Phase.MINE -> "Rozmowa: $name"
-            phase == Intercom.Phase.ELSEWHERE -> "$name: odebrane na innym urządzeniu"
+            phase == Intercom.Phase.ELSEWHERE -> Lang.tr("%s: odebrane na innym urządzeniu", name)
             intercom.problem.isNotEmpty() -> intercom.problem
-            !intercom.ready -> "Brak połączenia z HA"
-            video.camera != null -> "Podgląd kamery"
-            video.door != door -> "Podgląd: ${intercom.name(video.door)}"
-            hadCall -> "Połączenie zakończone: $name"
-            else -> "Podgląd: $name"
+            !intercom.ready -> Lang.tr("Brak połączenia z HA")
+            video.camera != null -> Lang.tr("Podgląd kamery")
+            video.door != door -> Lang.tr("Podgląd: %s", intercom.name(video.door))
+            hadCall -> Lang.tr("Połączenie zakończone: %s", name)
+            else -> Lang.tr("Podgląd: %s", name)
         }
         show(answer, phase == Intercom.Phase.RINGING)
         val canTalk = intercom.ready && (phase == Intercom.Phase.MINE ||
@@ -259,17 +259,17 @@ class IntercomActivity : BaseActivity() {
         enable(talk, canTalk || intercom.talking)
         findViewById<TextView>(R.id.text_talk).text = when {
             app.prefs.autoTalk && phase == Intercom.Phase.MINE -> when {
-                !intercom.talking -> "Włącz mikrofon"
-                intercom.speaking -> "Mówisz… (wycisz)"
-                else -> "Słuchasz (wycisz)"
+                !intercom.talking -> Lang.tr("Włącz mikrofon")
+                intercom.speaking -> Lang.tr("Mówisz… (wycisz)")
+                else -> Lang.tr("Słuchasz (wycisz)")
             }
-            intercom.talking -> "Mówisz…"
-            else -> "Przytrzymaj i mów"
+            intercom.talking -> Lang.tr("Mówisz…")
+            else -> Lang.tr("Przytrzymaj i mów")
         }
         enable(findViewById(R.id.button_open), intercom.ready)
         findViewById<TextView>(R.id.text_end).text = when (phase) {
-            Intercom.Phase.RINGING -> "Odrzuć"
-            Intercom.Phase.MINE -> "Rozłącz"
+            Intercom.Phase.RINGING -> Lang.tr("Odrzuć")
+            Intercom.Phase.MINE -> Lang.tr("Rozłącz")
             else -> "Zamknij"
         }
         // Czerwony tylko wtedy, gdy przycisk kończy połączenie
@@ -403,5 +403,16 @@ class IntercomActivity : BaseActivity() {
             Intent(context, IntercomActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EXTRA_POPUP, popup)
+    }
+
+    /** Podpis przycisku otwierania; angielskie nazwy domyślne też dostają krótką formę. */
+    private fun openLabel(name: String): String {
+        val key = when (name.trim().lowercase()) {
+            "door" -> "drzwi"
+            "gate" -> "furtka"
+            else -> name
+        }
+        val label = Doors.openLabel(key)
+        return if (label.startsWith("Otwórz: ")) Lang.tr("Otwórz: %s", name.trim()) else Lang.tr(label)
     }
 }

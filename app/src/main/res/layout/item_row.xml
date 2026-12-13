@@ -31,7 +31,7 @@
                 style="@style/Round"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:contentDescription="Mniej"
+                android:contentDescription="@string/less"
                 android:text="−"
                 android:textSize="22sp" />
 
@@ -40,7 +40,7 @@
                 style="@style/Round"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:contentDescription="Więcej"
+                android:contentDescription="@string/more"
                 android:text="+"
                 android:layout_marginStart="8dp"
                 android:textSize="22sp" />

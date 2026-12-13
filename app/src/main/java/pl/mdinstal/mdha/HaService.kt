@@ -16,6 +16,10 @@ import android.provider.Settings
 
 /** Usługa w tle: trzyma połączenie z HA i wyciąga ekran domofonu przy dzwonku. */
 class HaService : Service() {
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(Locales.wrap(base))
+    }
+
     private val app get() = application as App
     private val main = Handler(Looper.getMainLooper())
     private var cpuLock: PowerManager.WakeLock? = null
@@ -71,7 +75,7 @@ class HaService : Service() {
         val notification = Notification.Builder(this, CHANNEL_RING)
             .setSmallIcon(R.drawable.ic_door)
             .setContentTitle("Dzwoni: ${app.intercom.caller}")
-            .setContentText("Dotknij, aby zobaczyć")
+            .setContentText(Lang.tr("Dotknij, aby zobaczyć"))
             .setCategory(Notification.CATEGORY_CALL)
             .setContentIntent(pending)
             .setFullScreenIntent(pending, true)
@@ -105,7 +109,7 @@ class HaService : Service() {
 
     private fun createChannels() {
         notifications().createNotificationChannel(
-            NotificationChannel(CHANNEL_SERVICE, "Połączenie z HA", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_SERVICE, Lang.tr("Połączenie z HA"), NotificationManager.IMPORTANCE_LOW)
         )
         val ring = NotificationChannel(CHANNEL_RING, "Dzwonek", NotificationManager.IMPORTANCE_HIGH)
         // Dźwięk gra aplikacja, powiadomienie ma być ciche

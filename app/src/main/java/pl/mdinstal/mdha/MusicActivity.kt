@@ -167,7 +167,7 @@ class MusicActivity : EntityScreen() {
             R.id.text_track,
             when {
                 id == null -> "Zaznacz odtwarzacz w ustawieniach"
-                !usable -> "Odtwarzacz niedostępny"
+                !usable -> Lang.tr("Odtwarzacz niedostępny")
                 title != null -> title
                 else -> "Nic nie gra"
             },
@@ -263,7 +263,7 @@ class MusicActivity : EntityScreen() {
         val mine = ++request
         val list = findViewById<ListView>(R.id.list_library)
         list.adapter = null
-        message("Pobieram listę…")
+        message(Lang.tr("Pobieram listę…"))
         app.ha.command(JSONObject().put("type", "config/entity_registry/list")) { registry ->
             if (mine != request) return@command
             val entities = registry.result as? JSONArray
@@ -294,7 +294,7 @@ class MusicActivity : EntityScreen() {
                 val items = (reply.result as? JSONObject)
                     ?.optJSONObject("response")?.optJSONArray("items")
                 if (!reply.ok || items == null) {
-                    message("Nie można pobrać listy: ${reply.error}")
+                    message(Lang.tr("Nie można pobrać listy: %s", reply.error))
                     return@command
                 }
                 val rows = (0 until items.length()).map {

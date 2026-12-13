@@ -5,13 +5,15 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /** Klasyczne dzwonki generowane w aplikacji, więc nie zależą od dźwięków systemu. */
-enum class Chime(val key: String, val title: String) {
+enum class Chime(val key: String, private val polish: String) {
     DING_DONG("ding_dong", "Ding-dong"),
     WESTMINSTER("westminster", "Westminster"),
     TRIPLE("triple", "Trzy tony"),
     GONG("gong", "Gong"),
     MECHANICAL("mechanical", "Mechaniczny"),
     PHONE("phone", "Telefon");
+
+    val title: String get() = Lang.tr(polish)
 
     /** Jeden przebieg razem z przerwą na końcu; dzwonek powtarza go w pętli. */
     fun samples(rate: Int): ShortArray = when (this) {

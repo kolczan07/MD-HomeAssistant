@@ -44,6 +44,14 @@ class LocalPlayer(private val app: App) {
     private val volume by lazy { MonitorVolume(AndroidVolume(app)) }
     private val http = OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build()
 
+    /** Stan w języku interfejsu; [status] zostaje po polsku. */
+    val statusText: String
+        get() = when {
+            status.startsWith("połączony z ") -> Lang.tr("połączony z %s", status.removePrefix("połączony z "))
+            status.startsWith("błąd: ") -> Lang.tr("błąd: %s", status.removePrefix("błąd: "))
+            else -> Lang.tr(status)
+        }
+
     /** Opis stanu do pokazania w ustawieniach. */
     var status = "wyłączony"
         private set

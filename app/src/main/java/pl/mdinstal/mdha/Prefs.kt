@@ -19,7 +19,7 @@ class Prefs(context: Context) {
         private val prefix = if (slot == 0) "door" else "door${slot + 1}"
 
         var name: String
-            get() = text("${prefix}_name").ifEmpty { Doors.defaultName(slot) }
+            get() = text("${prefix}_name").ifEmpty { Lang.tr(Doors.defaultName(slot)) }
             set(value) = put("${prefix}_name", value.trim().take(20))
 
         var host: String
@@ -89,6 +89,14 @@ class Prefs(context: Context) {
         put("selection_${group.key}", ids.joinToString("\n"))
 
     /** Motyw kolorystyczny, patrz [Themes.Base]. */
+    /** Język interfejsu: „pl” (domyślnie) albo „en”. */
+    var language: String
+        get() = if (text("language") == "en") "en" else "pl"
+        set(value) {
+            put("language", value)
+            Lang.code = value
+        }
+
     var theme: String
         get() = text("theme").ifEmpty { Themes.Base.NAVY.key }
         set(value) = put("theme", value)

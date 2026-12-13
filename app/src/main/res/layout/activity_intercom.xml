@@ -20,7 +20,7 @@
             android:id="@+id/snapshot"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:contentDescription="Obraz z kamery"
+            android:contentDescription="@string/camera_picture"
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
@@ -120,7 +120,7 @@
 
             <TextView
                 style="@style/ActionText"
-                android:text="Odbierz"
+                android:text="@string/answer"
                 android:textColor="@color/on_green" />
         </LinearLayout>
 
@@ -139,7 +139,7 @@
             <TextView
                 android:id="@+id/text_talk"
                 style="@style/ActionText"
-                android:text="Przytrzymaj i mów"
+                android:text="@string/hold_to_talk"
                 android:textColor="?attr/mdOnDock" />
         </LinearLayout>
 
@@ -158,7 +158,7 @@
             <TextView
                 android:id="@+id/text_open"
                 style="@style/ActionText"
-                android:text="Otwórz"
+                android:text="@string/unlock"
                 android:textColor="?attr/mdOnAccent" />
         </LinearLayout>
 
@@ -177,7 +177,7 @@
             <TextView
                 android:id="@+id/text_end"
                 style="@style/ActionText"
-                android:text="Zamknij"
+                android:text="@string/close"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
     </LinearLayout>

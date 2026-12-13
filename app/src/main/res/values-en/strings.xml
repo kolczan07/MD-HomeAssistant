@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name" translatable="false">MD Home</string>
+    <string name="less">Less</string>
+    <string name="more">More</string>
+    <string name="camera_picture">Camera picture</string>
+    <string name="answer">Answer</string>
+    <string name="hold_to_talk">Hold to talk</string>
+    <string name="unlock">Open</string>
+    <string name="close">Close</string>
+    <string name="settings">Settings</string>
+    <string name="connection">Connection</string>
+    <string name="doorphone">Doorphone</string>
+    <string name="ringtone">Ringtone</string>
+    <string name="items">Items</string>
+    <string name="music">Music</string>
+    <string name="appearance">Appearance</string>
+    <string name="system">System</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="ha_address">Home Assistant address</string>
+    <string name="ha_token">Long-lived HA token</string>
+    <string name="web_panel_option">Web panel (phone or computer)</string>
+    <string name="first_entrance">First entrance</string>
+    <string name="name">Name</string>
+    <string name="station_ip">Station IP</string>
+    <string name="hint_stills_via_ha">empty = stills via HA</string>
+    <string name="user">User</string>
+    <string name="password">Password</string>
+    <string name="lock_number">Lock number</string>
+    <string name="second_entrance">Second entrance (second station added in HA)</string>
+    <string name="smaller_stream">Smaller video stream</string>
+    <string name="echo_cancel">Echo cancellation</string>
+    <string name="hands_free">Hands-free talking</string>
+    <string name="mic_sensitivity">Microphone sensitivity (hands-free)</string>
+    <string name="chime_hint">Tap to choose and listen. Your choice is saved immediately.</string>
+    <string name="ring_volume">Ringtone volume</string>
+    <string name="ring_test">Test: ring in 10 s</string>
+    <string name="items_hint">Lights, switches, heating, hot water, players and cameras. The home screen readings come from the “Outside”, “Heating” and “Hot water” groups.</string>
+    <string name="choose_items">Choose what to show</string>
+    <string name="monitor_speaker">Monitor as a Music Assistant speaker</string>
+    <string name="speaker_name">Speaker name</string>
+    <string name="ma_address">Music Assistant address</string>
+    <string name="hint_ma_address">empty = Home Assistant address</string>
+    <string name="pairing_code">Pairing code</string>
+    <string name="changes_immediate">Changes apply immediately.</string>
+    <string name="theme">Theme</string>
+    <string name="accent_color">Accent color</string>
+    <string name="home_wallpaper">Home screen wallpaper</string>
+    <string name="remove_photo">Remove photo from the monitor</string>
+    <string name="wallpaper_everywhere">Wallpaper on the other screens too (dimmed)</string>
+    <string name="allow_mic">Allow microphone</string>
+    <string name="allow_popup">Allow pop-up screen</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="download_debug">Download debug version</string>
+    <string name="save_connect">Save and connect</string>
+    <string name="select_in_settings">Select items in settings.</string>
+    <string name="cover">Cover</string>
+    <string name="previous">Previous</string>
+    <string name="play">Play</string>
+    <string name="next">Next</string>
+    <string name="lights">Lights</string>
+    <string name="heating">Heating</string>
+    <string name="apps">Apps</string>
+    <string name="playlists">Playlists</string>
+    <string name="radio">Radio</string>
+    <string name="quieter">Quieter</string>
+    <string name="louder">Louder</string>
+    <string name="nothing_here">Nothing here yet.
+Select lights or switches in settings.</string>
+    <string name="what_to_show">What to show on the monitor</string>
+    <string name="search_by_name">Search by name</string>
+    <string name="language">Language</string>
+</resources>

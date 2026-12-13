@@ -1,5 +1,6 @@
 package pl.mdinstal.mdha.web
 
+import pl.mdinstal.mdha.Lang
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -40,7 +41,15 @@ class PanelRouter(
             return text(403, "Otwórz panel po adresie IP monitora.")
         }
         if (request.method == "GET") {
-            FILES[request.path]?.let { (name, type) -> return Response(200, type, asset(name)) }
+            FILES[request.path]?.let { (name, type) ->
+                var content = asset(name)
+                // Panel czyta język z <html lang>; polski jest domyślny
+                if (name == "index.html" && Lang.isEnglish) {
+                    content = String(content, Charsets.UTF_8)
+                        .replace("<html lang=\"pl\">", "<html lang=\"en\">").toByteArray()
+                }
+                return Response(200, type, content)
+            }
         }
         if (!request.path.startsWith("/api/")) return text(404, "Nie ma takiej strony")
         val session = request.cookie(COOKIE)
@@ -74,13 +83,13 @@ class PanelRouter(
             "POST password" -> signIn(auth.change(body.optString("old"), body.optString("password")))
             "GET config" -> json(backend.config())
             "POST config" -> backend.save(body)?.let { error(400, it) }
-                ?: json(JSONObject().put("message", "Zapisano"))
+                ?: json(JSONObject().put("message", Lang.tr("Zapisano")))
             "GET entities" -> json(backend.entities())
             "GET wallpaper" -> backend.wallpaper()
                 ?.let { Response(200, "image/jpeg", it) } ?: error(404, "Nie ma zdjęcia")
             "POST wallpaper" -> if (request.bytes.isEmpty()) error(400, "Nie wysłano zdjęcia")
             else backend.wallpaperSave(request.bytes)?.let { error(400, it) }
-                ?: json(JSONObject().put("message", "Zdjęcie zapisane"))
+                ?: json(JSONObject().put("message", Lang.tr("Zdjęcie zapisane")))
             "GET diagnostics" -> json(backend.diagnostics())
             "GET logs" -> Response(
                 200, "text/plain; charset=utf-8", backend.logs().toByteArray(),
@@ -109,11 +118,11 @@ class PanelRouter(
 
     private fun error(status: Int, message: String) = Response(
         status, "application/json; charset=utf-8",
-        JSONObject().put("error", message).toString().toByteArray(),
+        JSONObject().put("error", Lang.tr(message)).toString().toByteArray(),
     )
 
     private fun text(status: Int, message: String) =
-        Response(status, "text/plain; charset=utf-8", message.toByteArray())
+        Response(status, "text/plain; charset=utf-8", Lang.tr(message).toByteArray())
 
     companion object {
         const val COOKIE = "mdh_session"

@@ -1,3 +1,72 @@
 <resources>
-    <string name="app_name">MD Home</string>
+    <string name="app_name" translatable="false">MD Home</string>
+    <string name="less">Mniej</string>
+    <string name="more">Więcej</string>
+    <string name="camera_picture">Obraz z kamery</string>
+    <string name="answer">Odbierz</string>
+    <string name="hold_to_talk">Przytrzymaj i mów</string>
+    <string name="unlock">Otwórz</string>
+    <string name="close">Zamknij</string>
+    <string name="settings">Ustawienia</string>
+    <string name="connection">Połączenie</string>
+    <string name="doorphone">Domofon</string>
+    <string name="ringtone">Dzwonek</string>
+    <string name="items">Elementy</string>
+    <string name="music">Muzyka</string>
+    <string name="appearance">Wygląd</string>
+    <string name="system">System</string>
+    <string name="diagnostics">Diagnostyka</string>
+    <string name="ha_address">Adres Home Assistant</string>
+    <string name="ha_token">Długoterminowy token HA</string>
+    <string name="web_panel_option">Panel WWW (telefon lub komputer)</string>
+    <string name="first_entrance">Pierwsze wejście</string>
+    <string name="name">Nazwa</string>
+    <string name="station_ip">IP stacji</string>
+    <string name="hint_stills_via_ha">puste = zdjęcia przez HA</string>
+    <string name="user">Użytkownik</string>
+    <string name="password">Hasło</string>
+    <string name="lock_number">Numer zamka</string>
+    <string name="second_entrance">Drugie wejście (druga stacja dodana w HA)</string>
+    <string name="smaller_stream">Mniejszy strumień wideo</string>
+    <string name="echo_cancel">Usuwanie echa</string>
+    <string name="hands_free">Rozmowa bez przycisku</string>
+    <string name="mic_sensitivity">Czułość mikrofonu (bez przycisku)</string>
+    <string name="chime_hint">Dotknij, aby wybrać i usłyszeć. Wybór zapisuje się od razu.</string>
+    <string name="ring_volume">Głośność dzwonka</string>
+    <string name="ring_test">Test: dzwonek za 10 s</string>
+    <string name="items_hint">Światła, przełączniki, ogrzewanie, ciepła woda, odtwarzacze i kamery. Odczyty na ekranie głównym biorą się z grup „Na dworze”, „Ogrzewanie” i „CWU”.</string>
+    <string name="choose_items">Wybierz, co pokazywać</string>
+    <string name="monitor_speaker">Monitor jako głośnik Music Assistant</string>
+    <string name="speaker_name">Nazwa głośnika</string>
+    <string name="ma_address">Adres Music Assistant</string>
+    <string name="hint_ma_address">puste = adres Home Assistant</string>
+    <string name="pairing_code">Kod parowania</string>
+    <string name="changes_immediate">Zmiany działają od razu.</string>
+    <string name="theme">Motyw</string>
+    <string name="accent_color">Kolor akcentu</string>
+    <string name="home_wallpaper">Tapeta ekranu głównego</string>
+    <string name="remove_photo">Usuń zdjęcie z monitora</string>
+    <string name="wallpaper_everywhere">Tapeta także na pozostałych ekranach (przyciemniona)</string>
+    <string name="allow_mic">Zezwól na mikrofon</string>
+    <string name="allow_popup">Zezwól na wyskakujący ekran</string>
+    <string name="check_updates">Sprawdź aktualizacje</string>
+    <string name="download_debug">Pobierz wersję debug</string>
+    <string name="save_connect">Zapisz i połącz</string>
+    <string name="select_in_settings">Zaznacz elementy w ustawieniach.</string>
+    <string name="cover">Okładka</string>
+    <string name="previous">Poprzedni</string>
+    <string name="play">Graj</string>
+    <string name="next">Następny</string>
+    <string name="lights">Światła</string>
+    <string name="heating">Ogrzewanie</string>
+    <string name="apps">Aplikacje</string>
+    <string name="playlists">Playlisty</string>
+    <string name="radio">Radio</string>
+    <string name="quieter">Ciszej</string>
+    <string name="louder">Głośniej</string>
+    <string name="nothing_here">Nic tu jeszcze nie ma.
+Zaznacz światła lub przełączniki w ustawieniach.</string>
+    <string name="what_to_show">Co pokazywać na monitorze</string>
+    <string name="search_by_name">Szukaj po nazwie</string>
+    <string name="language">Język</string>
 </resources>

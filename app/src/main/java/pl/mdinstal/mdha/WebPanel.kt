@@ -246,16 +246,16 @@ class WebPanel(private val app: App) : PanelBackend {
                 .put(
                     "Home Assistant",
                     when (app.ha.status) {
-                        HaClient.Status.ONLINE -> "połączono"
-                        HaClient.Status.CONNECTING -> "łączenie"
-                        HaClient.Status.OFFLINE -> "brak połączenia"
-                        HaClient.Status.AUTH_FAILED -> "zły token"
-                        HaClient.Status.OFF -> "wyłączone"
+                        HaClient.Status.ONLINE -> Lang.tr("połączono")
+                        HaClient.Status.CONNECTING -> Lang.tr("łączenie")
+                        HaClient.Status.OFFLINE -> Lang.tr("brak połączenia")
+                        HaClient.Status.AUTH_FAILED -> Lang.tr("zły token")
+                        HaClient.Status.OFF -> Lang.tr("wyłączone")
                     },
                 )
-                .put("Domofon", intercom.statusText())
-                .put("Głośnik", app.localPlayer.status)
-                .put("Aktualizacja", update)
+                .put(Lang.tr("Domofon"), intercom.statusText())
+                .put(Lang.tr("Głośnik"), app.localPlayer.statusText)
+                .put(Lang.tr("Aktualizacja"), Lang.tr(update))
         }
         return Diagnostics.system(app)
             .put("status", live)
@@ -274,10 +274,10 @@ class WebPanel(private val app: App) : PanelBackend {
                 for (key in values.keys()) appendLine("$key: ${values.get(key)}")
                 appendLine()
             }
-            appendLine("== pamięć (najnowsze na górze) ==")
+            appendLine(Lang.tr("== pamięć (najnowsze na górze) =="))
             app.memory.lines.asReversed().forEach { appendLine(it) }
             appendLine()
-            appendLine("== dziennik ==")
+            appendLine(Lang.tr("== dziennik =="))
             appendLine(data.getString("log"))
             appendLine()
             appendLine("== ostatnia awaria ==")
@@ -288,14 +288,14 @@ class WebPanel(private val app: App) : PanelBackend {
     override fun action(name: String): String? = when (name) {
         "reconnect" -> onMain {
             app.reconnect()
-            "Łączę ponownie"
+            Lang.tr("Łączę ponownie")
         }
         "test_ring" -> onMain {
             HaService.testRing(app)
             "Dzwonek za 10 s"
         }
         "clear_cache" -> if (updating) {
-            "Trwa pobieranie aktualizacji, spróbuj później"
+            Lang.tr("Trwa pobieranie aktualizacji, spróbuj później")
         } else {
             val folder = app.cacheDir
             val before = Diagnostics.size(folder)
@@ -308,11 +308,11 @@ class WebPanel(private val app: App) : PanelBackend {
             Wallpaper.clear(app)
             if (app.prefs.wallpaperMode == "photo") app.prefs.wallpaperMode = "scene"
             app.settingsChanged()
-            "Usunięto zdjęcie"
+            Lang.tr("Usunięto zdjęcie")
         }
         "clear_crash" -> {
             app.prefs.lastCrash = ""
-            "Usunięto zapis ostatniej awarii"
+            Lang.tr("Usunięto zapis ostatniej awarii")
         }
         "show_app" -> onMain {
             open(Intent(app, MainActivity::class.java))
@@ -327,13 +327,13 @@ class WebPanel(private val app: App) : PanelBackend {
         "launcher_off" -> onMain {
             Launcher.setEnabled(app, false)
             app.settingsChanged()
-            "Przywrócono ekran startowy monitora"
+            Lang.tr("Przywrócono ekran startowy monitora")
         }
         "launcher_on" -> onMain {
             app.prefs.crashTimes = emptyList()
             Launcher.setEnabled(app, true)
             app.settingsChanged()
-            "Włączono. Jeśli monitor zapyta, wybierz na nim MD Home."
+            Lang.tr("Włączono. Jeśli monitor zapyta, wybierz na nim MD Home.")
         }
         "check_update" -> startUpdate(debug = false, install = false)
         "install_update" -> startUpdate(debug = false, install = true)
@@ -348,11 +348,11 @@ class WebPanel(private val app: App) : PanelBackend {
                 AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + 3_000, pending
             )
             main.postDelayed({ exitProcess(0) }, 1_000)
-            "Restartuję aplikację. Odśwież stronę za chwilę."
+            Lang.tr("Restartuję aplikację. Odśwież stronę za chwilę.")
         }
         else -> Chime.entries.firstOrNull { name == "preview_ring_${it.key}" }?.let { chime ->
             onMain {
-                if (app.intercom.previewRing(chime)) "Gram na monitorze: ${chime.title}"
+                if (app.intercom.previewRing(chime)) Lang.tr("Gram na monitorze: %s", chime.title)
                 else "Trwa dzwonek lub rozmowa"
             }
         }
@@ -365,15 +365,17 @@ class WebPanel(private val app: App) : PanelBackend {
     private fun attempt(block: () -> Unit): String = try {
         block()
         // Android bez zgody na nakładkę po cichu blokuje otwieranie ekranów z tła
-        if (Settings.canDrawOverlays(app)) "Wysłano na monitor"
-        else "Wysłano, ale bez zgody „Wyświetlanie nad innymi” monitor może to zablokować"
+        Lang.tr(
+            if (Settings.canDrawOverlays(app)) "Wysłano na monitor"
+            else "Wysłano, ale bez zgody „Wyświetlanie nad innymi” monitor może to zablokować"
+        )
     } catch (error: Exception) {
-        "Nie udało się: ${error.message}"
+        Lang.tr("Nie udało się: %s", error.message)
     }
 
     @Synchronized
     private fun startUpdate(debug: Boolean, install: Boolean): String {
-        if (updating) return "Aktualizacja już trwa: $update"
+        if (updating) return Lang.tr("Aktualizacja już trwa: %s", Lang.tr(update))
         updating = true
         update = "sprawdzam…"
         thread(name = "web-update") {
@@ -383,33 +385,35 @@ class WebPanel(private val app: App) : PanelBackend {
                 when {
                     info == null -> update = "nie ma wydania"
                     !debug && !Updater.isNewer(info.version, local) ->
-                        update = "masz najnowszą wersję ($local)"
-                    !install -> update = "dostępna wersja ${info.version}"
+                        update = Lang.tr("masz najnowszą wersję (%s)", local)
+                    !install -> update = Lang.tr("dostępna wersja %s", info.version)
                     else -> {
-                        val apk: File = Updater.download(app, info) { update = "pobieranie $it%" }
+                        val apk: File = Updater.download(app, info) { update = Lang.tr("pobieranie %d%%", it) }
                         main.post {
                             update = try {
                                 Updater.install(app, apk)
                                 if (Settings.canDrawOverlays(app)) {
-                                    "pobrano, potwierdź instalację na monitorze"
+                                    Lang.tr("pobrano, potwierdź instalację na monitorze")
                                 } else {
-                                    "pobrano, ale bez zgody „Wyświetlanie nad innymi” " +
-                                        "instalator może się nie otworzyć"
+                                    Lang.tr(
+                                        "pobrano, ale bez zgody „Wyświetlanie nad innymi” " +
+                                            "instalator może się nie otworzyć"
+                                    )
                                 }
                             } catch (error: Exception) {
-                                "instalator: ${error.message}"
+                                Lang.tr("instalator: %s", error.message)
                             }
                         }
                     }
                 }
             } catch (error: Exception) {
-                update = "błąd: ${error.message}"
+                update = Lang.tr("błąd: %s", error.message)
                 AppLog.add("Aktualizacja: ${error.message}")
             } finally {
                 updating = false
             }
         }
-        return "Rozpoczęto. Postęp widać w diagnostyce."
+        return Lang.tr("Rozpoczęto. Postęp widać w diagnostyce.")
     }
 
     /** Wykonuje na wątku głównym i czeka na wynik. */

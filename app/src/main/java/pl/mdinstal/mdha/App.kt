@@ -1,8 +1,8 @@
 package pl.mdinstal.mdha
 
 import android.app.Application
+import android.content.Context
 import android.content.ComponentCallbacks2
-import java.util.Locale
 import kotlin.concurrent.thread
 
 /** Wspólne obiekty aplikacji: ustawienia, połączenie z HA, domofon i stany encji. */
@@ -38,10 +38,13 @@ class App : Application() {
         onLookChanged?.invoke()
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Locales.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
-        // Data i godzina po polsku niezależnie od języka systemu monitora
-        Locale.setDefault(Locale("pl", "PL"))
+        // Język interfejsu wybiera się w ustawieniach, nie zależy od języka systemu monitora
         prefs = Prefs(this)
         installCrashLogger()
         AppLog.add("Start aplikacji")

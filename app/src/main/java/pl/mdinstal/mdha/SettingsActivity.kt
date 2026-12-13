@@ -65,17 +65,17 @@ class SettingsActivity : BaseActivity() {
         setUpLook()
         load()
         findViewById<TextView>(R.id.text_update).text =
-            "Wersja ${packageManager.getPackageInfo(packageName, 0).versionName}"
+            Lang.tr("Wersja %s", packageManager.getPackageInfo(packageName, 0).versionName)
         click(R.id.button_back) { finish() }
         click(R.id.button_save) {
             save()
-            toast("Zapisano, łączę z Home Assistant")
+            toast(Lang.tr("Zapisano, łączę z Home Assistant"))
         }
         click(R.id.button_phone) { showWebPanel() }
         click(R.id.button_test) {
             save()
             HaService.testRing(this)
-            toast("Dzwonek za 10 s. Wróć teraz na ekran startowy monitora.")
+            toast(Lang.tr("Dzwonek za 10 s. Wróć teraz na ekran startowy monitora."))
         }
         click(R.id.button_microphone) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
@@ -160,6 +160,19 @@ class SettingsActivity : BaseActivity() {
 
     // Wygląd zmienia się od razu, bez przycisku „Zapisz”
     private fun setUpLook() {
+        // Nazwy języków zostają we własnych językach, żeby dało się je rozpoznać
+        val languages = findViewById<LinearLayout>(R.id.look_language)
+        for ((code, title) in listOf("pl" to "Polski", "en" to "English")) {
+            val button = layoutInflater.inflate(R.layout.item_chime, languages, false) as Button
+            button.text = title
+            button.setOnClickListener {
+                if (app.prefs.language == code) return@setOnClickListener
+                app.prefs.language = code
+                recreate()
+            }
+            mark(button, app.prefs.language == code)
+            languages.addView(button)
+        }
         val themes = findViewById<LinearLayout>(R.id.look_themes)
         for (base in Themes.Base.entries) {
             val button = layoutInflater.inflate(R.layout.item_chime, themes, false) as Button
@@ -199,7 +212,7 @@ class SettingsActivity : BaseActivity() {
             accents.addView(row)
         }
         val scenes = findViewById<LinearLayout>(R.id.look_scenes)
-        val choices = Scenes.Scene.entries.map { it.key to it.title } + (PHOTO to "Własne zdjęcie")
+        val choices = Scenes.Scene.entries.map { it.key to it.title } + (PHOTO to Lang.tr("Własne zdjęcie"))
         for (items in choices.chunked(3)) {
             val row = LinearLayout(this)
             for ((key, title) in items) {
@@ -219,14 +232,14 @@ class SettingsActivity : BaseActivity() {
         }
         findViewById<CheckBox>(R.id.check_wallpaper_everywhere).setOnClickListener {
             app.prefs.wallpaperEverywhere = (it as CheckBox).isChecked
-            toast("Tapeta na pozostałych ekranach pojawi się po ich ponownym otwarciu")
+            toast(Lang.tr("Tapeta na pozostałych ekranach pojawi się po ich ponownym otwarciu"))
         }
     }
 
     private fun chooseWallpaper(key: String) {
         if (key == PHOTO) {
             if (!Wallpaper.hasPhoto(this)) {
-                toast("Zdjęcie wgrasz w panelu WWW, w zakładce „Wygląd”")
+                toast(Lang.tr("Zdjęcie wgrasz w panelu WWW, w zakładce „Wygląd”"))
                 return
             }
             app.prefs.wallpaperMode = "photo"
@@ -255,9 +268,9 @@ class SettingsActivity : BaseActivity() {
         }
         val address = WebPanel.addresses()
         findViewById<TextView>(R.id.text_photo_hint).text = when {
-            Wallpaper.hasPhoto(this) -> "Własne zdjęcie jest wgrane."
-            address != null -> "Własne zdjęcie wgrasz w panelu WWW, zakładka „Wygląd”: $address"
-            else -> "Własne zdjęcie wgrasz w panelu WWW (wymaga sieci monitora)."
+            Wallpaper.hasPhoto(this) -> Lang.tr("Własne zdjęcie jest wgrane.")
+            address != null -> Lang.tr("Własne zdjęcie wgrasz w panelu WWW, zakładka „Wygląd”: %s", address)
+            else -> Lang.tr("Własne zdjęcie wgrasz w panelu WWW (wymaga sieci monitora).")
         }
         findViewById<View>(R.id.button_photo_remove).visibility =
             if (Wallpaper.hasPhoto(this)) View.VISIBLE else View.GONE
@@ -270,7 +283,7 @@ class SettingsActivity : BaseActivity() {
         app.prefs.door(chimeDoor).chime = chime.key
         markChimes()
         val volume = findViewById<SeekBar>(R.id.seek_volume).progress
-        if (!app.intercom.previewRing(chime, volume)) toast("Odsłuch po zakończeniu rozmowy")
+        if (!app.intercom.previewRing(chime, volume)) toast(Lang.tr("Odsłuch po zakończeniu rozmowy"))
     }
 
     private fun markChimes() {
@@ -356,47 +369,43 @@ class SettingsActivity : BaseActivity() {
     private fun showPairing() {
         val token = app.prefs.pairingToken
         val message = if (token.isEmpty()) {
-            "Kodu jeszcze nie ma. Włącz „Monitor jako głośnik”, naciśnij „Zapisz” i poczekaj, " +
-                "aż stan pokaże połączenie."
+            Lang.tr("Kodu jeszcze nie ma. Włącz „Monitor jako głośnik”, naciśnij „Zapisz” i poczekaj, aż stan pokaże połączenie.")
         } else {
-            "1. W Music Assistant: Ustawienia → Odtwarzacze → ${app.prefs.playerName} → " +
-                "konfiguracja (parowanie).\n" +
-                "2. Wklej kod. Skopiujesz go w panelu WWW, w zakładce „Muzyka”.\n\n$token"
+            Lang.tr("1. W Music Assistant: Ustawienia → Odtwarzacze → %s → konfiguracja (parowanie).\n", app.prefs.playerName) +
+                Lang.tr("2. Wklej kod. Skopiujesz go w panelu WWW, w zakładce „Muzyka”.\n\n%s", token)
         }
         AlertDialog.Builder(this)
-            .setTitle("Parowanie z Music Assistant")
+            .setTitle(Lang.tr("Parowanie z Music Assistant"))
             .setMessage(message)
-            .setPositiveButton("Zamknij", null)
+            .setPositiveButton(Lang.tr("Zamknij"), null)
             .show()
     }
 
     private fun switchHome() {
         if (Launcher.isEnabled(this)) {
             Launcher.setEnabled(this, false)
-            toast("Przywrócono ekran startowy monitora")
+            toast(Lang.tr("Przywrócono ekran startowy monitora"))
             renderDiagnostics()
             return
         }
         AlertDialog.Builder(this)
-            .setTitle("MD Home jako ekran startowy")
+            .setTitle(Lang.tr("MD Home jako ekran startowy"))
             .setMessage(
-                "Monitor będzie startował od razu w MD Home. Fabryczny ekran i inne aplikacje " +
-                    "otworzysz przyciskiem „Aplikacje”. Wyłączysz to tutaj; po serii awarii " +
-                    "wyłączy się samo."
+                Lang.tr("Monitor będzie startował od razu w MD Home. Fabryczny ekran i inne aplikacje otworzysz przyciskiem „Aplikacje”. Wyłączysz to tutaj; po serii awarii wyłączy się samo.")
             )
-            .setPositiveButton("Włącz") { _, _ ->
+            .setPositiveButton(Lang.tr("Włącz")) { _, _ ->
                 app.prefs.crashTimes = emptyList()
                 Launcher.setEnabled(this, true)
                 // System potrzebuje chwili, aby zauważyć nowy ekran startowy
                 main.postDelayed({ if (!isDestroyed) Launcher.askToBeDefault(this) }, 500)
             }
-            .setNegativeButton("Anuluj", null)
+            .setNegativeButton(Lang.tr("Anuluj"), null)
             .show()
     }
 
     private fun findUpdate(debug: Boolean) {
         val status = findViewById<TextView>(R.id.text_update)
-        status.text = if (debug) "Szukam pliku debug…" else "Sprawdzam…"
+        status.text = if (debug) Lang.tr("Szukam pliku debug…") else Lang.tr("Sprawdzam…")
         val local = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         thread(name = "update-check") {
             val result = runCatching { if (debug) Updater.latestDebug() else Updater.latest() }
@@ -406,14 +415,14 @@ class SettingsActivity : BaseActivity() {
                 val error = result.exceptionOrNull()
                 if (error != null) AppLog.add("Aktualizacja: ${error.message}")
                 status.text = when {
-                    error != null -> "Nie udało się sprawdzić: ${error.message ?: "brak sieci"}"
-                    info == null -> if (debug) "Nie ma wydania debug" else "Nie ma jeszcze żadnego wydania"
+                    error != null -> Lang.tr("Nie udało się sprawdzić: %s", error.message ?: Lang.tr("brak sieci"))
+                    info == null -> Lang.tr(if (debug) "Nie ma wydania debug" else "Nie ma jeszcze żadnego wydania")
                     !debug && !Updater.isNewer(info.version, local) ->
-                        "Masz najnowszą wersję ($local)"
-                    else -> "Wersja $local"
+                        Lang.tr("Masz najnowszą wersję (%s)", local)
+                    else -> Lang.tr("Wersja %s", local)
                 }
                 if (info != null && (debug || Updater.isNewer(info.version, local))) {
-                    if (debug) UpdateDialog.show(this, info, "Wersja debug")
+                    if (debug) UpdateDialog.show(this, info, Lang.tr("Wersja debug"))
                     else UpdateDialog.show(this, info)
                 }
             }
@@ -423,25 +432,25 @@ class SettingsActivity : BaseActivity() {
     private fun showWebPanel() {
         val address = WebPanel.addresses()
         if (!app.web.start() || address == null) {
-            toast("Nie można uruchomić panelu. Sprawdź sieć monitora.")
+            toast(Lang.tr("Nie można uruchomić panelu. Sprawdź sieć monitora."))
             return
         }
         val auth = app.web.auth
         val access = when {
-            auth.open -> "Panel działa bez hasła."
-            auth.configured -> "Zaloguj się swoim hasłem."
-            else -> "Ustaw hasło albo wybierz pracę bez hasła, tutaj lub w przeglądarce."
+            auth.open -> Lang.tr("Panel działa bez hasła.")
+            auth.configured -> Lang.tr("Zaloguj się swoim hasłem.")
+            else -> Lang.tr("Ustaw hasło albo wybierz pracę bez hasła, tutaj lub w przeglądarce.")
         }
         val hasPassword = auth.configured && !auth.open
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Panel WWW")
-            .setMessage("Będąc w tej samej sieci, otwórz w przeglądarce:\n\n$address\n\n$access")
-            .setPositiveButton(if (hasPassword) "Zmień hasło" else "Ustaw hasło") { _, _ ->
+            .setTitle(Lang.tr("Panel WWW"))
+            .setMessage(Lang.tr("Będąc w tej samej sieci, otwórz w przeglądarce:\n\n%s\n\n%s", address, access))
+            .setPositiveButton(Lang.tr(if (hasPassword) "Zmień hasło" else "Ustaw hasło")) { _, _ ->
                 askPassword()
             }
-            .setNegativeButton("Zamknij", null)
+            .setNegativeButton(Lang.tr("Zamknij"), null)
         if (!auth.open) {
-            dialog.setNeutralButton("Bez hasła") { _, _ -> setPassword("") }
+            dialog.setNeutralButton(Lang.tr("Bez hasła")) { _, _ -> setPassword("") }
         }
         dialog.show()
     }
@@ -449,18 +458,18 @@ class SettingsActivity : BaseActivity() {
     private fun askPassword() {
         val input = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            hint = "co najmniej ${WebAuth.MIN_PASSWORD} znaków"
+            hint = Lang.tr("co najmniej %d znaków", WebAuth.MIN_PASSWORD)
         }
         AlertDialog.Builder(this)
-            .setTitle("Hasło panelu WWW")
+            .setTitle(Lang.tr("Hasło panelu WWW"))
             .setView(input)
-            .setPositiveButton("Zapisz") { _, _ ->
+            .setPositiveButton(Lang.tr("Zapisz")) { _, _ ->
                 val password = input.text.toString()
                 // Puste pole nie może po cichu wyłączyć hasła
-                if (password.isEmpty()) toast("Nie wpisano hasła, nic nie zmieniono")
+                if (password.isEmpty()) toast(Lang.tr("Nie wpisano hasła, nic nie zmieniono"))
                 else setPassword(password)
             }
-            .setNegativeButton("Anuluj", null)
+            .setNegativeButton(Lang.tr("Anuluj"), null)
             .show()
     }
 
@@ -468,7 +477,7 @@ class SettingsActivity : BaseActivity() {
         // Liczenie skrótu trwa chwilę
         thread(name = "web-password") {
             val error = app.web.auth.setFromMonitor(password)
-            val done = if (password.isEmpty()) "Panel działa bez hasła" else "Hasło zapisane"
+            val done = Lang.tr(if (password.isEmpty()) "Panel działa bez hasła" else "Hasło zapisane")
             runOnUiThread { toast(error ?: done) }
         }
     }
@@ -483,7 +492,7 @@ class SettingsActivity : BaseActivity() {
             )
         } catch (error: Exception) {
             AppLog.add("Brak ekranu zgody na nakładkę: ${error.message}")
-            toast("Monitor nie ma tego ekranu w ustawieniach")
+            toast(Lang.tr("Monitor nie ma tego ekranu w ustawieniach"))
         }
     }
 
@@ -492,41 +501,41 @@ class SettingsActivity : BaseActivity() {
             PackageManager.PERMISSION_GRANTED
         val version = packageManager.getPackageInfo(packageName, 0).versionName
         val ha = when (app.ha.status) {
-            HaClient.Status.ONLINE -> "połączono"
-            HaClient.Status.CONNECTING -> "łączenie"
-            HaClient.Status.OFFLINE -> "brak połączenia"
-            HaClient.Status.AUTH_FAILED -> "zły token"
-            HaClient.Status.OFF -> "wyłączone"
+            HaClient.Status.ONLINE -> Lang.tr("połączono")
+            HaClient.Status.CONNECTING -> Lang.tr("łączenie")
+            HaClient.Status.OFFLINE -> Lang.tr("brak połączenia")
+            HaClient.Status.AUTH_FAILED -> Lang.tr("zły token")
+            HaClient.Status.OFF -> Lang.tr("wyłączone")
         }
         val door = app.intercom.statusText()
         val home = Launcher.isEnabled(this)
         findViewById<Button>(R.id.button_home).text =
-            if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy"
-        findViewById<TextView>(R.id.text_connection_status).text = "Stan połączenia: $ha"
-        findViewById<TextView>(R.id.text_door_status).text = "Domofon: $door"
+            Lang.tr(if (home) "Przywróć ekran startowy monitora" else "Ustaw MD Home jako ekran startowy")
+        findViewById<TextView>(R.id.text_connection_status).text = Lang.tr("Stan połączenia: %s", ha)
+        findViewById<TextView>(R.id.text_door_status).text = Lang.tr("Domofon: %s", door)
         findViewById<TextView>(R.id.text_web_address).text =
-            WebPanel.addresses()?.let { "Więcej opcji w przeglądarce: $it" } ?: "Brak sieci"
+            WebPanel.addresses()?.let { Lang.tr("Więcej opcji w przeglądarce: %s", it) } ?: Lang.tr("Brak sieci")
         findViewById<TextView>(R.id.text_player_status).text =
-            "Głośnik: ${app.localPlayer.status}"
+            Lang.tr("Głośnik: %s", app.localPlayer.statusText)
         val crash = app.prefs.lastCrash
         findViewById<TextView>(R.id.text_diagnostics).text = buildString {
-            appendLine("Wersja $version · Android ${Build.VERSION.RELEASE} · ${Build.MODEL}")
-            appendLine("Procesor: ${Build.SUPPORTED_ABIS.joinToString()}")
+            appendLine(Lang.tr("Wersja %s · Android %s · %s", version, Build.VERSION.RELEASE, Build.MODEL))
+            appendLine(Lang.tr("Procesor: %s", Build.SUPPORTED_ABIS.joinToString()))
             appendLine("Home Assistant: $ha")
-            appendLine("Domofon: $door")
-            appendLine("Mikrofon: ${if (microphone) "zgoda jest" else "brak zgody"}")
+            appendLine(Lang.tr("Domofon: %s", door))
+            appendLine(Lang.tr("Mikrofon: %s", Lang.tr(if (microphone) "zgoda jest" else "brak zgody")))
             val overlay = Settings.canDrawOverlays(this@SettingsActivity)
-            appendLine("Wyświetlanie nad innymi: ${if (overlay) "zgoda jest" else "brak zgody"}")
-            appendLine("Ekran startowy systemu: ${Launcher.currentHome(this@SettingsActivity)}")
+            appendLine(Lang.tr("Wyświetlanie nad innymi: %s", Lang.tr(if (overlay) "zgoda jest" else "brak zgody")))
+            appendLine(Lang.tr("Ekran startowy systemu: %s", Launcher.currentHome(this@SettingsActivity)))
             appendLine()
-            appendLine("Pamięć (najnowsze na górze, najwięcej od startu: ${app.memory.highest} MB):")
+            appendLine(Lang.tr("Pamięć (najnowsze na górze, najwięcej od startu: %d MB):", app.memory.highest))
             app.memory.lines.asReversed().take(25).forEach { appendLine(it) }
             appendLine()
-            appendLine("Dziennik:")
+            appendLine(Lang.tr("Dziennik:"))
             appendLine(AppLog.dump())
             if (crash.isNotEmpty()) {
                 appendLine()
-                appendLine("Ostatnia awaria:")
+                appendLine(Lang.tr("Ostatnia awaria:"))
                 append(crash)
             }
         }

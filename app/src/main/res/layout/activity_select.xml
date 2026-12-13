@@ -19,7 +19,7 @@
             style="@style/Title"
             android:layout_width="wrap_content"
             android:layout_weight="0"
-            android:text="Co pokazywać na monitorze" />
+            android:text="@string/what_to_show" />
     </LinearLayout>
 
     <LinearLayout
@@ -55,7 +55,7 @@
                 android:id="@+id/edit_search"
                 style="@style/Field"
                 android:autofillHints=""
-                android:hint="Szukaj po nazwie"
+                android:hint="@string/search_by_name"
                 android:inputType="textNoSuggestions" />
 
             <FrameLayout

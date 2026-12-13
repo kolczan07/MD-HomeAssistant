@@ -23,10 +23,11 @@ abstract class BaseActivity : Activity() {
     override fun attachBaseContext(base: Context) {
         val metrics = base.resources.displayMetrics
         val longer = maxOf(metrics.widthPixels, metrics.heightPixels)
-        val configuration = Configuration(base.resources.configuration)
+        val localized = Locales.wrap(base)
+        val configuration = Configuration(localized.resources.configuration)
         configuration.densityDpi = (longer * 160 / 1024).coerceAtLeast(80)
         configuration.fontScale = 1f
-        super.attachBaseContext(base.createConfigurationContext(configuration))
+        super.attachBaseContext(localized.createConfigurationContext(configuration))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +57,7 @@ abstract class BaseActivity : Activity() {
     private fun lookStamp(): String {
         val prefs = app.prefs
         return listOf(
-            prefs.theme, prefs.accent, prefs.wallpaperEverywhere, prefs.wallpaperMode,
+            prefs.language, prefs.theme, prefs.accent, prefs.wallpaperEverywhere, prefs.wallpaperMode,
             prefs.wallpaperScene, Wallpaper.file(this).lastModified(),
         ).joinToString("|")
     }

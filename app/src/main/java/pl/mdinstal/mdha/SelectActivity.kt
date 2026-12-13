@@ -90,7 +90,7 @@ class SelectActivity : BaseActivity() {
     }
 
     private fun load() {
-        message("Pobieram listę z Home Assistanta…")
+        message(Lang.tr("Pobieram listę z Home Assistanta…"))
         app.ha.command(JSONObject().put("type", "config/entity_registry/list")) { registry ->
             // Ukryte i konfiguracyjne encje tylko zaśmiecałyby listę
             val entries = registry.result as? JSONArray
@@ -107,7 +107,7 @@ class SelectActivity : BaseActivity() {
             app.ha.command(JSONObject().put("type", "get_states")) { reply ->
                 val states = reply.result as? JSONArray
                 if (!reply.ok || states == null) {
-                    message("Nie można pobrać listy: ${reply.error}")
+                    message(Lang.tr("Nie można pobrać listy: %s", reply.error))
                     return@command
                 }
                 all = (0 until states.length()).map {
