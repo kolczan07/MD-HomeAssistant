@@ -69,4 +69,5 @@ Zaznacz światła lub przełączniki w ustawieniach.</string>
     <string name="what_to_show">Co pokazywać na monitorze</string>
     <string name="search_by_name">Szukaj po nazwie</string>
     <string name="language">Język</string>
+    <string name="mood_probe">Szukaj Mood Light</string>
 </resources>

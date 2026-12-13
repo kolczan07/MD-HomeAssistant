@@ -69,4 +69,5 @@ Select lights or switches in settings.</string>
     <string name="what_to_show">What to show on the monitor</string>
     <string name="search_by_name">Search by name</string>
     <string name="language">Language</string>
+    <string name="mood_probe">Find Mood Light</string>
 </resources>
