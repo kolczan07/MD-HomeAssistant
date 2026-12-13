@@ -2,6 +2,7 @@
 // Język panelu ustawia monitor w <html lang>; polski jest domyślny, angielski tłumaczy ten słownik
 const ENGLISH = document.documentElement.lang === 'en';
 const EN = {
+ 'Kamera':'Camera','Brak kamer. Wybierz kamery w zakładce Elementy albo ustaw kamerę stacji.':'No cameras. Choose cameras on the Items tab or set the station camera.','Podgląd kamery':'Camera view','Brak obrazu':'No picture',
  "Adres": "Address",
  "Adres Music Assistant (puste: adres Home Assistant)": "Music Assistant address (empty: Home Assistant address)",
  "Aktualizacje": "Updates",
@@ -310,7 +311,43 @@ function openTab(name) {
   for (const tab of $$('.tab')) tab.classList.toggle('active', tab.id === 'tab-' + name);
   if (name === 'diagnostics') safely(diagnostics)();
   if (name === 'entities') safely(loadEntities)();
+  if (name === 'camera') safely(startCamera)();
+  else stopCamera();
 }
+
+// Podgląd z kamery: kolejne zdjęcia, następne po załadowaniu poprzedniego
+let cameraTimer = 0;
+let cameraRun = 0;
+
+async function startCamera() {
+  const data = await api('cameras');
+  const select = $('#camera-select');
+  const previous = select.value;
+  select.replaceChildren();
+  data.cameras.forEach((name, index) => { element('option', name, select).value = String(index); });
+  if (previous && previous < data.cameras.length) select.value = previous;
+  $('#camera-empty').hidden = data.cameras.length > 0;
+  $('#camera-view').hidden = data.cameras.length === 0;
+  if (!data.cameras.length) return;
+  cameraRun += 1;
+  nextCameraFrame(cameraRun);
+}
+
+function stopCamera() {
+  cameraRun += 1;
+  clearTimeout(cameraTimer);
+}
+
+function nextCameraFrame(run) {
+  if (run !== cameraRun) return;
+  const image = $('#camera-view');
+  const again = () => { cameraTimer = setTimeout(() => nextCameraFrame(run), 700); };
+  image.onload = again;
+  image.onerror = () => { cameraTimer = setTimeout(() => nextCameraFrame(run), 2500); };
+  image.src = '/api/camera/' + $('#camera-select').value + '?t=' + Date.now();
+}
+
+$('#camera-select').addEventListener('change', () => { cameraRun += 1; nextCameraFrame(cameraRun); });
 
 async function loadEntities() {
   renderEntities();

@@ -112,7 +112,7 @@ object Lang {
         "jest" to "granted", "brak" to "missing", "brak dostępu" to "no access", "sprawdzam…" to "checking…", "nie ma wydania" to "no release",
         "pobieranie %d%%" to "downloading %d%%", "instalator: %s" to "installer: %s",
         "== pamięć (najnowsze na górze) ==" to "== memory (newest first) ==", "== dziennik ==" to "== log ==",
-        "Zapisano" to "Saved", "Zamknij" to "Close", "Nie ma takiej strony" to "No such page", "Niepoprawne dane" to "Invalid data", "Nie ma takiego adresu" to "No such address", "Język" to "Language", "Wersja %s" to "Version %s", "Domofon: %s" to "Doorphone: %s",
+        "Zapisano" to "Saved", "Brak obrazu" to "No picture", "Zamknij" to "Close", "Nie ma takiej strony" to "No such page", "Niepoprawne dane" to "Invalid data", "Nie ma takiego adresu" to "No such address", "Język" to "Language", "Wersja %s" to "Version %s", "Domofon: %s" to "Doorphone: %s",
         "Wersja %s · Android %s · %s" to "Version %s · Android %s · %s", "Procesor: %s" to "CPU: %s",
         "Home Assistant: %s" to "Home Assistant: %s", "Mikrofon: %s" to "Microphone: %s", "zgoda jest" to "granted",
         "brak zgody" to "not granted", "Wyświetlanie nad innymi: %s" to "Display over other apps: %s",

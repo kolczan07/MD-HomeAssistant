@@ -1,6 +1,7 @@
 package pl.mdinstal.mdha.web
 
 import pl.mdinstal.mdha.Lang
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -26,6 +27,12 @@ interface PanelBackend {
 
     /** Zapisane zdjęcie tapety jako JPEG; null, gdy go nie ma. */
     fun wallpaper(): ByteArray? = null
+
+    /** Nazwy kamer do podglądu w panelu, w kolejności numerów. */
+    fun cameras(): List<String> = emptyList()
+
+    /** Aktualne zdjęcie kamery o podanym numerze jako JPEG; null, gdy go nie ma. */
+    fun camera(index: Int): ByteArray? = null
 }
 
 /** Adresy panelu WWW, logowanie i zabezpieczenia przed obcymi stronami. */
@@ -53,7 +60,11 @@ class PanelRouter(
         }
         if (!request.path.startsWith("/api/")) return text(404, "Nie ma takiej strony")
         val session = request.cookie(COOKIE)
-        val route = "${request.method} ${request.path.removePrefix("/api/")}"
+        // Numer kamery jest w adresie, bo zapytania (?t=) nie trafiają do routera
+        val cameraIndex = request.path.removePrefix("/api/camera/").toIntOrNull()
+            .takeIf { request.path.startsWith("/api/camera/") }
+        val route = if (cameraIndex != null) "${request.method} camera"
+        else "${request.method} ${request.path.removePrefix("/api/")}"
         var body = JSONObject()
         if (request.method == "POST") {
             // Nagłówek, którego obca strona nie wyśle bez zgody (CORS)
@@ -90,6 +101,9 @@ class PanelRouter(
             "POST wallpaper" -> if (request.bytes.isEmpty()) error(400, "Nie wysłano zdjęcia")
             else backend.wallpaperSave(request.bytes)?.let { error(400, it) }
                 ?: json(JSONObject().put("message", Lang.tr("Zdjęcie zapisane")))
+            "GET cameras" -> json(JSONObject().put("cameras", JSONArray(backend.cameras())))
+            "GET camera" -> backend.camera(cameraIndex ?: -1)
+                ?.let { Response(200, "image/jpeg", it) } ?: error(404, "Brak obrazu")
             "GET diagnostics" -> json(backend.diagnostics())
             "GET logs" -> Response(
                 200, "text/plain; charset=utf-8", backend.logs().toByteArray(),

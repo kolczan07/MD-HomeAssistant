@@ -24,6 +24,7 @@
   <nav id="tabs">
     <button data-tab="connection">Połączenie</button>
     <button data-tab="door">Domofon</button>
+    <button data-tab="camera">Kamera</button>
     <button data-tab="entities">Elementy</button>
     <button data-tab="music">Muzyka</button>
     <button data-tab="look">Wygląd</button>
@@ -65,6 +66,12 @@
     <button>Zapisz</button>
     <button type="button" data-action="test_ring" class="plain">Test: dzwonek za 10 s</button>
   </form>
+
+  <div class="tab" id="tab-camera">
+    <label>Kamera <select id="camera-select"></select></label>
+    <p id="camera-empty" hidden>Brak kamer. Wybierz kamery w zakładce Elementy albo ustaw kamerę stacji.</p>
+    <img id="camera-view" alt="Podgląd kamery" hidden>
+  </div>
 
   <div class="tab" id="tab-entities">
     <h2>Co pokazywać na monitorze</h2>

@@ -1,5 +1,7 @@
 package pl.mdinstal.mdha
 
+import okhttp3.Request
+import okhttp3.OkHttpClient
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Intent
@@ -238,6 +240,32 @@ class WebPanel(private val app: App) : PanelBackend {
     }
 
     override fun wallpaper(): ByteArray? = Wallpaper.bytes(app)
+
+    private val cameraHttp by lazy { OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS).build() }
+
+    /** Kamery stacji i wybrane w ustawieniach; tylko te można oglądać w panelu. */
+    private fun cameraIds(): List<String> = onMain {
+        val ids = mutableListOf<String>()
+        for (slot in 0 until Doors.COUNT) app.intercom.camera(slot)?.let { if (it !in ids) ids += it }
+        for (id in app.prefs.selection(Group.CAMERAS)) if (id !in ids) ids += id
+        ids
+    }
+
+    override fun cameras(): List<String> = cameraIds().map { id -> onMain { app.entities[id]?.name } ?: id }
+
+    override fun camera(index: Int): ByteArray? {
+        val id = cameraIds().getOrNull(index) ?: return null
+        if (!app.prefs.configured) return null
+        return try {
+            val request = Request.Builder()
+                .url("${app.prefs.haUrl}/api/camera_proxy/$id?width=1024&height=576")
+                .header("Authorization", "Bearer ${app.prefs.token}")
+                .build()
+            cameraHttp.newCall(request).execute().use { if (it.isSuccessful) it.body?.bytes() else null }
+        } catch (error: Exception) {
+            null
+        }
+    }
 
     override fun diagnostics(): JSONObject {
         val live = onMain {
