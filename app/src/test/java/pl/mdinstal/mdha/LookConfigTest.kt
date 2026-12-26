@@ -109,6 +109,6 @@ class LookConfigTest {
     @Test
     fun uploadsMayBeLargerThanOrdinaryRequests() {
         assertTrue(HttpServer.MAX_UPLOAD > HttpServer.MAX_BODY)
-        assertEquals("/api/wallpaper", HttpServer.UPLOAD_PATH)
+        assertEquals(setOf("/api/wallpaper", "/api/plan"), HttpServer.UPLOAD_PATHS)
     }
 }
