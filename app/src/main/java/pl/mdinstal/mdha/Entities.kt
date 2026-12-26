@@ -7,7 +7,12 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 
 /** Stany wybranych encji na żywo i polecenia do nich. Działa na wątku głównym. */
-class Entities(private val ha: HaClient, private val prefs: Prefs) {
+class Entities(
+    private val ha: HaClient,
+    private val prefs: Prefs,
+    /** Encje potrzebne planowi domu; puste, gdy plan jest wyłączony. */
+    private val planned: () -> Set<String> = { emptySet() },
+) {
     fun interface Listener {
         fun onEntities()
     }
@@ -62,9 +67,9 @@ class Entities(private val ha: HaClient, private val prefs: Prefs) {
         }
     }
 
-    /** Wybrane w ustawieniach oraz słońce, od którego zależy tło ekranu głównego. */
+    /** Wybrane w ustawieniach, użyte na planie oraz słońce, od którego zależy tło ekranu głównego. */
     private fun selected(): Set<String> =
-        Group.entries.flatMap { prefs.selection(it) }.toSet() + SUN
+        Group.entries.flatMap { prefs.selection(it) }.toSet() + planned() + SUN
 
     private fun subscribe() {
         subscription?.cancel()

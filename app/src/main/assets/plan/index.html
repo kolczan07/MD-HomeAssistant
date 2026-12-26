@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1024">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10161e; color: #e8edf3; font-family: sans-serif; }
+#plan { height: 100%; }
+ha-card { display: block; }
+</style>
+</head>
+<body>
+<div id="plan"></div>
+<script>
+'use strict';
+// Mostek między kartą z pliku planu a aplikacją: karta dostaje namiastkę obiektu hass
+(function () {
+  var card = null, texts = {}, states = {};
+  function fail(message) { window.MdHost.failed(String(message).slice(0, 300)); }
+  window.onerror = function (message) { if (!card) fail(message); };
+
+  window.MdPlan = {
+    start: function (tag, config) {
+      try {
+        if (!customElements.get(tag)) throw new Error('no element ' + tag);
+        var next = document.createElement(tag);
+        next.style.display = 'block';
+        next.setConfig(config);
+        document.getElementById('plan').appendChild(next);
+        card = next;
+        window.MdHost.ready();
+      } catch (error) { fail(error.message); }
+    },
+    // Karta porównuje stany po tożsamości, więc niezmienione zostawiamy te same
+    states: function (list) {
+      if (!card) return;
+      var now = {};
+      list.forEach(function (item) {
+        var text = JSON.stringify(item);
+        if (texts[item.entity_id] !== text) { texts[item.entity_id] = text; states[item.entity_id] = item; }
+        now[item.entity_id] = states[item.entity_id];
+      });
+      card.hass = {
+        states: now,
+        callService: function (domain, service, data) {
+          window.MdHost.call(domain, service, JSON.stringify(data || {}));
+        }
+      };
+    }
+  };
+})();
+</script>
+<script src="/card.js"></script>
+</body>
+</html>

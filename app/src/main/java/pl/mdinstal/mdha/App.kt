@@ -51,7 +51,9 @@ class App : Application() {
         memory = MemoryMonitor(this, prefs).also { it.start() }
         ha = HaClient()
         intercom = Intercom(this, ha, prefs)
-        entities = Entities(ha, prefs)
+        entities = Entities(ha, prefs) {
+            if (Plan.active(this, prefs)) Plan.entities(prefs.planConfig) else emptySet()
+        }
         localPlayer = LocalPlayer(this)
         web = WebPanel(this)
         // Pobrany APK po instalacji tylko zajmuje miejsce, a monitor limituje pamięć aplikacji

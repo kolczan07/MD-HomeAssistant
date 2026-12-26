@@ -19,7 +19,7 @@ class Request(
     /** Nazwy nagłówków małymi literami. */
     val headers: Map<String, String>,
     val body: String,
-    /** Surowe dane żądań wysyłających plik (zdjęcie tapety); dla innych puste. */
+    /** Surowe dane żądań wysyłających plik (zdjęcie tapety, plan domu); dla innych puste. */
     val bytes: ByteArray = ByteArray(0),
 ) {
     fun cookie(name: String): String? = headers["cookie"]?.split(';')
@@ -146,7 +146,7 @@ class HttpServer(
                 header.substringAfter(':', "").trim()
         }
         val path = first[1].substringBefore('?')
-        val upload = first[0] == "POST" && path == UPLOAD_PATH
+        val upload = first[0] == "POST" && path in UPLOAD_PATHS
         val length = headers["content-length"]?.let { it.toIntOrNull() ?: return null } ?: 0
         if (length < 0 || length > (if (upload) MAX_UPLOAD else MAX_BODY)) return null
         val body = ByteArray(length)
@@ -187,8 +187,8 @@ class HttpServer(
         private const val READ_TIMEOUT_MS = 5_000
         const val MAX_BODY = 64 * 1024
 
-        /** Zdjęcie tapety; przeglądarka zmniejsza je przed wysłaniem. */
-        const val UPLOAD_PATH = "/api/wallpaper"
+        /** Zdjęcie tapety (przeglądarka zmniejsza je przed wysłaniem) i plik planu domu. */
+        val UPLOAD_PATHS = setOf("/api/wallpaper", "/api/plan")
         const val MAX_UPLOAD = 3 * 1024 * 1024
 
         /** Adresy z sieci domowej, samego urządzenia i sieci typu Tailscale (100.64/10). */

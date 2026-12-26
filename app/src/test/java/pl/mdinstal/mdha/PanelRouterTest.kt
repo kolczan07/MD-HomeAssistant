@@ -67,6 +67,7 @@ class PanelRouterTest {
             assertEquals(401, send("GET", "/api/$path").status)
         }
         assertEquals(401, send("POST", "/api/config", "{}").status)
+        assertEquals(401, send("POST", "/api/plan").status)
         assertEquals(401, send("POST", "/api/action", """{"name":"reconnect"}""").status)
         assertEquals(0, saved)
         val cookie = signIn()

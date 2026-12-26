@@ -12,6 +12,7 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.os.storage.StorageManager
 import android.provider.Settings
+import android.webkit.WebView
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -31,11 +32,19 @@ object Diagnostics {
         .put("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         .put("Model", "${Build.MANUFACTURER} ${Build.MODEL}")
         .put("Firmware", Build.DISPLAY)
+        .put("WebView", webView())
         .put(Lang.tr("Procesor"), Build.SUPPORTED_ABIS.joinToString())
         .put(Lang.tr("Monitor działa od"), duration(SystemClock.elapsedRealtime()))
         .put(Lang.tr("Aplikacja działa od"), duration(SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()))
         .put(Lang.tr("Ekran startowy systemu"), Launcher.currentHome(context))
         .put(Lang.tr("MD Home jako startowy"), Lang.tr(if (Launcher.isEnabled(context)) "włączony" else "wyłączony"))
+
+    /** Od wersji WebView zależy, czy działa plan domu. */
+    private fun webView(): String = try {
+        WebView.getCurrentWebViewPackage()?.versionName ?: Lang.tr("brak")
+    } catch (error: Exception) {
+        Lang.tr("brak")
+    }
 
     fun version(context: Context): String =
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()

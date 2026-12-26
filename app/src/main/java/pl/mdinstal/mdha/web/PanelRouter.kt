@@ -28,6 +28,9 @@ interface PanelBackend {
     /** Zapisane zdjęcie tapety jako JPEG; null, gdy go nie ma. */
     fun wallpaper(): ByteArray? = null
 
+    /** Zapisuje plik planu domu. Zwraca opis błędu albo null. */
+    fun planSave(data: ByteArray): String? = "Plan domu jest niedostępny"
+
     /** Nazwy kamer do podglądu w panelu, w kolejności numerów. */
     fun cameras(): List<String> = emptyList()
 
@@ -101,6 +104,9 @@ class PanelRouter(
             "POST wallpaper" -> if (request.bytes.isEmpty()) error(400, "Nie wysłano zdjęcia")
             else backend.wallpaperSave(request.bytes)?.let { error(400, it) }
                 ?: json(JSONObject().put("message", Lang.tr("Zdjęcie zapisane")))
+            "POST plan" -> if (request.bytes.isEmpty()) error(400, "Nie wysłano pliku")
+            else backend.planSave(request.bytes)?.let { error(400, it) }
+                ?: json(JSONObject().put("message", Lang.tr("Plan zapisany")))
             "GET cameras" -> json(JSONObject().put("cameras", JSONArray(backend.cameras())))
             "GET camera" -> backend.camera(cameraIndex ?: -1)
                 ?.let { Response(200, "image/jpeg", it) } ?: error(404, "Brak obrazu")

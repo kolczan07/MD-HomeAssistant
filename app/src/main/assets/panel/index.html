@@ -26,6 +26,7 @@
     <button data-tab="door">Domofon</button>
     <button data-tab="camera">Kamera</button>
     <button data-tab="entities">Elementy</button>
+    <button data-tab="plan">Plan domu</button>
     <button data-tab="music">Muzyka</button>
     <button data-tab="look">Wygląd</button>
     <button data-tab="monitor">Monitor</button>
@@ -82,6 +83,26 @@
     <input id="search" type="search" placeholder="Szukaj po nazwie lub identyfikatorze">
     <ul id="available"></ul>
     <button id="save-entities" type="button">Zapisz wybór</button>
+  </div>
+
+  <div class="tab" id="tab-plan">
+    <h2>Plik planu</h2>
+    <p>Aplikacja nie ma wbudowanego planu. Wgraj własny plik karty (.js); zostanie tylko na tym monitorze.</p>
+    <p id="plan-info"></p>
+    <label>Wybierz plik <input id="plan-file" type="file" accept=".js,text/javascript"></label>
+    <div id="plan-setup" hidden>
+      <div class="buttons"><button type="button" id="plan-clear" class="plain">Usuń plan</button></div>
+      <h2>Gdzie pokazać</h2>
+      <label>Plan na monitorze <select id="plan-mode">
+        <option value="off">Wyłączony</option>
+        <option value="tile">Osobny przycisk na ekranie głównym</option>
+        <option value="lights">Zamiast ekranu Światła</option>
+      </select></label>
+      <h2>Encje w pomieszczeniach</h2>
+      <p>Rozwiń pomieszczenie, wpisz nazwę lub identyfikator i wybierz z listy.</p>
+      <div id="plan-rooms"></div>
+      <button id="plan-save" type="button">Zapisz</button>
+    </div>
   </div>
 
   <form class="tab config" id="tab-music">

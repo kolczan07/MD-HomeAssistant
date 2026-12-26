@@ -68,5 +68,7 @@
 Zaznacz światła lub przełączniki w ustawieniach.</string>
     <string name="what_to_show">Co pokazywać na monitorze</string>
     <string name="search_by_name">Szukaj po nazwie</string>
+    <string name="plan">Plan</string>
+    <string name="light_list">Lista świateł</string>
     <string name="language">Język</string>
 </resources>

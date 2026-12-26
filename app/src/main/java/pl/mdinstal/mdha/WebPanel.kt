@@ -108,6 +108,10 @@ class WebPanel(private val app: App) : PanelBackend {
                 "scenes",
                 JSONArray(Scenes.Scene.entries.map { JSONObject().put("key", it.key).put("title", it.title) }),
             )
+            .put("plan_mode", prefs.planMode)
+            .put("plan_config", prefs.planConfig)
+            .put("plan", Plan.info(app) ?: JSONObject.NULL)
+            .put("plan_fields", JSONObject(Plan.FIELDS.mapValues { JSONArray(it.value) }))
             .put("ring_volume", prefs.ringVolume)
             .put(
                 "ring_sounds",
@@ -169,6 +173,8 @@ class WebPanel(private val app: App) : PanelBackend {
             // Zdjęcie jako tapeta tylko wtedy, gdy jest wgrane
             text("wallpaper_mode") { prefs.wallpaperMode = if (it == "photo" && !Wallpaper.hasPhoto(app)) "scene" else it }
             flag("wallpaper_everywhere") { prefs.wallpaperEverywhere = it }
+            text("plan_mode") { prefs.planMode = it }
+            changes.optJSONObject("plan_config")?.let { prefs.planConfig = it }
             text("player_name") { prefs.playerName = it }
             text("ma_address") { prefs.maAddress = it }
             flag("sub_stream") { prefs.subStream = it }
@@ -182,6 +188,8 @@ class WebPanel(private val app: App) : PanelBackend {
                     val ids = selection.optJSONArray(group.key) ?: continue
                     prefs.setSelection(group, ConfigJson.ids(ids))
                 }
+            }
+            if (listOf("selection", "plan_mode", "plan_config").any { changes.has(it) }) {
                 app.entities.selectionChanged()
             }
             // Ponowne łączenie tylko wtedy, gdy zmieniło się coś, co tego wymaga
@@ -210,7 +218,7 @@ class WebPanel(private val app: App) : PanelBackend {
                     JSONObject().put("error", reply.error)
                 } else {
                     val list = JSONArray()
-                    val wanted = Group.entries.flatMap { it.domains }.toSet()
+                    val wanted = Group.entries.flatMap { it.domains }.toSet() + Plan.FIELDS.values.flatten()
                     for (i in 0 until states.length()) {
                         val state = states.getJSONObject(i)
                         val id = state.optString("entity_id")
@@ -240,6 +248,16 @@ class WebPanel(private val app: App) : PanelBackend {
     }
 
     override fun wallpaper(): ByteArray? = Wallpaper.bytes(app)
+
+    override fun planSave(data: ByteArray): String? {
+        Plan.save(app, data)?.let { return it }
+        return onMain {
+            app.entities.selectionChanged()
+            app.settingsChanged()
+            AppLog.add("Plan domu wgrany z przeglądarki")
+            null
+        }
+    }
 
     private val cameraHttp by lazy { OkHttpClient.Builder().callTimeout(8, TimeUnit.SECONDS).build() }
 
@@ -337,6 +355,13 @@ class WebPanel(private val app: App) : PanelBackend {
             if (app.prefs.wallpaperMode == "photo") app.prefs.wallpaperMode = "scene"
             app.settingsChanged()
             Lang.tr("Usunięto zdjęcie")
+        }
+        "plan_clear" -> onMain {
+            Plan.clear(app)
+            app.prefs.planMode = Plan.OFF
+            app.entities.selectionChanged()
+            app.settingsChanged()
+            Lang.tr("Usunięto plan")
         }
         "clear_crash" -> {
             app.prefs.lastCrash = ""

@@ -1,6 +1,8 @@
 package pl.mdinstal.mdha
 
 import android.content.Context
+import org.json.JSONException
+import org.json.JSONObject
 
 /** Ustawienia zapisane tylko na tym urządzeniu. */
 class Prefs(context: Context) {
@@ -120,6 +122,20 @@ class Prefs(context: Context) {
     var wallpaperEverywhere: Boolean
         get() = store.getBoolean("wallpaper_everywhere", false)
         set(value) = store.edit().putBoolean("wallpaper_everywhere", value).apply()
+
+    /** Plan domu: „off”, „tile” albo „lights”, patrz [Plan]. */
+    var planMode: String
+        get() = text("plan_mode").ifEmpty { Plan.OFF }
+        set(value) = put("plan_mode", value)
+
+    /** Encje przypisane do pomieszczeń planu. */
+    var planConfig: JSONObject
+        get() = try {
+            JSONObject(text("plan_config").ifEmpty { "{}" })
+        } catch (error: JSONException) {
+            JSONObject()
+        }
+        set(value) = put("plan_config", value.toString())
 
     /** Monitor jako głośnik Music Assistant. */
     var playerEnabled: Boolean

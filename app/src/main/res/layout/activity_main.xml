@@ -236,6 +236,22 @@
                 android:text="@string/lights" />
         </LinearLayout>
 
+        <!-- Widoczny tylko z wgranym planem i włączonym osobnym przyciskiem -->
+        <LinearLayout
+            android:id="@+id/tile_plan"
+            style="@style/Dock"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/DockIcon"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_plan" />
+
+            <TextView
+                style="@style/DockText"
+                android:text="@string/plan" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/tile_heating"
             style="@style/Dock">

@@ -84,6 +84,13 @@
             android:screenOrientation="sensorLandscape" />
 
         <activity
+            android:name=".PlanActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
             android:name=".HeatingActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard"
             android:exported="false"

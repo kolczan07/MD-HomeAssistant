@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import pl.mdinstal.mdha.Chime
 import pl.mdinstal.mdha.Doors
+import pl.mdinstal.mdha.Plan
 import pl.mdinstal.mdha.Scenes
 import pl.mdinstal.mdha.Themes
 
@@ -35,6 +36,7 @@ object ConfigJson {
             "accent" to Themes.Accent.entries.map { it.key },
             "wallpaper_scene" to Scenes.Scene.entries.map { it.key },
             "wallpaper_mode" to listOf("scene", "photo"),
+            "plan_mode" to Plan.MODES,
         )
 
     private val ENTITY = Regex("[a-z0-9_]+\\.[a-z0-9_]+")
@@ -63,6 +65,10 @@ object ConfigJson {
         }
         for ((key, allowed) in CHOICES) {
             if (changes.has(key) && changes.get(key) !in allowed) return "Niepoprawne pole: $key"
+        }
+        if (changes.has("plan_config")) {
+            val plan = changes.opt("plan_config") as? JSONObject ?: return "Niepoprawny plan"
+            Plan.check(plan)?.let { return it }
         }
         if (!changes.has("selection")) return null
         val selection = changes.opt("selection") as? JSONObject ?: return "Niepoprawny wybór encji"

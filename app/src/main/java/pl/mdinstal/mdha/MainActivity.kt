@@ -38,7 +38,11 @@ class MainActivity : BaseActivity() {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         findViewById<View>(R.id.tile_lights).setOnClickListener {
-            startActivity(Intent(this, LightsActivity::class.java))
+            val plan = app.prefs.planMode == Plan.LIGHTS && Plan.active(this, app.prefs)
+            startActivity(Intent(this, if (plan) PlanActivity::class.java else LightsActivity::class.java))
+        }
+        findViewById<View>(R.id.tile_plan).setOnClickListener {
+            startActivity(Intent(this, PlanActivity::class.java))
         }
         findViewById<View>(R.id.tile_heating).setOnClickListener {
             startActivity(Intent(this, HeatingActivity::class.java))
@@ -137,6 +141,8 @@ class MainActivity : BaseActivity() {
             .any { app.prefs.selection(it).isNotEmpty() }
         text(R.id.text_hint, if (chosen) null else "Wybierz odczyty: Ustawienia → Elementy")
         renderMini()
+        findViewById<View>(R.id.tile_plan).visibility =
+            if (prefs.planMode == Plan.TILE && Plan.active(this, prefs)) View.VISIBLE else View.GONE
         val on = (known(Group.LIGHTS) + known(Group.SWITCHES)).distinctBy { it.id }.count { it.isOn }
         text(R.id.text_lights, if (on == 0) Lang.tr("Światła") else Lang.tr("Światła (%d)", on))
     }

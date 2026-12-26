@@ -109,6 +109,28 @@ Tapping one selects and plays it, in the app and in the web panel.
 
 Pick the entities under Settings → Items → *Choose what to show*. Long-press a light to set its brightness.
 
+## Floor plan (optional)
+
+MD Home can show your own floor plan with live lights and sensors. The app ships without any plan and the
+feature is off until you add one:
+
+1. In the web panel open *Floor plan* and upload your plan file (up to 3 MB). It is stored on the monitor
+   only and is never part of backups.
+2. Assign entities to the rooms.
+3. Choose where it appears: as a separate button on the home screen, or instead of the *Lights* screen
+   (the list stays one tap away).
+
+A plan file is a Lovelace card script whose first line describes it:
+
+```js
+/*MD-PLAN {"tag":"my-floor-plan","title":"Ground floor","rooms":[{"key":"living","name":"Living room"},{"key":"led","name":"LED curtain","only":"light"}]}*/
+```
+
+`tag` is the custom element the script defines. The element gets the assigned entities through `setConfig`
+(`{living: {light: [], temperature: "", humidity: "", motion: "", window: []}, fill: true}`) and a small
+`hass` object with `states` and `callService`. The script runs without network access or your token, and it
+can only switch the lights assigned to it. The screen closes after 5 minutes without a touch to free memory.
+
 ## Music
 
 Control Music Assistant players: play, pause, skip, seek, volume, playlists and radio. The music

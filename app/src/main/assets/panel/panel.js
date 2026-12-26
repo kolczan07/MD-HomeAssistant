@@ -89,6 +89,27 @@ const EN = {
  "Zapisz wybór": "Save selection",
  "Zdjęcie zostanie zmniejszone w przeglądarce, a po wgraniu od razu stanie się tapetą.": "The photo is shrunk in the browser and becomes the wallpaper as soon as it is uploaded.",
  "Zrestartować aplikację?": "Restart the app?",
+ "Plan domu": "Floor plan",
+ "Plik planu": "Plan file",
+ "Aplikacja nie ma wbudowanego planu. Wgraj własny plik karty (.js); zostanie tylko na tym monitorze.": "The app has no built-in plan. Upload your own card file (.js); it stays on this monitor only.",
+ "Wybierz plik": "Choose a file",
+ "Usuń plan": "Remove the plan",
+ "Usunąć plan z monitora? Przypisane encje zostaną.": "Remove the plan from the monitor? The assigned entities stay.",
+ "Gdzie pokazać": "Where to show it",
+ "Plan na monitorze": "Plan on the monitor",
+ "Wyłączony": "Off",
+ "Osobny przycisk na ekranie głównym": "A separate button on the home screen",
+ "Zamiast ekranu Światła": "Instead of the Lights screen",
+ "Encje w pomieszczeniach": "Entities in the rooms",
+ "Rozwiń pomieszczenie, wpisz nazwę lub identyfikator i wybierz z listy.": "Open a room, type a name or identifier and pick from the list.",
+ "Nie ma jeszcze pliku.": "There is no file yet.",
+ "Plik jest za duży (najwięcej 3 MB)": "The file is too large (3 MB at most)",
+ "Światła": "Lights",
+ "Temperatura": "Temperature",
+ "Wilgotność": "Humidity",
+ "Ruch lub obecność": "Motion or presence",
+ "Okna i drzwi": "Windows and doors",
+ "Wybierz encję z listy": "Pick an entity from the list",
  "Monitor": "Monitor",
  "Zaloguj": "Sign in",
  "Logowanie": "Sign in",
@@ -171,6 +192,7 @@ const SECTIONS = { status: 'Stan', storage: 'Pamięć na pliki', memory: 'Pamię
 let config = null;
 let entities = null;
 let selection = {};
+let planConfig = {};
 let configured = true;
 let open = false;
 let timer = 0;
@@ -267,6 +289,8 @@ async function loadConfig() {
   for (const name of ['theme', 'wallpaper_mode', 'wallpaper_scene']) $(`[name=${name}]`).value = config[name];
   showPhoto();
   showPalette();
+  planConfig = JSON.parse(JSON.stringify(config.plan_config));
+  renderPlan();
   $('#pairing').value = config.pairing_token || t('Kodu jeszcze nie ma. Włącz głośnik, zapisz i poczekaj na połączenie.');
   $('#launcher').textContent = t(config.launcher ? 'Teraz: MD Home jest włączony jako ekran startowy.'
     : 'Teraz: MD Home nie jest ekranem startowym.');
@@ -311,6 +335,7 @@ function openTab(name) {
   for (const tab of $$('.tab')) tab.classList.toggle('active', tab.id === 'tab-' + name);
   if (name === 'diagnostics') safely(diagnostics)();
   if (name === 'entities') safely(loadEntities)();
+  if (name === 'plan') safely(loadPlan)();
   if (name === 'camera') safely(startCamera)();
   else stopCamera();
 }
@@ -397,6 +422,84 @@ function renderEntities() {
   else if (found.length > 100) element('li', 'Jest więcej wyników – zawęź wyszukiwanie.', $('#available'));
 }
 
+const PLAN_LABELS = { light: 'Światła', temperature: 'Temperatura', humidity: 'Wilgotność',
+  motion: 'Ruch lub obecność', window: 'Okna i drzwi' };
+// W tych polach może być kilka encji
+const PLAN_LISTS = ['light', 'window'];
+
+async function loadPlan() {
+  if (!config.plan) return;
+  await loadEntities();
+  renderPlan($('#plan-mode').value);
+}
+
+function renderPlan(mode) {
+  const plan = config.plan;
+  $('#plan-info').textContent = plan ? plan.title : t('Nie ma jeszcze pliku.');
+  $('#plan-setup').hidden = !plan;
+  $('#plan-mode').value = mode || config.plan_mode;
+  const box = $('#plan-rooms');
+  const opened = new Set($$('#plan-rooms details[open]').map((item) => item.dataset.key));
+  box.replaceChildren();
+  if (!plan) return;
+  const names = new Map((entities || []).map((item) => [item.id, item.name]));
+  for (const [field, domains] of Object.entries(config.plan_fields)) {
+    const options = element('datalist', undefined, box);
+    options.id = 'plan-' + field;
+    for (const item of entities || []) {
+      if (domains.includes(item.id.split('.')[0])) element('option', item.name, options).value = item.id;
+    }
+  }
+  for (const room of plan.rooms) {
+    const details = element('details', undefined, box);
+    details.dataset.key = room.key;
+    details.open = opened.has(room.key);
+    const summary = element('summary', undefined, details);
+    summary.textContent = room.name;
+    const fields = room.only === 'light' ? ['light'] : Object.keys(config.plan_fields);
+    const total = fields.reduce((sum, field) => sum + [].concat((planConfig[room.key] || {})[field] || []).length, 0);
+    if (total) element('small', ' (' + total + ')', summary);
+    for (const field of fields) renderPlanField(details, room.key, field, names);
+  }
+}
+
+function renderPlanField(parent, key, field, names) {
+  const many = PLAN_LISTS.includes(field);
+  const current = [].concat((planConfig[key] || {})[field] || []);
+  const store = (ids) => {
+    const room = planConfig[key] || (planConfig[key] = {});
+    if (ids.length) room[field] = many ? ids : ids[ids.length - 1];
+    else delete room[field];
+    if (!Object.keys(room).length) delete planConfig[key];
+    renderPlan($('#plan-mode').value);
+  };
+  const label = element('label', PLAN_LABELS[field], parent);
+  const input = element('input', undefined, label);
+  input.setAttribute('list', 'plan-' + field);
+  input.autocapitalize = 'off';
+  input.placeholder = t('Wybierz encję z listy');
+  input.addEventListener('change', () => {
+    const id = input.value.trim();
+    if (!(entities || []).some((item) => item.id === id && config.plan_fields[field].includes(id.split('.')[0]))) {
+      if (id) say('Wybierz encję z listy', true);
+      return;
+    }
+    say('');
+    store(current.includes(id) ? current : [...current, id]);
+  });
+  const list = element('ul', undefined, parent);
+  for (const id of current) {
+    const row = element('li', undefined, list);
+    const text = element('span', undefined, row);
+    text.textContent = names.get(id) || id;
+    element('small', undefined, text).textContent = id;
+    const remove = element('button', '✕', row);
+    remove.type = 'button';
+    remove.title = t('Usuń');
+    remove.addEventListener('click', () => store(current.filter((item) => item !== id)));
+  }
+}
+
 async function diagnostics() {
   const data = await api('diagnostics');
   const report = $('#report');
@@ -461,8 +564,12 @@ for (const form of $$('form.config')) {
     say((await api('config', changes)).message);
     // Niezapisany wybór elementów zostaje
     const keep = selection;
+    const keepPlan = planConfig;
+    const keepMode = $('#plan-mode').value;
     await loadConfig();
     selection = keep;
+    planConfig = keepPlan;
+    renderPlan(keepMode);
   }));
 }
 
@@ -505,21 +612,56 @@ async function shrinkPhoto(file) {
     (blob) => (blob ? resolve(blob) : reject(new Error('Nie można przygotować zdjęcia'))), 'image/jpeg', 0.85));
 }
 
+// Wysyła plik jako surowe dane i zwraca odpowiedź monitora
+async function upload(path, type, body) {
+  let response;
+  try {
+    response = await fetch('/api/' + path, {
+      method: 'POST', headers: { 'Content-Type': type, 'X-MD-Home': '1' }, body });
+  } catch (error) {
+    throw new Error('Monitor nie odpowiada');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) showAuth(true);
+  if (!response.ok) throw new Error(data.error || 'Błąd ' + response.status);
+  return data;
+}
+
+$('#plan-file').addEventListener('change', safely(async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 3 * 1024 * 1024) throw new Error('Plik jest za duży (najwięcej 3 MB)');
+    const data = await upload('plan', 'text/javascript', file);
+    const keep = planConfig;
+    await loadConfig();
+    planConfig = keep;
+    await loadPlan();
+    say(data.message);
+  } finally {
+    event.target.value = '';
+  }
+}));
+
+$('#plan-clear').addEventListener('click', safely(async () => {
+  if (!confirm('Usunąć plan z monitora? Przypisane encje zostaną.')) return;
+  say((await api('action', { name: 'plan_clear' })).message);
+  await loadConfig();
+}));
+
+$('#plan-save').addEventListener('click', safely(async () => {
+  const data = await api('config', { plan_mode: $('#plan-mode').value, plan_config: planConfig });
+  config.plan_mode = $('#plan-mode').value;
+  config.plan_config = JSON.parse(JSON.stringify(planConfig));
+  say(data.message);
+}));
+
 $('#wallpaper-file').addEventListener('change', safely(async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   try {
     const blob = await shrinkPhoto(file);
-    let response;
-    try {
-      response = await fetch('/api/wallpaper', {
-        method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'X-MD-Home': '1' }, body: blob });
-    } catch (error) {
-      throw new Error('Monitor nie odpowiada');
-    }
-    const data = await response.json().catch(() => ({}));
-    if (response.status === 401) showAuth(true);
-    if (!response.ok) throw new Error(data.error || 'Błąd ' + response.status);
+    const data = await upload('wallpaper', 'image/jpeg', blob);
     await loadConfig();
     say(data.message);
   } finally {
@@ -536,7 +678,7 @@ $('#wallpaper-clear').addEventListener('click', safely(async () => {
 const BACKUP = ['ha_url', 'door_name', 'door_host', 'door_user', 'door_number', 'ring_sound',
   'door2_name', 'door2_host', 'door2_user', 'door2_number', 'door2_ring_sound', 'player_name', 'ma_address',
   'ring_volume', 'mic_sensitivity', 'sub_stream', 'voice_mic', 'auto_talk', 'player_enabled', 'selection',
-  'theme', 'accent', 'wallpaper_mode', 'wallpaper_scene', 'wallpaper_everywhere'];
+  'theme', 'accent', 'wallpaper_mode', 'wallpaper_scene', 'wallpaper_everywhere', 'plan_mode', 'plan_config'];
 
 $('#export').addEventListener('click', safely(async () => {
   const current = await api('config');
