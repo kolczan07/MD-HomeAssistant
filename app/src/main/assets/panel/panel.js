@@ -109,6 +109,7 @@ const EN = {
  "Wilgotność": "Humidity",
  "Ruch lub obecność": "Motion or presence",
  "Okna i drzwi": "Windows and doors",
+ "TV: co jest na ekranie": "TV: what is on the screen",
  "Wybierz encję z listy": "Pick an entity from the list",
  "Monitor": "Monitor",
  "Zaloguj": "Sign in",
@@ -423,7 +424,7 @@ function renderEntities() {
 }
 
 const PLAN_LABELS = { light: 'Światła', temperature: 'Temperatura', humidity: 'Wilgotność',
-  motion: 'Ruch lub obecność', window: 'Okna i drzwi' };
+  motion: 'Ruch lub obecność', window: 'Okna i drzwi', tv: 'TV: co jest na ekranie' };
 // W tych polach może być kilka encji
 const PLAN_LISTS = ['light', 'window'];
 
@@ -456,7 +457,8 @@ function renderPlan(mode) {
     details.open = opened.has(room.key);
     const summary = element('summary', undefined, details);
     summary.textContent = room.name;
-    const fields = room.only === 'light' ? ['light'] : Object.keys(config.plan_fields);
+    const fields = room.only === 'light' ? ['light']
+      : Object.keys(config.plan_fields).filter((field) => field !== 'tv' || room.tv);
     const total = fields.reduce((sum, field) => sum + [].concat((planConfig[room.key] || {})[field] || []).length, 0);
     if (total) element('small', ' (' + total + ')', summary);
     for (const field of fields) renderPlanField(details, room.key, field, names);

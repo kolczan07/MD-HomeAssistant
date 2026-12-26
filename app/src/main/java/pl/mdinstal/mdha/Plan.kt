@@ -12,7 +12,7 @@ import java.io.File
  *
  * Plik to skrypt karty Lovelace, którego pierwszy wiersz opisuje plan:
  * komentarz `MD-PLAN` z danymi `{"tag":"nazwa-elementu","title":"Plan","rooms":[{"key":"salon","name":"Salon"}]}`.
- * Pokój z `"only":"light"` ma tylko światła.
+ * Pokój z `"only":"light"` ma tylko światła, a z `"tv":true` także telewizor.
  */
 object Plan {
     const val OFF = "off"
@@ -31,6 +31,7 @@ object Plan {
         "humidity" to listOf("sensor"),
         "motion" to listOf("binary_sensor"),
         "window" to listOf("binary_sensor"),
+        "tv" to listOf("media_player", "image", "sensor"),
     )
 
     /** Pola, w których można podać kilka encji. */
@@ -111,6 +112,7 @@ object Plan {
                 JSONObject().put("key", key)
                     .put("name", room.optString("name").ifEmpty { key }.take(40))
                     .put("only", if (room.optString("only") == "light") "light" else "")
+                    .put("tv", room.optBoolean("tv"))
             )
         }
         return JSONObject().put("tag", tag)

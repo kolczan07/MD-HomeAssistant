@@ -10,7 +10,7 @@ import pl.mdinstal.mdha.web.ConfigJson
 
 class PlanTest {
     private val head = """/*MD-PLAN {"tag":"moj-plan","title":"Parter","rooms":[""" +
-        """{"key":"salon","name":"Salon"},{"key":"lampki","name":"Lampki","only":"light"}]}*/"""
+        """{"key":"salon","name":"Salon","tv":true},{"key":"lampki","name":"Lampki","only":"light"}]}*/"""
 
     private fun describe(text: String) = text.toByteArray().let { Plan.describe(it, it.size) }
 
@@ -20,6 +20,8 @@ class PlanTest {
         assertEquals("moj-plan", plan.getString("tag"))
         assertEquals("Parter", plan.getString("title"))
         assertEquals(2, plan.getJSONArray("rooms").length())
+        assertTrue(plan.getJSONArray("rooms").getJSONObject(0).getBoolean("tv"))
+        assertTrue(!plan.getJSONArray("rooms").getJSONObject(1).getBoolean("tv"))
         assertEquals("light", plan.getJSONArray("rooms").getJSONObject(1).getString("only"))
     }
 
@@ -37,6 +39,8 @@ class PlanTest {
     fun assignedEntitiesAreChecked() {
         fun check(plan: String) = ConfigJson.check(JSONObject("""{"plan_config":$plan}"""), emptyMap())
         assertNull(check("""{"salon":{"light":["light.a","switch.b"],"temperature":"sensor.t"}}"""))
+        assertNull(check("""{"salon":{"tv":"media_player.telewizor"}}"""))
+        assertNotNull(check("""{"salon":{"tv":"light.a"}}"""))
         assertNull(check("{}"))
         assertNotNull(check("""{"salon":{"light":["lock.drzwi"]}}"""))
         assertNotNull(check("""{"salon":{"light":"light.a"}}"""))

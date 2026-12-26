@@ -2,9 +2,11 @@ package pl.mdinstal.mdha
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +23,7 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
 /**
@@ -35,6 +38,10 @@ class PlanActivity : EntityScreen() {
     private var sent = ""
     private var ids: Set<String> = emptySet()
     private var lights: Set<String> = emptySet()
+    private var screens: Set<String> = emptySet()
+
+    /** Adres obrazu na ekranie TV → `data:`; pusty tekst: pobieranie trwa albo się nie udało. */
+    private val pictures = LinkedHashMap<String, String>()
 
     private val push = Runnable { sendStates() }
 
@@ -99,6 +106,7 @@ class PlanActivity : EntityScreen() {
         val config = app.prefs.planConfig
         ids = Plan.entities(config) + Entities.SUN
         lights = Plan.entities(config, "light")
+        screens = Plan.entities(config, "tv")
         val view = try {
             WebView(this)
         } catch (error: Exception) {
@@ -191,13 +199,46 @@ class PlanActivity : EntityScreen() {
             val entity = app.entities[id] ?: continue
             list.put(
                 JSONObject().put("entity_id", id).put("state", entity.state)
-                    .put("attributes", entity.attributes)
+                    .put("attributes", if (id in screens) withPicture(entity) else entity.attributes)
             )
         }
         val text = list.toString()
         if (text == sent) return
         sent = text
         view.evaluateJavascript("MdPlan.states($text)", null)
+    }
+
+    /** Skrypt planu nie ma sieci, więc okładkę gry lub logo kanału dostaje jako gotowe dane. */
+    private fun withPicture(entity: Entity): JSONObject {
+        val path = entity.text("entity_picture_local") ?: entity.text("entity_picture")
+        val attributes = JSONObject(entity.attributes.toString())
+        attributes.remove("entity_picture_local")
+        attributes.remove("entity_picture")
+        if (path == null) return attributes
+        val known = pictures[path]
+        if (known == null) loadPicture(path) else if (known.isNotEmpty()) attributes.put("entity_picture", known)
+        return attributes
+    }
+
+    private fun loadPicture(path: String) {
+        while (pictures.size >= MAX_PICTURES) pictures.remove(pictures.keys.first())
+        pictures[path] = ""
+        // Wynik przychodzi na wątku sieci
+        Cover.load(app, path) { art ->
+            val data = art?.let { encode(it.image) } ?: return@load
+            main.post {
+                if (!pictures.containsKey(path)) return@post
+                pictures[path] = data
+                render()
+            }
+        }
+    }
+
+    private fun encode(image: Bitmap): String {
+        val bytes = ByteArrayOutputStream()
+        // PNG zachowuje przezroczyste tło logo kanału
+        image.compress(Bitmap.CompressFormat.PNG, 100, bytes)
+        return "data:image/png;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
     }
 
     /** Jedyne funkcje dostępne dla strony planu. Wywoływane z wątku WebView. */
@@ -243,6 +284,7 @@ class PlanActivity : EntityScreen() {
     companion object {
         // Domena .invalid nigdy nie istnieje w sieci; pliki podaje aplikacja
         private const val ORIGIN = "https://plan.invalid/"
+        private const val MAX_PICTURES = 6
         private const val IDLE_MS = 5 * 60_000L
         private const val BACKGROUND = 0xFF10161E.toInt()
     }

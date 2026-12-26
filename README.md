@@ -123,13 +123,14 @@ feature is off until you add one:
 A plan file is a Lovelace card script whose first line describes it:
 
 ```js
-/*MD-PLAN {"tag":"my-floor-plan","title":"Ground floor","rooms":[{"key":"living","name":"Living room"},{"key":"led","name":"LED curtain","only":"light"}]}*/
+/*MD-PLAN {"tag":"my-floor-plan","title":"Ground floor","rooms":[{"key":"living","name":"Living room","tv":true},{"key":"led","name":"LED curtain","only":"light"}]}*/
 ```
 
 `tag` is the custom element the script defines. The element gets the assigned entities through `setConfig`
-(`{living: {light: [], temperature: "", humidity: "", motion: "", window: []}, fill: true}`) and a small
+(`{living: {light: [], temperature: "", humidity: "", motion: "", window: [], tv: ""}, fill: true}`) and a small
 `hass` object with `states` and `callService`. The script runs without network access or your token, and it
-can only switch the lights assigned to it. The screen closes after 5 minutes without a touch to free memory.
+can only switch the lights assigned to it. A room with `"tv":true` also takes a media player, image or
+sensor; its picture (game cover, channel logo) reaches the script as a `data:` URL in `entity_picture`. The screen closes after 5 minutes without a touch to free memory.
 
 ## Music
 
