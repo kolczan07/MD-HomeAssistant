@@ -1,0 +1,23 @@
+name: Diag
+on:
+  push:
+    branches: [diag-sendspin]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17", cache: gradle }
+      - run: |
+          grep -m1 "model name" /proc/cpuinfo
+          for v in 16-robolectric-13921718-i7 15-robolectric-13954326-i7; do curl -sI "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar" | head -12; done
+          for i in 1 2 3; do ./gradlew --no-daemon :sendspin:testAndroidHostTest --rerun > /dev/null 2>&1; echo "proba $i: $?"; python3 - <<'P'
+          import glob,xml.etree.ElementTree as E
+          for f in glob.glob('sendspin/build/test-results/**/*.xml',recursive=True):
+              for c in E.parse(f).getroot().iter('testcase'):
+                  for x in c.iter('failure'):print('!!',c.get('classname'),c.get('name'));print('\n'.join(l for l in x.text.splitlines() if 'Caused' in l or l.startswith('java') or 'BouncyCastle' in l)[:1500])
+          P
+          done
